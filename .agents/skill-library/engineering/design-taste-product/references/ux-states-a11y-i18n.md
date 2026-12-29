@@ -23,8 +23,8 @@ code.
 
 ## 7. Accessibility, in context
 
-`frontend-a11y` (if present in this project) covers the code-level patterns —
-label association, ARIA, keyboard handling, focus management. This skill adds
+Semantic HTML, label association, ARIA, keyboard handling, and focus management
+cover the code-level baseline. This skill adds
 the judgment layer on top, applied to the actual rendered screen rather than
 the markup in isolation:
 

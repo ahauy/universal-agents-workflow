@@ -45,7 +45,6 @@ const HOT_NAMES = new Set([
   "command-git-push",
   "command-skill-setup",
   "command-update",
-  "command-user-guide",
 ]);
 
 /** Cold skills, grouped by the phase where a developer reaches for them. */
@@ -55,7 +54,6 @@ const GROUPS = {
     "grilling",
     "to-questionnaire",
     "domain-modeling",
-    "gap-analysis",
     "risk-contradiction-scanner",
     "spec-writer",
     "spec-validator",
@@ -70,19 +68,12 @@ const GROUPS = {
     "scaffold-architecture",
     "codebase-design",
     "setup-deep-modules",
-    "improve-codebase-architecture",
   ],
   Implementation: [
     "implementation-orchestrator",
-    "api-design",
     "diagnosing-bugs",
     "prototype",
-    "e2e-testing",
-    "git-workflow",
     "resolving-merge-conflicts",
-    "wizard",
-    "postgres-patterns",
-    "docker-patterns",
   ],
   "Review, Docs & Delivery": [
     "ui-design-review",
@@ -94,7 +85,6 @@ const GROUPS = {
     "design-taste-frontend",
     "design-taste-product",
     "motion-design",
-    "frontend-a11y",
   ],
   "Minimal code (ponytail)": [
     "ponytail-review",
@@ -102,7 +92,6 @@ const GROUPS = {
   "Productivity & meta": [
     "wait-what",
     "handoff",
-    "retro",
     "setup-subagents",
   ],
 };

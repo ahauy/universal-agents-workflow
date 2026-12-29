@@ -14,7 +14,7 @@ metadata:
   plane: "control (delegates to productivity/grilling)"
   model_recommendation: "Extended thinking preferred — needs multi-turn interview and nuanced judgment"
   prev_skill: "intake-classifier"
-  next_skill: "gap-analysis (when a delta exists) or domain-modeling"
+  next_skill: "domain-modeling"
 ---
 
 # Elicitation Interview
@@ -110,8 +110,8 @@ don't wait until the interview is "done." Use this structure:
 ## 5. Hand off
 
 When all required pillars for this scope have answers with no blocking
-open questions, tell the user you're proceeding to `gap-analysis` when a real
-AS-IS/TO-BE delta exists, otherwise directly to `domain-modeling`. Append one line
+open questions, tell the user you're proceeding to `domain-modeling` (including
+AS-IS/TO-BE/GAP when a real delta exists). Append one line
 to `CHANGELOG.md`.
 
 ## Exit checklist
