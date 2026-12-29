@@ -21,10 +21,7 @@
 
 | If you need… | Read | In |
 | --- | --- | --- |
-| Git branching or commit message rules | `Strict Rules` + `Commit Messages` | `git-workflow` → `references/branching-and-commits.md` |
-| Merge vs rebase decision, conflict handling | `Merge vs Rebase` / `Conflict Resolution` | `git-workflow` → `references/merge-rebase-conflicts.md` |
-| PR description or release steps | `Pull Request Workflow` / `Release Management` | `git-workflow` → `references/pr-and-release.md` |
-| Git hooks, config, anti-patterns | `Git Hooks` / `Anti-Patterns` | `git-workflow` → `references/config-hooks-antipatterns.md` |
+| Git branching, commit rules, or conflict resolution | Git rules & hunk-by-hunk resolution | `.agents/rules/common/git-workflow.md` & `resolving-merge-conflicts` |
 | Project stack, visual direction, design anchor or common UI self-audit | the matching heading only | `design-taste-frontend` → `references/shared-design-foundations.md` (shared by product UI) |
 | Empty/loading/error states, a11y, i18n | `UX states` / `Accessibility` / `i18n` | `design-taste-product` → `references/ux-states-a11y-i18n.md` |
 | Streaks/XP/rewards, product-UI AI tells | `Engagement mechanics` / `AI tells` | `design-taste-product` → `references/engagement-and-ai-tells.md` |
@@ -39,7 +36,6 @@
 | A debugging loop, start to finish | `diagnosing-bugs`: `The 6-Phase Gated Loop` (index) then only the phase you are in. Phases 1 and 2 are long — read them one at a time. |
 | Resuming work from the roadmap | `command-continue-project`: `Step 1` dependencies and evidence, then `Step 2` checkpoint and lane. |
 | Native technical planning | Read the input/output contract in `technical-spec`, `implementation-plan`, `task-breakdown` or `technical-consistency-review` only when needed. |
-| Architectural audit report layout | `improve-codebase-architecture`: `HTML-REPORT.md` only when generating the report. |
 | Diagram authoring | `technical-documentation`: current code evidence and Mermaid diagram. |
 
 ## Project docs (Vietnamese, large)

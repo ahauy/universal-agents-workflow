@@ -13,8 +13,7 @@
 | _"Debating between two UI layouts or state machine models"_        | Abstract speculation            | `prototype` (`engineering/prototype`)                                  |
 | _"Git merge or rebase produced messy conflicts"_                   | Git branch divergence           | `resolving-merge-conflicts` (`engineering/resolving-merge-conflicts`)  |
 | _"Bug reproduced but root cause is unknown or flaky"_              | Guess-and-check debugging       | `diagnosing-bugs` (`engineering/diagnosing-bugs`)                      |
-| _"Modules feel shallow, coupled, or leaky cross-imports"_          | Architectural erosion           | `improve-codebase-architecture` / `setup-deep-modules`                 |
-| _"Session ended; want to optimize agent environment or rule bloat"_| Feedback loop missing           | `retro` (`productivity/retro`)                                         |
+| _"Modules feel shallow, coupled, or leaky cross-imports"_          | Architectural erosion           | `codebase-design` / `setup-deep-modules` / `ponytail-review`           |
 | _"Agent context window is filling up or session is ending"_        | Memory bloat & drift            | `handoff` (`productivity/handoff`)                                     |
 | _"Writing new system skills, rules, or instructions"_              | Unfocused agent documentation   | `technical-documentation` (`engineering/technical-documentation`), agent-authoring reference                |
 | _"Starting a new repo or onboarding project from scratch"_         | Manual configuration burden     | `/command-skill-setup` (`engineering/command-skill-setup`)             |

@@ -31,8 +31,8 @@ outcomes in the release record; do not rewrite a failed attempt as success.
    Otherwise append the current attempt/evidence without overwriting prior results.
    Record an immutable candidate identifier, target environment and configuration
    revision. Link existing test results instead of duplicating their contents.
-4. Use existing planning/review/documentation skills; `wizard` is for an actual
-   authorized manual procedure, not an automatic extra artifact. Configure real
+4. Use existing planning/review/documentation skills; manual cutover scripts run
+   only for an actual authorized procedure, not an automatic extra artifact. Configure real
    CI/CD only for the confirmed project stack/host when in scope. This framework
    supplies no executable deployment pipeline or invented vendor defaults.
 

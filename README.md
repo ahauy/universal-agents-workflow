@@ -120,7 +120,7 @@ graph LR
    - `/command-git-push` → Tự động kiểm tra chất lượng, chia Modular Commits và push an toàn.
    - `/update` → Nâng cấp framework an toàn với động cơ 3-Way Hash.
 2. **Kích hoạt tự nhiên (Model-Invoked)**:
-   - _"Thiết kế API thanh toán qua Stripe"_ → Tự nạp `api-design`.
+   - _"Mô hình hóa luật hoàn tiền và phân quyền thanh toán"_ → Tự nạp `domain-modeling`.
    - _"Hàm này bị crash khi concurrency, tìm nguyên nhân"_ → Tự nạp `diagnosing-bugs`.
    - _"Giao diện này nhìn ổn chưa?"_ → Tự nạp `ui-design-review`.
 3. **Gọi đích danh kỹ năng**:
@@ -223,7 +223,7 @@ flowchart TD
 | **3** | **Đặc Tả & Thiết Kế (Full lane)**| `technical-spec`, `implementation-plan`, `task-breakdown`         | `spec.md`, `plan.md`, `data-model.md`, `tasks.md`.                                         |
 | **4** | **Lập Trình TDD**                | `code-explorer`, `backend-developer`, `frontend-developer` | Fast: không file thủ tục. Full: `test-plan.md` + Unit Tests đỏ → xanh.                     |
 | **5** | **Phản Biện (Full lane)**        | `code-reviewer`, `ui-design-review`, `ponytail-review`     | Báo cáo 3 tầng: Bảo mật, Spec fidelity & Tối giản hoá mã nguồn.                            |
-| **6** | **Tài Liệu Hóa (Full lane)**     | `tech-doc-architect`; `command-user-guide` khi cần | `docs/features/<slug>/README.md` + index; user guide chỉ khi được yêu cầu hoặc cần cho release. |
+| **6** | **Tài Liệu Hóa (Full lane)**     | `tech-doc-architect`; `user-guide` (cold, khi cần) | `docs/features/<slug>/README.md` + index; user guide chỉ khi được yêu cầu hoặc cần cho release. |
 | **7** | **Đóng Gói & Đẩy Mã**            | `/command-git-push`                                        | Tự động chia Modular Commits theo tầng và push an toàn.                                    |
 
 ### Từ dev tới production
@@ -306,7 +306,7 @@ Hướng dẫn chế độ và cách dùng: [Ponytail quick reference](.agents/d
 | **`/generate-backlog`**   | `/create-roadmap` | Phỏng vấn nghiệp vụ theo scope và tự sinh roadmap chuẩn chống hallucination.            |
 | **`/continue`**           | `/next`           | Quét roadmap, phỏng vấn gỡ blocker `[!]` và kích hoạt làm story kế tiếp. |
 | **`/command-git-push`**   | `/push`, `/ship`  | Kiểm tra cổng tài liệu, phân tách Modular Commits và push an toàn.       |
-| **`/command-user-guide`** | `/guide`          | Viết hướng dẫn sử dụng bằng văn bản, không có bước chụp ảnh.         |
+| **`user-guide`** (cold)   | `viết user guide` | Viết hướng dẫn sử dụng bằng văn bản theo yêu cầu, không có bước chụp ảnh. |
 | **`/update`**             | `/upgrade`        | Cập nhật framework an toàn với động cơ 3-Way Hash.                       |
 | **`/ponytail`**           | `/be-lazy`        | Kích hoạt tư duy tối giản Senior Dev (chế độ: lite / full / ultra).      |
 | **`/ponytail-review diff`** | `review diff` | Rà soát code thừa trong thay đổi hiện tại. |
@@ -318,7 +318,7 @@ Hướng dẫn chế độ và cách dùng: [Ponytail quick reference](.agents/d
 > 📑 **Mục lục kỹ năng (nguồn chuẩn)**: [`.agents/SKILLS.md`](.agents/SKILLS.md) — sinh tự động từ frontmatter, có `--check` chống lệch.
 > Giải thích tiếng Việt chi tiết: [`.agents/docs/skills-cheatsheet.md`](.agents/docs/skills-cheatsheet.md).
 
-Bộ nguồn hiện có **50 skill: 9 hot và 41 cold**. Các skill `speckit-*` đã
+Bộ nguồn hiện có **39 skill: 8 hot và 31 cold**. Các skill `speckit-*` đã
 ngừng cung cấp; dùng `technical-spec`, `implementation-plan`, `task-breakdown`
 và `technical-consistency-review` trong quy trình UAW. Định tuyến chuyển về
 `skills-index`, audit toàn repo chuyển về `ponytail-review repo`; hướng dẫn

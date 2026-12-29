@@ -50,11 +50,12 @@ Tool schemas are injected like skills, and subagents inherit them. Rules:
 
 ## Hook latency
 
-Hooks spawn a process per matching tool call. On `run_command`, six separate
-`node` processes start before the command does (~300–400 ms). Keep hook matchers
-as narrow as the harness allows, and never let a hook reach the network —
-`auto-format-on-edit.js` uses the local `prettier` binary or `npx --no-install`,
-never a registry fetch.
+Hooks spawn a process per matching tool call. On `run_command`,
+`run-command-dispatcher.js` consolidates the `PreToolUse` `run_command` guards
+into one `node` process instead of spawning six/seven separate processes per
+command. Keep hook matchers as narrow as the harness allows, and never let a
+hook reach the network — `auto-format-on-edit.js` uses the local `prettier`
+binary or `npx --no-install`, never a registry fetch.
 
 ## Adding optional packs
 
@@ -71,6 +72,9 @@ path only when needed.
 node .agents/scripts/build-skill-index.mjs          # regenerate the catalog
 node .agents/scripts/build-skill-index.mjs --check  # fails on drift or hot-set bloat
 node .agents/scripts/measure-skill-index.mjs        # print the current cost
+node .agents/scripts/check-framework.mjs            # static schema, link, orphan & syntax gate
+node .agents/scripts/eval-context.mjs               # T1-T7 routing & Context ROI audit
+node .agents/scripts/verify-fast.mjs                # parallel verification loop
 ```
 
 Wire `--check` into the pre-commit hook if the skill tree changes often.
