@@ -109,7 +109,7 @@ After successful push, output a concise status and ready-to-copy PR Brief in Git
 
 1. **Non-Blocking UI User Guide Advisory**:
    - If changes modified frontend UI files (`web/`, `frontend/`, `components/`) and the target release requires an end-user guide that has not been updated:
-     > 💡 **Advisory Notice:** UI changes committed. If this completes a customer-facing flow, run `/command-user-guide <slug>` when needed to update the concise text instructions. _(Push completed successfully — this does not block your work)._
+     > 💡 **Advisory Notice:** UI changes committed. If this completes a customer-facing flow, use the `user-guide` skill (`docs/user-guides/<slug>.md`) when needed to update the concise text instructions. _(Push completed successfully — this does not block your work)._
 
 2. **Generated PR Brief (English)**:
 

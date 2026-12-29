@@ -146,112 +146,6 @@
       "recommendation": "recommended"
     },
     {
-      "id": "react-rules",
-      "name": "React & Next.js Best Practices",
-      "category": "Framework",
-      "short_description": "Comprehensive React standards: hook purity, custom hook extraction, Server/Client component separation, and robust accessibility.",
-      "detection_markers": [
-        "react",
-        "next",
-        "package.json:\"react\""
-      ],
-      "source_path": "optional-stack-skills/frameworks/react-rules",
-      "target_type": "rule",
-      "target_path": ".agents/rules/react-rules",
-      "recommendation": "recommended"
-    },
-    {
-      "id": "nestjs-patterns",
-      "name": "NestJS Enterprise Microservices Architecture",
-      "category": "Framework",
-      "short_description": "Enterprise NestJS patterns: modular dependency injection, CQRS event sourcing, class-validator DTOs, and layered controllers/services.",
-      "detection_markers": [
-        "@nestjs/core",
-        "nest-cli.json",
-        "package.json:\"@nestjs/core\""
-      ],
-      "source_path": "optional-stack-skills/frameworks/nestjs-patterns",
-      "target_type": "skill",
-      "target_path": ".agents/skill-library/engineering/nestjs-patterns",
-      "recommendation": "recommended"
-    },
-    {
-      "id": "prisma-patterns",
-      "name": "Prisma ORM Schema & Migration Workflows",
-      "category": "Database",
-      "short_description": "Safe schema evolutions, relation modeling, zero-downtime migration scripts, and resilient transaction handling with Prisma Client.",
-      "detection_markers": [
-        "prisma/schema.prisma",
-        "schema.prisma",
-        "package.json:\"@prisma/client\""
-      ],
-      "source_path": "optional-stack-skills/frameworks/prisma-patterns",
-      "target_type": "skill",
-      "target_path": ".agents/skill-library/engineering/prisma-patterns",
-      "recommendation": "recommended"
-    },
-    {
-      "id": "frontend-patterns",
-      "name": "Modern Frontend Component Patterns",
-      "category": "Frontend",
-      "short_description": "Production UI architecture: compound component patterns, headless UI state machines, CSS custom properties, and keyboard navigation.",
-      "detection_markers": [
-        "package.json:\"react\"",
-        "package.json:\"vue\"",
-        "package.json:\"svelte\""
-      ],
-      "source_path": "optional-stack-skills/frameworks/frontend-patterns",
-      "target_type": "skill",
-      "target_path": ".agents/skill-library/engineering/frontend-patterns",
-      "recommendation": "recommended"
-    },
-    {
-      "id": "liquid-glass-design",
-      "name": "Liquid Glass Visual Design & Tokens",
-      "category": "Design System",
-      "short_description": "Curated design tokens for premium modern interfaces: glassmorphic depth, 1px hairline borders, obsidian pills, and WCAG AA contrast.",
-      "detection_markers": [
-        "tailwind.config.js",
-        "tailwind.config.ts",
-        "package.json:\"tailwindcss\""
-      ],
-      "source_path": "optional-stack-skills/frameworks/liquid-glass-design",
-      "target_type": "skill",
-      "target_path": ".agents/skill-library/engineering/liquid-glass-design",
-      "recommendation": "optional"
-    },
-    {
-      "id": "postgres-patterns",
-      "name": "PostgreSQL Performance & Indexing Standards",
-      "category": "Database",
-      "short_description": "Database design excellence: composite indexing strategy, JSONB querying, optimistic locking, and connection pooling best practices.",
-      "detection_markers": [
-        "docker-compose.yml:\"postgres\"",
-        "package.json:\"pg\"",
-        "requirements.txt:\"psycopg2\""
-      ],
-      "source_path": ".agents/skill-library/engineering/postgres-patterns",
-      "target_type": "skill",
-      "target_path": ".agents/skill-library/engineering/postgres-patterns",
-      "recommendation": "recommended"
-    },
-    {
-      "id": "docker-patterns",
-      "name": "Docker Multi-Stage Containerization",
-      "category": "DevOps",
-      "short_description": "Production container guidelines: minimal distroless base images, non-root user execution, caching layers, and healthcheck setups.",
-      "detection_markers": [
-        "Dockerfile",
-        "docker-compose.yml",
-        "docker-compose.yaml",
-        "compose.yaml"
-      ],
-      "source_path": ".agents/skill-library/engineering/docker-patterns",
-      "target_type": "skill",
-      "target_path": ".agents/skill-library/engineering/docker-patterns",
-      "recommendation": "recommended"
-    },
-    {
       "id": "swift-patterns",
       "name": "Swift & SwiftUI Modern Architecture & Deep Modules",
       "category": "Language",
@@ -585,9 +479,9 @@
       "detection_markers": [
         ".agents/workflow-source.json"
       ],
-      "source_path": ".agents/skill-library/engineering/command-update",
+      "source_path": ".agents/skills/engineering/command-update",
       "target_type": "skill",
-      "target_path": ".agents/skill-library/engineering/command-update",
+      "target_path": ".agents/skills/engineering/command-update",
       "recommendation": "recommended"
     },
     {
@@ -596,9 +490,9 @@
       "category": "Anti-Overengineering",
       "short_description": "Enforces The Ladder of Minimal Code (YAGNI → stdlib → native → one line → minimum). Active every response. Channels a lazy senior dev: question if the task needs to exist, reuse before rewriting, stdlib before custom, native before deps, one line before fifty. Use when AI over-engineers or when user says 'be lazy', 'simplest solution', 'yagni', 'do less'. MIT license — bundled from DietrichGebert/ponytail.",
       "detection_markers": [],
-      "source_path": ".agents/skill-library/engineering/ponytail",
+      "source_path": ".agents/skills/engineering/ponytail",
       "target_type": "skill",
-      "target_path": ".agents/skill-library/engineering/ponytail",
+      "target_path": ".agents/skills/engineering/ponytail",
       "recommendation": "always-included"
     },
     {

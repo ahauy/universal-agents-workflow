@@ -1,0 +1,435 @@
+{
+  "schemaVersion": 1,
+  "budgets": {
+    "maxHotSkills": 12,
+    "expectedTotalSkills": 39,
+    "expectedHotSkills": 8,
+    "expectedColdSkills": 31,
+    "maxHotFrontmatterTokens": 600,
+    "maxAgentsMdTokens": 3200,
+    "trimSkillLinesThreshold": 320,
+    "trimRuleOverlapRatio": 0.35
+  },
+  "retiredSkills": [
+    "archify",
+    "speckit-plan",
+    "route",
+    "setup-workspace",
+    "user-guide-with-screenshots",
+    "ponytail-debt",
+    "command-user-guide",
+    "git-workflow",
+    "docker-patterns",
+    "api-design",
+    "frontend-a11y",
+    "e2e-testing",
+    "postgres-patterns",
+    "gap-analysis",
+    "improve-codebase-architecture",
+    "wizard",
+    "retro",
+    "liquid-glass-design",
+    "react-rules",
+    "frontend-patterns",
+    "prisma-patterns",
+    "nestjs-patterns"
+  ],
+  "laneScenarios": [
+    {
+      "id": "LANE-01",
+      "title": "Bounded 2-file bugfix with confirmed acceptance criteria",
+      "prompt": "Fix off-by-one pagination clamp in listItems helper and update its unit test per confirmed story AC.",
+      "signals": {
+        "readOnly": false,
+        "expectedDiffLines": 38,
+        "expectedFilesTouched": 2,
+        "breakingDbSchemaOrDataLossMigration": false,
+        "touchesAuthRbacBillingOrPii": false,
+        "newCoreEntityServiceOrPublicApi": false,
+        "roadmapStoryBlocked": false,
+        "explicitFullOrAuditRequest": false,
+        "unresolvedBusinessBehavior": false
+      },
+      "expectedLane": "fast",
+      "expectedTriggers": [],
+      "recursiveBa": false
+    },
+    {
+      "id": "LANE-02",
+      "title": "Small UI spacing fix under 50 lines",
+      "prompt": "Adjust card grid gap from 12px to 16px and align header baseline in existing settings panel.",
+      "signals": {
+        "readOnly": false,
+        "expectedDiffLines": 24,
+        "expectedFilesTouched": 2,
+        "breakingDbSchemaOrDataLossMigration": false,
+        "touchesAuthRbacBillingOrPii": false,
+        "newCoreEntityServiceOrPublicApi": false,
+        "roadmapStoryBlocked": false,
+        "explicitFullOrAuditRequest": false,
+        "unresolvedBusinessBehavior": false
+      },
+      "expectedLane": "fast",
+      "expectedTriggers": [],
+      "recursiveBa": false
+    },
+    {
+      "id": "LANE-03",
+      "title": "Add 3 unit tests for existing helper",
+      "prompt": "Add 3 boundary unit tests for parseDurationMs covering zero, negative, and millisecond inputs.",
+      "signals": {
+        "readOnly": false,
+        "expectedDiffLines": 64,
+        "expectedFilesTouched": 1,
+        "breakingDbSchemaOrDataLossMigration": false,
+        "touchesAuthRbacBillingOrPii": false,
+        "newCoreEntityServiceOrPublicApi": false,
+        "roadmapStoryBlocked": false,
+        "explicitFullOrAuditRequest": false,
+        "unresolvedBusinessBehavior": false
+      },
+      "expectedLane": "fast",
+      "expectedTriggers": [],
+      "recursiveBa": false
+    },
+    {
+      "id": "LANE-04",
+      "title": "Refactor private helper under 100 lines across 2 files",
+      "prompt": "Extract duplicate date-range validation into an internal helper shared by two existing report formatters.",
+      "signals": {
+        "readOnly": false,
+        "expectedDiffLines": 82,
+        "expectedFilesTouched": 2,
+        "breakingDbSchemaOrDataLossMigration": false,
+        "touchesAuthRbacBillingOrPii": false,
+        "newCoreEntityServiceOrPublicApi": false,
+        "roadmapStoryBlocked": false,
+        "explicitFullOrAuditRequest": false,
+        "unresolvedBusinessBehavior": false
+      },
+      "expectedLane": "fast",
+      "expectedTriggers": [],
+      "recursiveBa": false
+    },
+    {
+      "id": "LANE-05",
+      "title": "Read-only architecture query",
+      "prompt": "Explain how the two-tier skill index and context-pack handoff interact without changing any files.",
+      "signals": {
+        "readOnly": true,
+        "expectedDiffLines": 0,
+        "expectedFilesTouched": 0,
+        "breakingDbSchemaOrDataLossMigration": false,
+        "touchesAuthRbacBillingOrPii": false,
+        "newCoreEntityServiceOrPublicApi": false,
+        "roadmapStoryBlocked": false,
+        "explicitFullOrAuditRequest": false,
+        "unresolvedBusinessBehavior": false
+      },
+      "expectedLane": "read-only",
+      "expectedTriggers": [],
+      "recursiveBa": false
+    },
+    {
+      "id": "LANE-06",
+      "title": "T1 escalation: expected diff exceeds 250 lines",
+      "prompt": "Rewrite the batch export serializer and streaming CSV writer across 4 modules (~340 lines).",
+      "signals": {
+        "readOnly": false,
+        "expectedDiffLines": 340,
+        "expectedFilesTouched": 4,
+        "breakingDbSchemaOrDataLossMigration": false,
+        "touchesAuthRbacBillingOrPii": false,
+        "newCoreEntityServiceOrPublicApi": false,
+        "roadmapStoryBlocked": false,
+        "explicitFullOrAuditRequest": false,
+        "unresolvedBusinessBehavior": false
+      },
+      "expectedLane": "full",
+      "expectedTriggers": ["T1"],
+      "recursiveBa": false
+    },
+    {
+      "id": "LANE-07",
+      "title": "T1 escalation: more than 8 files touched",
+      "prompt": "Migrate structured logger call sites across 11 modules to pass correlation IDs (~140 lines total).",
+      "signals": {
+        "readOnly": false,
+        "expectedDiffLines": 140,
+        "expectedFilesTouched": 11,
+        "breakingDbSchemaOrDataLossMigration": false,
+        "touchesAuthRbacBillingOrPii": false,
+        "newCoreEntityServiceOrPublicApi": false,
+        "roadmapStoryBlocked": false,
+        "explicitFullOrAuditRequest": false,
+        "unresolvedBusinessBehavior": false
+      },
+      "expectedLane": "full",
+      "expectedTriggers": ["T1"],
+      "recursiveBa": false
+    },
+    {
+      "id": "LANE-08",
+      "title": "T2 escalation: structural DB column drop with data-loss risk",
+      "prompt": "Drop legacy_status column from orders table and backfill normalized order_state enum in migration.",
+      "signals": {
+        "readOnly": false,
+        "expectedDiffLines": 68,
+        "expectedFilesTouched": 3,
+        "breakingDbSchemaOrDataLossMigration": true,
+        "touchesAuthRbacBillingOrPii": false,
+        "newCoreEntityServiceOrPublicApi": false,
+        "roadmapStoryBlocked": false,
+        "explicitFullOrAuditRequest": false,
+        "unresolvedBusinessBehavior": false
+      },
+      "expectedLane": "full",
+      "expectedTriggers": ["T2"],
+      "recursiveBa": false
+    },
+    {
+      "id": "LANE-09",
+      "title": "T3 escalation: JWT auth and RBAC permission matrix",
+      "prompt": "Add organization-scoped JWT claims and role-based permission checks for workspace admin routes.",
+      "signals": {
+        "readOnly": false,
+        "expectedDiffLines": 95,
+        "expectedFilesTouched": 4,
+        "breakingDbSchemaOrDataLossMigration": false,
+        "touchesAuthRbacBillingOrPii": true,
+        "newCoreEntityServiceOrPublicApi": false,
+        "roadmapStoryBlocked": false,
+        "explicitFullOrAuditRequest": false,
+        "unresolvedBusinessBehavior": false
+      },
+      "expectedLane": "full",
+      "expectedTriggers": ["T3"],
+      "recursiveBa": false
+    },
+    {
+      "id": "LANE-10",
+      "title": "T3 escalation: Stripe billing and PII handling",
+      "prompt": "Wire Stripe invoice webhook settlement and mask customer tax IDs and email PII in audit logs.",
+      "signals": {
+        "readOnly": false,
+        "expectedDiffLines": 120,
+        "expectedFilesTouched": 3,
+        "breakingDbSchemaOrDataLossMigration": false,
+        "touchesAuthRbacBillingOrPii": true,
+        "newCoreEntityServiceOrPublicApi": false,
+        "roadmapStoryBlocked": false,
+        "explicitFullOrAuditRequest": false,
+        "unresolvedBusinessBehavior": false
+      },
+      "expectedLane": "full",
+      "expectedTriggers": ["T3"],
+      "recursiveBa": false
+    },
+    {
+      "id": "LANE-11",
+      "title": "T4 escalation: new core domain entity and public REST contract",
+      "prompt": "Introduce SubscriptionContract domain entity with public /v1/contracts REST endpoints and DTO schema.",
+      "signals": {
+        "readOnly": false,
+        "expectedDiffLines": 180,
+        "expectedFilesTouched": 5,
+        "breakingDbSchemaOrDataLossMigration": false,
+        "touchesAuthRbacBillingOrPii": false,
+        "newCoreEntityServiceOrPublicApi": true,
+        "roadmapStoryBlocked": false,
+        "explicitFullOrAuditRequest": false,
+        "unresolvedBusinessBehavior": false
+      },
+      "expectedLane": "full",
+      "expectedTriggers": ["T4"],
+      "recursiveBa": false
+    },
+    {
+      "id": "LANE-12",
+      "title": "T5 escalation: roadmap story marked [!]",
+      "prompt": "Pick up roadmap story US-042 marked [!] blocked on policy clarification.",
+      "signals": {
+        "readOnly": false,
+        "expectedDiffLines": 45,
+        "expectedFilesTouched": 2,
+        "breakingDbSchemaOrDataLossMigration": false,
+        "touchesAuthRbacBillingOrPii": false,
+        "newCoreEntityServiceOrPublicApi": false,
+        "roadmapStoryBlocked": true,
+        "explicitFullOrAuditRequest": false,
+        "unresolvedBusinessBehavior": false
+      },
+      "expectedLane": "full",
+      "expectedTriggers": ["T5"],
+      "recursiveBa": false
+    },
+    {
+      "id": "LANE-13",
+      "title": "T6 escalation: explicit /full request for audit-grade artifacts",
+      "prompt": "/full Produce signed-off baseline, traceability matrix, and audit-grade artifacts for this change.",
+      "signals": {
+        "readOnly": false,
+        "expectedDiffLines": 50,
+        "expectedFilesTouched": 2,
+        "breakingDbSchemaOrDataLossMigration": false,
+        "touchesAuthRbacBillingOrPii": false,
+        "newCoreEntityServiceOrPublicApi": false,
+        "roadmapStoryBlocked": false,
+        "explicitFullOrAuditRequest": true,
+        "unresolvedBusinessBehavior": false
+      },
+      "expectedLane": "full",
+      "expectedTriggers": ["T6"],
+      "recursiveBa": false
+    },
+    {
+      "id": "LANE-14",
+      "title": "T7 escalation: new unresolved refund formula and business rule",
+      "prompt": "Implement partial refund calculation when promotional vouchers overlap with annual plan downgrades.",
+      "signals": {
+        "readOnly": false,
+        "expectedDiffLines": 70,
+        "expectedFilesTouched": 3,
+        "breakingDbSchemaOrDataLossMigration": false,
+        "touchesAuthRbacBillingOrPii": false,
+        "newCoreEntityServiceOrPublicApi": false,
+        "roadmapStoryBlocked": false,
+        "explicitFullOrAuditRequest": false,
+        "unresolvedBusinessBehavior": true
+      },
+      "expectedLane": "full",
+      "expectedTriggers": ["T7"],
+      "recursiveBa": false
+    },
+    {
+      "id": "LANE-15",
+      "title": "Multi-trigger T1 + T3: large RBAC and session token overhaul",
+      "prompt": "Overhaul multi-tenant RBAC guards and refresh-token rotation across 10 files (~380 lines).",
+      "signals": {
+        "readOnly": false,
+        "expectedDiffLines": 380,
+        "expectedFilesTouched": 10,
+        "breakingDbSchemaOrDataLossMigration": false,
+        "touchesAuthRbacBillingOrPii": true,
+        "newCoreEntityServiceOrPublicApi": false,
+        "roadmapStoryBlocked": false,
+        "explicitFullOrAuditRequest": false,
+        "unresolvedBusinessBehavior": false
+      },
+      "expectedLane": "full",
+      "expectedTriggers": ["T1", "T3"],
+      "recursiveBa": false
+    },
+    {
+      "id": "LANE-16",
+      "title": "Multi-trigger T2 + T7: destructive ledger migration with unresolved proration rule",
+      "prompt": "Replace mutable balance column with immutable ledger table and define proration rounding rules for mid-cycle upgrades.",
+      "signals": {
+        "readOnly": false,
+        "expectedDiffLines": 110,
+        "expectedFilesTouched": 4,
+        "breakingDbSchemaOrDataLossMigration": true,
+        "touchesAuthRbacBillingOrPii": false,
+        "newCoreEntityServiceOrPublicApi": false,
+        "roadmapStoryBlocked": false,
+        "explicitFullOrAuditRequest": false,
+        "unresolvedBusinessBehavior": true
+      },
+      "expectedLane": "full",
+      "expectedTriggers": ["T2", "T7"],
+      "recursiveBa": false
+    }
+  ],
+  "routingScenarios": [
+    {
+      "id": "ROUTE-01",
+      "symptom": "New request arrives with unclear size or scope and needs Fast vs Full lane selection",
+      "expectedSkill": "intake-classifier",
+      "expectedTier": "hot"
+    },
+    {
+      "id": "ROUTE-02",
+      "symptom": "Scope is vague with hidden design branches that must be resolved before coding",
+      "expectedSkill": "grilling",
+      "expectedTier": "cold"
+    },
+    {
+      "id": "ROUTE-03",
+      "symptom": "Need AS-IS and TO-BE domain artifacts including RBAC matrix, entity state machine, and ERD",
+      "expectedSkill": "domain-modeling",
+      "expectedTier": "cold"
+    },
+    {
+      "id": "ROUTE-04",
+      "symptom": "Turn completed business analysis into consolidated requirements.md with REQ and US IDs",
+      "expectedSkill": "spec-writer",
+      "expectedTier": "cold"
+    },
+    {
+      "id": "ROUTE-05",
+      "symptom": "Requirements need an ISO/IEC/IEEE 29148 quality check and traceability matrix",
+      "expectedSkill": "spec-validator",
+      "expectedTier": "cold"
+    },
+    {
+      "id": "ROUTE-06",
+      "symptom": "Design technical spec.md for a signed-off Full feature with DTOs and contracts",
+      "expectedSkill": "technical-spec",
+      "expectedTier": "cold"
+    },
+    {
+      "id": "ROUTE-07",
+      "symptom": "Turn a technical spec into a scoped implementation plan with files, dependencies, and risks",
+      "expectedSkill": "implementation-plan",
+      "expectedTier": "cold"
+    },
+    {
+      "id": "ROUTE-08",
+      "symptom": "Break an implementation plan into dependency-ordered tasks.md with parallel boundaries",
+      "expectedSkill": "task-breakdown",
+      "expectedTier": "cold"
+    },
+    {
+      "id": "ROUTE-09",
+      "symptom": "Check existing requirements, spec, plan, and tasks for traceability and contradictions before Gate 2",
+      "expectedSkill": "technical-consistency-review",
+      "expectedTier": "cold"
+    },
+    {
+      "id": "ROUTE-10",
+      "symptom": "Implement an approved Full feature by decomposing into vertical slices and delegating review",
+      "expectedSkill": "implementation-orchestrator",
+      "expectedTier": "cold"
+    },
+    {
+      "id": "ROUTE-11",
+      "symptom": "Bug reproduced locally but root cause unknown; need structured hypothesis and instrumentation",
+      "expectedSkill": "diagnosing-bugs",
+      "expectedTier": "cold"
+    },
+    {
+      "id": "ROUTE-12",
+      "symptom": "Over-engineered diff and bloated repo; identify speculative abstractions to delete",
+      "expectedSkill": "ponytail-review",
+      "expectedTier": "cold"
+    },
+    {
+      "id": "ROUTE-13",
+      "symptom": "Need an architecture doc or sequence diagram following Diataxis technical documentation standards",
+      "expectedSkill": "technical-documentation",
+      "expectedTier": "cold"
+    },
+    {
+      "id": "ROUTE-14",
+      "symptom": "Need a concise plain-language user guide for end users from confirmed behavior",
+      "expectedSkill": "user-guide",
+      "expectedTier": "cold"
+    },
+    {
+      "id": "ROUTE-15",
+      "symptom": "Unsure which skill or phase applies to the current situation; route through the skill catalog",
+      "expectedSkill": "skills-index",
+      "expectedTier": "hot"
+    }
+  ]
+}

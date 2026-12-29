@@ -1,6 +1,6 @@
 # Optional Stack & Language Skills
 
-This directory contains modular, specialized skills and configuration templates organized by **language** and **framework**. They are kept separate from `.agents/skills/` to prevent context bloat and ensure that `Universal-Agents-Workflow` remains lean, polyglot, and fast.
+This directory contains modular, specialized skills and configuration templates organized by **language**. They are kept separate from `.agents/skills/` to prevent context bloat and ensure that `Universal-Agents-Workflow` remains lean, polyglot, and fast.
 
 ---
 
@@ -9,7 +9,7 @@ This directory contains modular, specialized skills and configuration templates 
 ```
 optional-stack-skills/
 ├── catalog.json               # Centralized skill catalog with detection markers & descriptions
-├── languages/                 # Language-specific patterns & architectural boundaries
+└── languages/                 # Language-specific patterns & architectural boundaries
 │   ├── flutter/               # Flutter & Dart clean architecture, Riverpod/BLoC, testing, linters
 │   │   ├── flutter-patterns/
 │   │   ├── flutter-state-management/
@@ -41,13 +41,6 @@ optional-stack-skills/
 │   └── typescript/
 │       ├── rules/             # TypeScript clean architecture & boundary rules
 │       └── dependency-cruiser.config.cjs # Deep module boundary checker template
-└── frameworks/                # Framework & domain-specific skills
-    ├── frontend-patterns/     # Modern component patterns
-    ├── liquid-glass-design/   # Rich visual aesthetics & tokens
-    ├── nestjs-patterns/       # NestJS enterprise architecture
-    ├── prisma-patterns/       # Prisma ORM schema & migration conventions
-    └── react-rules/           # React & Next.js best practices
-
 ```
 
 ---
@@ -81,13 +74,6 @@ Tất cả kỹ năng đều được định nghĩa chi tiết trong [catalog.j
 | **`rust-patterns`**              | Language     | Recommended    | Kiến trúc Rust workspace: đóng gói `pub(crate)`, cây lỗi định kiểu với thiserror/anyhow, trừu tượng hóa bằng trait.                                                |
 | **`typescript-patterns`**        | Language     | Recommended    | Kiến trúc TypeScript sạch: index.ts rõ ràng, branded types, schema validation Zod, loại bỏ phụ thuộc vòng lặp.                                                     |
 | **`ts-dependency-cruiser`**      | Boundary     | Recommended    | Tự động chặn mã UI rò rỉ vào Domain entity và phát hiện circular dependencies cho TypeScript/JavaScript.                                                           |
-| **`react-rules`**                | Framework    | Recommended    | Chuẩn mực React & Next.js: hook purity, Server/Client component separation, kiểm soát re-render và chuẩn a11y.                                                     |
-| **`nestjs-patterns`**            | Framework    | Recommended    | Mô hình NestJS doanh nghiệp: module DI, CQRS event sourcing, class-validator DTOs, và phân tách controller/service.                                                |
-| **`prisma-patterns`**            | Database     | Recommended    | Tiến hóa schema an toàn, quan hệ dữ liệu, kịch bản migration zero-downtime và xử lý transaction bền vững.                                                          |
-| **`frontend-patterns`**          | Frontend     | Recommended    | Kiến trúc UI hiện đại: compound components, headless state machines, CSS custom properties và keyboard navigation.                                                 |
-| **`liquid-glass-design`**        | Design       | Optional       | Bộ token thiết kế giao diện cao cấp: chiều sâu kính mờ, viền hairline 1px, obsidian pills và tương phản WCAG AA.                                                   |
-| **`postgres-patterns`**          | Database     | Recommended    | Tối ưu cơ sở dữ liệu: chiến lược composite index, truy vấn JSONB hiệu năng cao, optimistic locking và connection pool.                                             |
-| **`docker-patterns`**            | DevOps       | Recommended    | Tiêu chuẩn container production: distroless base image, non-root user, multi-stage caching và healthcheck.                                                         |
 | **`code-review-graph`**          | Intelligence | Optional (MCP) | Dựng đồ thị Tree-sitter + SQLite cục bộ cho phép subagent (`code-explorer`, `code-reviewer`) tra cứu caller/callee và blast-radius với chi phí token giảm tới 26x. |
 
 ---

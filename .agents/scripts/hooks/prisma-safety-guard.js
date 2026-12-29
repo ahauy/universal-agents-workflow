@@ -13,6 +13,8 @@
 
 "use strict";
 
+const fs = require("fs");
+const path = require("path");
 const { execSync } = require("child_process");
 const {
   readStdinJson,
@@ -29,70 +31,76 @@ const DESTRUCTIVE_PRISMA_COMMANDS = [
   /prisma\s+db\s+push\s+.*--accept-data-loss\b/i,
 ];
 
-async function main() {
-  const input = await readStdinJson();
+function evaluate(input) {
   const toolName = input?.toolCall?.name || "";
   const commandLine = extractCommandLine(input);
-  const filePath = extractTargetFilePath(input);
 
-  // 1. PreToolUse check for destructive Prisma commands
-  if (toolName === "run_command" && commandLine) {
-    for (const pattern of DESTRUCTIVE_PRISMA_COMMANDS) {
-      if (pattern.test(commandLine)) {
-        if (process.env.ALLOW_PRISMA_RESET === "1") {
-          log("ALLOW_PRISMA_RESET=1 set. Allowing destructive Prisma command.");
-          return outputJson({ decision: "allow" });
-        }
-
-        const reason = [
-          `BLOCKED: Potentially destructive Prisma command detected: "${commandLine}".`,
-          "This command will reset the database and delete all existing data.",
-          "If this is intentional, use regular non-destructive migrations (`prisma migrate dev`) or set ALLOW_PRISMA_RESET=1.",
-        ].join(" ");
-
-        log(`Blocked destructive Prisma command: ${commandLine}`);
-        return outputJson({
-          decision: "deny",
-          reason,
-        });
-      }
-    }
-
-    return outputJson({ decision: "allow" });
+  if (toolName !== "run_command" || !commandLine) {
+    return { decision: "allow" };
   }
 
-  // 2. PostToolUse check for schema.prisma modifications
-  if (filePath && /schema\.prisma$/i.test(filePath)) {
-    log("Detected schema.prisma modification. Syncing Prisma client...");
-    try {
-      const root = resolveWorkspaceRoot();
-      const prismaCmd = fs.existsSync(path.join(root, "pnpm-lock.yaml"))
-        ? "pnpm exec prisma generate"
-        : "npx prisma generate";
-      execSync(prismaCmd, {
-        cwd: root,
-        stdio: "pipe",
-        timeout: 30000,
-      });
-      log("Prisma client generated successfully.");
-    } catch (err) {
-      log(
-        `Note: Prisma client auto-generate skipped or failed: ${err.message}. Remember to run 'prisma generate' when database is ready.`,
-      );
+  for (const pattern of DESTRUCTIVE_PRISMA_COMMANDS) {
+    if (!pattern.test(commandLine)) continue;
+
+    if (process.env.ALLOW_PRISMA_RESET === "1") {
+      log("ALLOW_PRISMA_RESET=1 set. Allowing destructive Prisma command.");
+      return { decision: "allow" };
     }
 
-    return outputJson({});
+    const reason = [
+      `BLOCKED: Potentially destructive Prisma command detected: "${commandLine}".`,
+      "This command will reset the database and delete all existing data.",
+      "If this is intentional, use regular non-destructive migrations (`prisma migrate dev`) or set ALLOW_PRISMA_RESET=1.",
+    ].join(" ");
+
+    log(`Blocked destructive Prisma command: ${commandLine}`);
+    return { decision: "deny", reason };
   }
 
-  // Default response
-  if (toolName === "run_command") {
-    outputJson({ decision: "allow" });
-  } else {
-    outputJson({});
+  return { decision: "allow" };
+}
+
+function syncPrismaClient() {
+  log("Detected schema.prisma modification. Syncing Prisma client...");
+  try {
+    const root = resolveWorkspaceRoot();
+    const prismaCmd = fs.existsSync(path.join(root, "pnpm-lock.yaml"))
+      ? "pnpm exec prisma generate"
+      : "npx prisma generate";
+    execSync(prismaCmd, {
+      cwd: root,
+      stdio: "pipe",
+      timeout: 30000,
+    });
+    log("Prisma client generated successfully.");
+  } catch (err) {
+    log(
+      `Note: Prisma client auto-generate skipped or failed: ${err.message}. Remember to run 'prisma generate' when database is ready.`,
+    );
   }
 }
 
-main().catch((err) => {
-  log(`Error in prisma-safety-guard: ${err.message}`);
+async function main() {
+  const input = await readStdinJson();
+  const toolName = input?.toolCall?.name || "";
+  const filePath = extractTargetFilePath(input);
+
+  if (toolName === "run_command") {
+    return outputJson(evaluate(input));
+  }
+
+  if (filePath && /schema\.prisma$/i.test(filePath)) {
+    syncPrismaClient();
+  }
+
   outputJson({});
-});
+}
+
+module.exports = { evaluate, syncPrismaClient };
+
+if (require.main === module) {
+  main().catch((err) => {
+    log(`Error in prisma-safety-guard: ${err.message}`);
+    outputJson({});
+  });
+}

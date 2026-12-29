@@ -2,7 +2,7 @@
 invocation: model
 name: domain-modeling
 description: >
-  Use for Full-lane work, after elicitation (and gap-analysis, if run) to turn
+  Use for Full-lane work, after elicitation to turn
   interview answers into concrete domain
   artifacts — RBAC matrix, entity state machines, business rules/algorithms
   with assigned IDs, ERD, non-functional requirements, inline `CONTEXT.md`
@@ -14,7 +14,7 @@ metadata:
   phase: "Phase 1: Business Analysis"
   plane: "data / control bridge"
   model_recommendation: "Extended thinking preferred — complex state machine and business rule formalization"
-  prev_skill: "gap-analysis (when a delta exists) or elicitation-interview"
+  prev_skill: "elicitation-interview"
   next_skill: "risk-contradiction-scanner"
 ---
 

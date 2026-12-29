@@ -35,19 +35,15 @@ function extractCommitMessage(commandLine) {
   return null;
 }
 
-async function main() {
-  const input = await readStdinJson();
+function evaluate(input) {
   const commandLine = extractCommandLine(input);
   const commitMessage = extractCommitMessage(commandLine);
 
   if (!commitMessage) {
-    // Not a git commit -m command, allow through
-    return outputJson({ decision: 'allow' });
+    return { decision: 'allow' };
   }
 
-  const isValid = CONVENTIONAL_COMMIT_REGEX.test(commitMessage);
-
-  if (!isValid) {
+  if (!CONVENTIONAL_COMMIT_REGEX.test(commitMessage)) {
     const reason = [
       `BLOCKED: Commit message "${commitMessage}" violates Conventional Commits standards.`,
       '',
@@ -62,16 +58,22 @@ async function main() {
     ].join('\n');
 
     log(`Blocked invalid commit message: "${commitMessage}"`);
-    return outputJson({
-      decision: 'deny',
-      reason,
-    });
+    return { decision: 'deny', reason };
   }
 
-  outputJson({ decision: 'allow' });
+  return { decision: 'allow' };
 }
 
-main().catch((err) => {
-  log(`Error in enforce-commit-convention: ${err.message}`);
-  outputJson({ decision: 'allow' });
-});
+async function main() {
+  const input = await readStdinJson();
+  outputJson(evaluate(input));
+}
+
+module.exports = { evaluate, extractCommitMessage };
+
+if (require.main === module) {
+  main().catch((err) => {
+    log(`Error in enforce-commit-convention: ${err.message}`);
+    outputJson({ decision: 'allow' });
+  });
+}

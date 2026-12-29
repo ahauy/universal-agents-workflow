@@ -13,7 +13,8 @@ DEST = '.agents/skill-library/engineering/go-patterns'
 RETIRED = ['speckit-' + name for name in ('specify', 'plan', 'tasks', 'analyze',
            'clarify', 'checklist', 'implement', 'converge', 'constitution', 'taskstoissues')]
 RETIRED += ['ponytail-gain', 'ponytail-help', 'ponytail-audit', 'frontend-design', 'ui-taste-pro', 'route', 'setup-workspace',
-            'writing-for-agents', 'ponytail-debt', 'user-guide-with-screenshots']
+            'writing-for-agents', 'ponytail-debt', 'user-guide-with-screenshots',
+            'api-design', 'wizard', 'retro']
 
 
 class FullUpdateIntegration(unittest.TestCase):
@@ -91,18 +92,23 @@ class FullUpdateIntegration(unittest.TestCase):
             # Install an older inventory first, then retire its source trees.
             retired_paths = []
             for name in RETIRED:
-                category = 'productivity' if name in ('route', 'setup-workspace') else 'engineering'
+                category = 'productivity' if name in ('route', 'setup-workspace', 'retro') else 'engineering'
                 rel = f'.agents/skill-library/{category}/{name}/SKILL.md'
                 file = source / rel
                 file.parent.mkdir(parents=True, exist_ok=True)
                 file.write_text(f'---\nname: {name}\ndescription: Legacy fixture\n---\nOriginal.\n')
                 retired_paths.append(rel)
+            retired_hot = '.agents/skills/engineering/command-user-guide/SKILL.md'
+            hot_file = source / retired_hot
+            hot_file.parent.mkdir(parents=True, exist_ok=True)
+            hot_file.write_text('---\nname: command-user-guide\ndescription: Legacy hot fixture\n---\nOriginal.\n')
+            retired_paths.append(retired_hot)
             first = sync(extra=True)
             for number, rel in enumerate(retired_paths):
                 file = target / rel
                 self.assertTrue(file.is_file(), rel)
                 # Both unchanged owned copies and edited copies must survive retirement.
-                if number % 2:
+                if number % 2 or rel == retired_hot:
                     file.write_text(file.read_text() + '\nCustom legacy behavior.\n')
                 protected[rel] = file.read_text()
                 shutil.rmtree((source / rel).parent)

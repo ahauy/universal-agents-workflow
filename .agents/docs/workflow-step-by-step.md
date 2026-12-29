@@ -135,7 +135,7 @@ Sáu stage; chỉ hỏi phần nghiệp vụ còn thiếu, không hỏi lại b�
 - `tech-doc-architect`: `docs/features/<slug>/README.md` + cập nhật index. Chỉ tạo
   ADR khi kiến trúc thay đổi thật.
 - `user-guide`: **khi được yêu cầu hoặc được chọn cho tài liệu release**; viết hướng dẫn văn bản, không có bước chụp ảnh hay chạy ứng dụng bắt buộc.
-- `agent-evaluator`: chạy qua `/retro`, không nằm trong đường giao mặc định.
+- `agent-evaluator`: không nằm trong đường giao mặc định; chỉ gọi khi cần đánh giá lại workflow.
 
 ## Bước 7 — Đẩy mã (cả 2 làn, chỉ khi bạn gõ lệnh)
 
@@ -162,7 +162,6 @@ sơ Full; câu hỏi trọng yếu vẫn phải được làm rõ trước khi t
 | Cần hỏi stakeholder | `tạo khảo sát` | `to-questionnaire` |
 | Bài toán quá lớn, mờ mịt | `lập bản đồ quyết định` | `wayfinder` |
 | Sắp đầy context window | `/handoff` | `handoff` |
-| Muốn tinh chỉnh chính workflow | `/retro` | `retro` |
 
 ## Phát hành và xác nhận production — khi có release
 
@@ -213,6 +212,6 @@ Phục hồi theo thủ tục phù hợp đã xác nhận; không giả định 
 vượt quyền đã cấp**. Chỉ ghi ROLLED_BACK khi trạng thái trước đã được khôi phục
 và kiểm tra đạt; candidate thất bại không trở thành PRODUCTION_VERIFIED.
 
-Nếu cần hướng dẫn người dùng, gọi `/command-user-guide <slug>` để viết văn bản;
+Nếu cần hướng dẫn người dùng, dùng skill `user-guide` (cold, on demand) để viết văn bản vào `docs/user-guides/<slug>.md`;
 không bắt buộc sau mỗi story và không có quy trình screenshot. Không tự deploy
 từ `/continue` hoặc git push.

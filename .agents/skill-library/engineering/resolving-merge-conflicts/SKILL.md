@@ -53,4 +53,4 @@ intent, traced to a source. Only fall back to judgment when intent is genuinely 
 ## Scope fence
 
 This skill resolves conflicts in an **in-progress** operation. It does not redo the
-merge strategy (that is `git-workflow`'s decision) and does not rewrite history.
+merge strategy (governed by `.agents/rules/common/git-workflow.md`) and does not rewrite history.

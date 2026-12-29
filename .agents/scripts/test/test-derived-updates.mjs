@@ -82,18 +82,18 @@ test('index refreshes recorded output and registry-proven initial output',async 
 });
 test('only fully owned equivalent hot trees can be pruned; custom descendants prevent prune',async t=>{
  const {createHash}=await import('node:crypto'); const root=indexFixture(t);
- put(root,'.agents/skill-library/engineering/wizard/fixture-resource.txt','upstream resource');
- const cold=fs.readFileSync(path.join(root,'.agents/skill-library/engineering/wizard/SKILL.md'),'utf8');
- const rel='.agents/skills/engineering/wizard/SKILL.md'; put(root,rel,cold);
+ put(root,'.agents/skill-library/engineering/user-guide/fixture-resource.txt','upstream resource');
+ const cold=fs.readFileSync(path.join(root,'.agents/skill-library/engineering/user-guide/SKILL.md'),'utf8');
+ const rel='.agents/skills/engineering/user-guide/SKILL.md'; put(root,rel,cold);
  put(root,'.agents/workflow-source.json',JSON.stringify({fileHashes:{[rel]:createHash('sha256').update(cold).digest('hex')}}));
  // A skill with extra upstream resources is not equivalent to a one-file hot tree.
  assert.equal(index(root,'--prune').status,0); assert.equal(fs.existsSync(path.join(root,rel)),true);
- fs.cpSync(path.join(root,'.agents/skill-library/engineering/wizard'),path.join(root,'.agents/skills/engineering/wizard'),{recursive:true});
- const all={}; const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).forEach(entry=>{const full=path.join(dir,entry.name);if(entry.isDirectory())walk(full);else all[path.relative(root,full)]=createHash('sha256').update(fs.readFileSync(full)).digest('hex');}); walk(path.join(root,'.agents/skills/engineering/wizard'));
+ fs.cpSync(path.join(root,'.agents/skill-library/engineering/user-guide'),path.join(root,'.agents/skills/engineering/user-guide'),{recursive:true});
+ const all={}; const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).forEach(entry=>{const full=path.join(dir,entry.name);if(entry.isDirectory())walk(full);else all[path.relative(root,full)]=createHash('sha256').update(fs.readFileSync(full)).digest('hex');}); walk(path.join(root,'.agents/skills/engineering/user-guide'));
  put(root,'.agents/workflow-source.json',JSON.stringify({fileHashes:all}));
- put(root,'.agents/skills/engineering/wizard/custom.txt','mine');
+ put(root,'.agents/skills/engineering/user-guide/custom.txt','mine');
  assert.equal(index(root,'--prune').status,0); assert.equal(fs.existsSync(path.join(root,rel)),true);
- fs.unlinkSync(path.join(root,'.agents/skills/engineering/wizard/custom.txt'));
+ fs.unlinkSync(path.join(root,'.agents/skills/engineering/user-guide/custom.txt'));
  assert.equal(index(root,'--prune').status,0); assert.equal(fs.existsSync(path.join(root,rel)),false);
 });
 test('invalid state and symlink ancestor fail validation without writes',t=>{
@@ -133,5 +133,5 @@ test('adapter and index registry paths stay POSIX when native joins use Windows 
  assert.ok(Object.entries(manifest.outputs).every(([key,value])=>!key.includes('\\')&&!value.source.includes('\\')));
  const built=spawnSync(process.execPath,[path.join(toolRoot,'build-skill-index.mjs'),'--root',root],{encoding:'utf8'});
  assert.equal(built.status,0,built.stderr);
- assert.match(fs.readFileSync(path.join(root,'.agents/SKILLS.md'),'utf8'),/\.agents\/skill-library\/engineering\/wizard\/SKILL\.md/);
+ assert.match(fs.readFileSync(path.join(root,'.agents/SKILLS.md'),'utf8'),/\.agents\/skill-library\/engineering\/user-guide\/SKILL\.md/);
 });

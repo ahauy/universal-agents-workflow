@@ -10,7 +10,11 @@ NATIVE = ("technical-spec", "implementation-plan", "task-breakdown", "technical-
 LEGACY = ("specify", "plan", "tasks", "analyze", "clarify", "checklist", "implement", "converge", "constitution", "taskstoissues")
 RETIRED = tuple('speckit-' + name for name in LEGACY) + (
     'ponytail-gain', 'ponytail-help', 'ponytail-audit', 'route', 'frontend-design', 'ui-taste-pro', 'setup-workspace',
-    'writing-for-agents', 'ponytail-debt', 'user-guide-with-screenshots')
+    'writing-for-agents', 'ponytail-debt', 'user-guide-with-screenshots',
+    'command-user-guide', 'git-workflow', 'docker-patterns', 'api-design', 'frontend-a11y',
+    'e2e-testing', 'postgres-patterns', 'gap-analysis', 'improve-codebase-architecture',
+    'wizard', 'retro',
+    'liquid-glass-design', 'react-rules', 'frontend-patterns', 'prisma-patterns', 'nestjs-patterns')
 
 
 class WorkflowStructure(unittest.TestCase):
@@ -26,11 +30,14 @@ class WorkflowStructure(unittest.TestCase):
                 self.assertIsNotNone(match, str(p))
                 names.append(match.group(1))
         self.assertEqual(len(names), len(set(names)), "Duplicate discoverable skill identities")
-        self.assertEqual(len(names), 50)
+        self.assertEqual(len(names), 39)
         self.assertIn('wait-what', names)
         self.assertIn('user-guide', names)
         self.assertFalse(set(names).intersection(RETIRED))
-        self.assertEqual(len(list((ROOT / ".agents/skills").glob("*/*/SKILL.md"))), 9)
+        hot_count = len(list((ROOT / ".agents/skills").glob("*/*/SKILL.md")))
+        cold_count = len(list((ROOT / ".agents/skill-library").glob("*/*/SKILL.md")))
+        self.assertEqual(hot_count, 8)
+        self.assertEqual(cold_count, 31)
 
     def test_planning_has_no_upstream_execution_dependency(self):
         forbidden = re.compile(r"\.specify/scripts/(?:powershell|bash|python)/|specify preset resolve|__SPECKIT_COMMAND_|command:\s*speckit\.")
@@ -44,8 +51,10 @@ class WorkflowStructure(unittest.TestCase):
 
     def test_retired_skills_have_no_source_or_catalog_activation(self):
         for name in RETIRED:
+            self.assertFalse((ROOT / '.agents/skills/engineering' / name).exists(), name)
             for category in ('engineering', 'productivity'):
                 self.assertFalse((LIBRARY.parent / category / name).exists(), name)
+            self.assertFalse((ROOT / 'optional-stack-skills/frameworks' / name).exists(), name)
         catalog = json.loads((ROOT / 'optional-stack-skills/catalog.json').read_text())
         self.assertFalse({item['id'] for item in catalog['items']}.intersection(RETIRED))
         registry = json.loads((ROOT / ".specify/workflows/workflow-registry.json").read_text())

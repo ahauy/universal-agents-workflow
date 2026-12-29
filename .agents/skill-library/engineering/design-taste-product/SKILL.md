@@ -84,8 +84,7 @@ the two rubrics on one screen.
 ### 0.C Out of scope for both skills — use the named tool instead
 
 - Code editors → Monaco / CodeMirror with their official skinning.
-- Native mobile shells → Apple HIG / Material directly, or `liquid-glass-design`
-  for iOS 26 Liquid Glass specifically.
+- Native mobile shells → Apple HIG / Material Design guidelines directly.
 - Realtime collaboration UI (presence, cursors, OT-aware surfaces) → different
   problem class; design taste is not the bottleneck there.
 

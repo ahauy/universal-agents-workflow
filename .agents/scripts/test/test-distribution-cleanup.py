@@ -16,9 +16,8 @@ class DistributionCleanupTests(unittest.TestCase):
         self.assertNotIn('![', template.read_text())
         self.assertFalse((ROOT / GUIDE / 'scripts').exists())
         self.assertFalse((ROOT / '.agents/skill-library/engineering/user-guide-with-screenshots').exists())
-        command = ROOT / '.agents/skills/engineering/command-user-guide/SKILL.md'
-        self.assertIn('user-guide/SKILL.md', command.read_text())
-        self.assertLessEqual(len(command.read_text().splitlines()), 40)
+        self.assertFalse((ROOT / '.agents/skills/engineering/command-user-guide').exists())
+        self.assertFalse((ROOT / 'optional-stack-skills/frameworks').exists())
 
     def test_removed_tools_are_not_distributed(self):
         self.assertFalse((ROOT / ARCHIFY).exists())

@@ -56,45 +56,50 @@ const DESTRUCTIVE_GIT_RULES = [
   },
 ];
 
-async function main() {
-  const input = await readStdinJson();
+function evaluate(input) {
   const toolName = input?.toolCall?.name || "";
   const commandLine = extractCommandLine(input);
 
   if (toolName !== "run_command" || !commandLine) {
-    return outputJson({ decision: "allow" });
+    return { decision: "allow" };
   }
 
   for (const rule of DESTRUCTIVE_GIT_RULES) {
-    if (rule.pattern.test(commandLine)) {
-      if (process.env.ALLOW_DESTRUCTIVE_GIT === "1") {
-        log(
-          `ALLOW_DESTRUCTIVE_GIT=1 active. Bypassing guardrail for [${rule.name}]: "${commandLine}"`,
-        );
-        return outputJson({ decision: "allow" });
-      }
+    if (!rule.pattern.test(commandLine)) continue;
 
-      const reason = [
-        `🛑 BLOCKED BY GIT GUARDRAILS: Detected potentially destructive operation [${rule.name}].`,
-        `Command: "${commandLine}"`,
-        `Why it is blocked: ${rule.description}`,
-        "",
-        "To prevent catastrophic data loss, AI agents are prohibited from executing destructive Git operations.",
-        "If this operation is truly necessary and confirmed by human, rerun with ALLOW_DESTRUCTIVE_GIT=1 or run manually in terminal.",
-      ].join("\n");
-
-      log(`Blocked destructive git command [${rule.name}]: ${commandLine}`);
-      return outputJson({
-        decision: "deny",
-        reason,
-      });
+    if (process.env.ALLOW_DESTRUCTIVE_GIT === "1") {
+      log(
+        `ALLOW_DESTRUCTIVE_GIT=1 active. Bypassing guardrail for [${rule.name}]: "${commandLine}"`,
+      );
+      return { decision: "allow" };
     }
+
+    const reason = [
+      `🛑 BLOCKED BY GIT GUARDRAILS: Detected potentially destructive operation [${rule.name}].`,
+      `Command: "${commandLine}"`,
+      `Why it is blocked: ${rule.description}`,
+      "",
+      "To prevent catastrophic data loss, AI agents are prohibited from executing destructive Git operations.",
+      "If this operation is truly necessary and confirmed by human, rerun with ALLOW_DESTRUCTIVE_GIT=1 or run manually in terminal.",
+    ].join("\n");
+
+    log(`Blocked destructive git command [${rule.name}]: ${commandLine}`);
+    return { decision: "deny", reason };
   }
 
-  outputJson({ decision: "allow" });
+  return { decision: "allow" };
 }
 
-main().catch((err) => {
-  log(`Error in git-guardrails hook: ${err.message}`);
-  outputJson({ decision: "allow" });
-});
+async function main() {
+  const input = await readStdinJson();
+  outputJson(evaluate(input));
+}
+
+module.exports = { evaluate };
+
+if (require.main === module) {
+  main().catch((err) => {
+    log(`Error in git-guardrails hook: ${err.message}`);
+    outputJson({ decision: "allow" });
+  });
+}

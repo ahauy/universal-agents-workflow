@@ -10,5 +10,7 @@ Accepted ADR contents are immutable; later decisions supersede them explicitly.
 | [0004: BA-first UAW with native technical planning](0004-ba-first-uaw-workflow.md) | Accepted; source-alias retention superseded by 0006 |
 | [0005: Project-local workflow and Mermaid diagrams](0005-project-local-mermaid-workflow.md) | Accepted |
 | [0006: Consolidated native skill library](0006-consolidated-native-skill-library.md) | Accepted; inventory count superseded by 0007 |
-| [0007: Lean setup and text guides](0007-lean-setup-and-text-guides.md) | Accepted |
+| [0007: Lean setup and text guides](0007-lean-setup-and-text-guides.md) | Accepted; inventory count superseded by 0010 |
 | [0008: Release evidence and production boundaries](0008-release-evidence-and-production-boundaries.md) | Accepted |
+| [0009: Seven-layer AI engineering controls](0009-seven-layer-ai-engineering-controls.md) | Accepted |
+| [0010: Lean skill pruning for frontier AI](0010-lean-skill-pruning-for-frontier-ai.md) | Accepted |

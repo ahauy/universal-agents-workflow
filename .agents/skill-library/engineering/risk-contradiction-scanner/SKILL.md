@@ -30,8 +30,8 @@ these Full-lane artifacts do not exempt any request from understanding behavior.
 
 Phase 1, Stage 5 — the last stage before specification, and the pipeline's
 main quality gate. Nothing here should require new information from the
-user; it's an analytical pass over what `elicitation-interview`,
-`gap-analysis`, and `domain-modeling` already produced. If you find you need
+user; it's an analytical pass over what `elicitation-interview`
+and `domain-modeling` already produced. If you find you need
 to ask a new question, that's a sign a business rule was under-specified —
 send it back rather than guessing.
 

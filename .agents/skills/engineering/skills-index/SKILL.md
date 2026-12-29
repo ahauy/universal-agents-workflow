@@ -39,7 +39,7 @@ navigation needs no BA ceremony. Never dispatch a subagent merely to select a sk
 - Common recovery routes: unclear explanation → `wait-what`; full context →
   `handoff`; failing tests → `diagnosing-bugs`; external decision →
   `to-questionnaire`; onboarding → `command-skill-setup`; throwaway design check →
-  `prototype`; architectural friction → `improve-codebase-architecture`;
+  `prototype`; architectural friction → `codebase-design` / `ponytail-review`;
   authorized conflict resolution → `resolving-merge-conflicts`; authoring agent
   instructions → `technical-documentation`. Resolve paths through the catalog.
 

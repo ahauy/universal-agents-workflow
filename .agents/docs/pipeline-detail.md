@@ -181,8 +181,8 @@ architecture (new entity, service, or contract).
 
 `user-guide` runs only when requested or selected for release documentation. Write text instructions from confirmed behavior; no browser capture, annotations or server startup is required.
 
-`agent-evaluator` is **not** part of the default delivery path. Run it via
-`/retro` when you want a meta-review of the workflow itself.
+`agent-evaluator` is **not** part of the default delivery path; invoke it only
+when you explicitly want a meta-review of the workflow itself.
 
 ## Step 7 — Code delivery (both lanes, user-triggered only)
 

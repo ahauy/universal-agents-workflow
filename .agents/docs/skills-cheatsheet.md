@@ -18,7 +18,6 @@
 | **`/command-generate-backlog`** | `/generate-backlog`, `/create-roadmap` | Checkpoint nghiệp vụ theo scope và tự sinh roadmap chuẩn schema v1.2 chống hallucination.                                      | Bắt đầu dự án mới hoặc khi có ý tưởng sản phẩm từ đầu.   |
 | **`/command-continue-project`** | `/continue`, `/next`                   | Quét `PRODUCT_BACKLOG_ROADMAP.md`, phỏng vấn `grilling` gỡ blocker `[!]` và kích hoạt chu trình làm tính năng tiếp theo. | Trong dự án cá nhân/greenfield phát triển theo roadmap.  |
 | **`/command-git-push`**         | `/push`, `/ship`                       | Kiểm tra cổng tài liệu, phân tách commit theo tầng (Modular Commit) và push an toàn.                                     | Khi hoàn thành tính năng hoặc sửa lỗi cần đẩy lên Git.   |
-| **`/command-user-guide`**       | `/user-guide`, `/guide`                | Viết hướng dẫn sử dụng bằng văn bản từ hành vi đã xác nhận; không cần chụp ảnh.                                              | Khi được yêu cầu hoặc cần tài liệu cho release.                 |
 | **`/command-update`**           | `/update`, `/upgrade`                  | Cập nhật framework an toàn với động cơ 3-Way Hash; bảo vệ 100% dữ liệu dự án và giữ nguyên custom skill.                 | Khi có bản phát hành mới hoặc muốn đồng bộ framework.    |
 
 ---
@@ -29,7 +28,6 @@
 | :------------------------------- | :------------------------------------------------------------------------------------------------------- | :----------------------------------------------------- |
 | **`intake-classifier`**          | Checkpoint nghiệp vụ, tái sử dụng bằng chứng rồi chọn làn: **Fast** (mặc định, một context) hoặc **Full** (chỉ khi chạm trigger T1–T7). Nghiệp vụ mới/chưa rõ chọn Full. | Điểm khởi đầu cho mọi yêu cầu mới.            |
 | **`elicitation-interview`**      | Phỏng vấn trực tiếp 6 trụ cột nghiệp vụ (RBAC, State, Rules, Flows, Data, NFRs); cấm AI tự bịa đặt.      | Full lane — baseline stage 2a, sau khi escalate.     |
-| **`gap-analysis`**               | Phân tích mã nguồn và schema hiện tại; đối chiếu hiện trạng AS-IS với mục tiêu tương lai TO-BE.          | Khi làm tính năng lớn cần hiểu rõ mã nguồn cũ.         |
 | **`domain-modeling`**            | Thiết kế ERD dữ liệu, ma trận phân quyền RBAC, biểu đồ trạng thái Mermaid và bộ luật `BR-###`.           | Xác lập mô hình nghiệp vụ trước khi thiết kế kỹ thuật. |
 | **`risk-contradiction-scanner`** | Quét mâu thuẫn logic, rà soát bế tắc trạng thái, lập bảng rủi ro và chốt phạm vi theo MoSCoW.            | Kiểm toán an toàn nghiệp vụ trước khi viết spec.       |
 | **`spec-writer`**                | Biên soạn hồ sơ nghiệp vụ BRD, PRD, SRS và các User Stories chuẩn `Given-When-Then`.                     | Xuất tài liệu đặc tả nghiệp vụ chính thức.             |
@@ -56,14 +54,10 @@
 | :---------------------------------- | :------------------------------------------------------------------------------------------------------------ | :----------------------------------------------------------- |
 | **`implementation-orchestrator`**   | Điều phối lập trình theo từng lát cắt độc lập (Data $\rightarrow$ Logic $\rightarrow$ API $\rightarrow$ UI).  | Phase 5: Quản lý các subagent thực thi theo TDD.             |
 | **`codebase-design`**               | Thiết kế Deep Modules theo John Ousterhout: giao diện đơn giản, giấu chi tiết cài đặt, làm lộ ranh giới sạch. | Khi tạo module mới, thiết kế service hoặc refactor.          |
-| **`api-design`**                    | Thiết kế REST API chuẩn mực (HTTP verbs, status codes, query pagination, versioning `/api/v1/`).              | Khi xây dựng hoặc sửa đổi endpoints backend.                 |
 | **`setup-deep-modules`**            | Tự động cài đặt và cấu hình linter kiểm soát ranh giới import tĩnh (`depguard`, `import-linter`, `cruiser`).  | Khóa ranh giới kiến trúc tự động, cấm import chéo.           |
-| **`improve-codebase-architecture`** | Quét các điểm nóng mã nguồn (hotspots, churn), sinh báo cáo HTML trực quan và ghi nhận ADR.                   | Khi audit kiến trúc hoặc chuẩn bị cho đợt tái cấu trúc lớn.  |
 | **`diagnosing-bugs`**               | Quy trình 6 bước chẩn đoán lỗi phức tạp, flaky test hoặc crash mà không bao giờ đoán mò.                      | Khi gặp lỗi khó tái hiện hoặc nghi ngờ có regression.        |
 | **`prototype`**                     | Dựng bản nháp throwaway HTML độc lập để thử nghiệm luồng/giao diện trước khi viết mã production.              | Khi phương án UI hoặc máy trạng thái chưa chắc chắn.         |
-| **`e2e-testing`**                   | Thiết kế và vận hành bộ kiểm thử tự động End-to-End toàn diện với Playwright.                                 | Kiểm thử tích hợp luồng người dùng từ giao diện đến backend. |
 | **`resolving-merge-conflicts`**     | Giải quyết xung đột Git từng khối (hunk-by-hunk) dựa trên chủ đích mã nguồn, không làm mất code.              | Khi merge hoặc rebase nhánh bị xung đột.                     |
-| **`wizard`**                        | Hướng dẫn tự động hóa thiết lập môi trường, biến môi trường `.env` và cấu hình cloud an toàn.                 | Khi cấu hình dự án mới hoặc deploy hạ tầng.                  |
 
 ---
 
@@ -74,7 +68,6 @@
 | **`design-taste-frontend`** | Tiêu chuẩn thẩm mỹ thị giác hiện đại dành cho Landing Page, Marketing Page và Public Surfaces.             | Khi thiết kế trang công cộng; dùng reference chung cho stack, design anchor và tự kiểm tra.         |
 | **`design-taste-product`**  | Tiêu chuẩn thiết kế giao diện ứng dụng chuyên sâu: Dashboard, Bảng dữ liệu, Form nhập liệu phức tạp.       | Khi xây dựng in-app UI; dùng chung hướng dẫn nền tảng, không tải lại rubric marketing. |
 | **`motion-design`**         | Tiêu chuẩn hiệu ứng chuyển động, easing curves, tương tác vi mô và hỗ trợ `prefers-reduced-motion`.        | Khi tạo animations, transitions mượt mà không gây giật lag. |
-| **`frontend-a11y`**         | Tiêu chuẩn tiếp cận người dùng khuyết tật đạt chuẩn quốc tế WCAG 2.1 AA (ARIA, phím tắt, tương phản màu).  | Kiểm tra tính tiếp cận cho ứng dụng web/mobile.             |
 | **`ui-design-review`**      | Quy trình phản biện giao diện kép (Pass A: Anti-Slop & Design System; Pass B: Spec & UX Fidelity).         | Phase 6A: Audit visual giao diện trước khi bàn giao.        |
 
 ---
@@ -99,5 +92,4 @@
 | **`to-questionnaire`** | Chuyển đổi các thắc mắc nghiệp vụ thành bảng khảo sát có cấu trúc để gửi bất đồng bộ cho stakeholders.       | Khi cần ý kiến từ khách hàng, Product Owner hoặc bên thứ ba.     |
 | **`skills-index`**            | Trợ lý định hướng: gợi ý chính xác kỹ năng, lệnh hoặc giai đoạn tiếp theo cần chạy dựa trên tình huống.      | Khi không chắc chắn bước tiếp theo nên làm gì.                   |
 | **`handoff`**          | Nén và tổng kết toàn bộ ngữ cảnh quan trọng của phiên làm việc để bàn giao cho phiên làm việc mới.           | Khi sắp hết context window hoặc kết thúc ca làm việc.            |
-| **`retro`**            | Hồi cứu phiên làm việc, phân tích những điểm chưa tối ưu để tự động đề xuất tinh chỉnh rules và skills.      | Sau khi hoàn thành một milestone lớn.                            |
 | **`wayfinder`**        | Phân rã mục tiêu lớn thành bản đồ quyết định (Decision Tickets) khi đối mặt với bài toán mơ hồ (Fog of War). | Khi bắt đầu một dự án lớn hoặc bài toán kiến trúc mới toanh.     |
