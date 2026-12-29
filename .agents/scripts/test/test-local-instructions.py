@@ -50,7 +50,7 @@ class LocalInstructionsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp)
             packs = [p for p in catalog['items'] if p['id'] in
-                     ('react-rules', 'typescript-patterns')]
+                     ('go-patterns', 'typescript-patterns')]
             self.assertEqual(len(packs), 2)
             for pack in packs:
                 source = ROOT / pack['source_path']

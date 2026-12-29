@@ -8,84 +8,14 @@
       }
     ]
   },
-  "block-no-verify": {
+  "run-command-guardrails": {
     "PreToolUse": [
       {
         "matcher": "run_command",
         "hooks": [
           {
             "type": "command",
-            "command": "node scripts/hooks/block-no-verify.js",
-            "timeout": 10
-          }
-        ]
-      }
-    ]
-  },
-  "git-guardrails": {
-    "PreToolUse": [
-      {
-        "matcher": "run_command",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node scripts/hooks/git-guardrails.js",
-            "timeout": 10
-          }
-        ]
-      }
-    ]
-  },
-  "package-install-guardian": {
-    "PreToolUse": [
-      {
-        "matcher": "run_command",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node scripts/hooks/package-install-guardian.js",
-            "timeout": 10
-          }
-        ]
-      }
-    ]
-  },
-  "enforce-commit-convention": {
-    "PreToolUse": [
-      {
-        "matcher": "run_command",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node scripts/hooks/enforce-commit-convention.js",
-            "timeout": 10
-          }
-        ]
-      }
-    ]
-  },
-  "prevent-direct-main-commit": {
-    "PreToolUse": [
-      {
-        "matcher": "run_command",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node scripts/hooks/prevent-direct-main-commit.js",
-            "timeout": 10
-          }
-        ]
-      }
-    ]
-  },
-  "pre-push-test": {
-    "PreToolUse": [
-      {
-        "matcher": "run_command",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node scripts/hooks/pre-push-test.js",
+            "command": "node scripts/hooks/run-command-dispatcher.js",
             "timeout": 120
           }
         ]
@@ -93,18 +23,6 @@
     ]
   },
   "prisma-safety-guard": {
-    "PreToolUse": [
-      {
-        "matcher": "run_command",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node scripts/hooks/prisma-safety-guard.js",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
     "PostToolUse": [
       {
         "matcher": "write_to_file|replace_file_content|multi_replace_file_content",

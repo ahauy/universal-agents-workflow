@@ -425,9 +425,13 @@ def sync_tree(source_dir: Path, target_dir: Path, manifest: dict[str, str],
         state.contained(target_dir, dest_rel)
         if index and dest_rel.startswith(destinations[index - 1] + "/"):
             raise ValueError("File/directory mapping collision: " + dest_rel)
+    snapshot = state.snapshot_sync_contracts(
+        target_dir, files, manifest, is_protected, protected, exceptions, non_interactive
+    )
     for dest_rel, (src_abs, src_rel) in sorted(files.items()):
         sync_file(dest_rel, src_abs, src_rel, target_dir, manifest, protected,
                   exceptions, non_interactive, stats)
+    state.verify_sync_contracts(snapshot, target_dir, manifest)
     stats["total_source"] = len(files)
     return stats
 
@@ -619,6 +623,16 @@ def cmd_apply(target_dir: Path, non_interactive: bool = False) -> int:
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
+def cmd_doctor(target_dir: Path, as_json: bool = False) -> int:
+    """Inspect workspace metadata, drift, derived state and tooling with redaction."""
+    report = state.diagnose_workspace(target_dir, DEFAULT_PROTECTED, PROTECTED_EXCEPTIONS)
+    if as_json:
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+    else:
+        print(state.format_doctor_report(report))
+    return 0 if report.get("healthy") else 1
+
+
 # ── CLI entry point ───────────────────────────────────────────────────────────
 
 def main() -> int:
@@ -628,6 +642,9 @@ def main() -> int:
     group.add_argument("--apply", action="store_true", help="Apply update interactively")
     group.add_argument("--sync", action="store_true",
                        help="Install/refresh framework files from a local --source tree")
+    group.add_argument("--doctor", action="store_true",
+                       help="Print redacted workspace diagnostic snapshot")
+    parser.add_argument("--json", action="store_true", help="Emit JSON output (for --doctor)")
     parser.add_argument("--yes", "-y", action="store_true", help="Non-interactive: auto-keep conflicts")
     parser.add_argument("--target", default=".", help="Target project directory (default: .)")
     parser.add_argument("--source", default="",
@@ -669,6 +686,8 @@ def main() -> int:
         return cmd_sync(target_dir, source_dir, args.version or "unknown",
                         ship=ship, non_interactive=args.yes, git_mode=args.git_mode, detect_packs=args.detect_packs, installer_paths=args.installer_paths)
 
+    if args.doctor:
+        return cmd_doctor(target_dir, as_json=args.json)
     if args.check:
         return cmd_check(target_dir)
     else:

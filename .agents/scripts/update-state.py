@@ -1,9 +1,11 @@
 """Validated local update state and explicit source-to-destination mappings."""
 import fnmatch
+import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import shutil
 import tempfile
 
 
@@ -143,3 +145,222 @@ def detected(target, markers):
                 if any(fnmatch.fnmatch(entry, name) for entry in dirs + files if not (Path(root) / entry).is_symlink()):
                     return True
     return False
+
+
+_SKIP_WALK_DIRS = {'.git', 'node_modules', '.venv', 'venv', '__pycache__', 'DerivedData', '.build'}
+_REDACT_RULES = (
+    (re.compile(r'://[^/\s:@]+:[^/\s@]+@'), '://[REDACTED]@'),
+    (re.compile(r'AKIA[0-9A-Z]{16}'), '[REDACTED]'),
+    (re.compile(r'sk-[A-Za-z0-9_-]{16,}'), '[REDACTED]'),
+    (re.compile(r'gh[pousr]_[A-Za-z0-9]{20,}'), '[REDACTED]'),
+    (re.compile(r'(?i)(token|secret|password|api[_-]?key)\s*[:=]\s*\S+'), r'\1=[REDACTED]'),
+)
+_DERIVED_ARTIFACTS = (
+    '.agents/SKILLS.md',
+    '.agents/harness-manifest.json',
+    '.agents/derived-state-index.json',
+    '.agents/derived-state-hooks.json',
+)
+
+
+def _sha256_file(path):
+    digest = hashlib.sha256()
+    with open(path, 'rb') as stream:
+        for chunk in iter(lambda: stream.read(65536), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _walk_regular_files(target_dir):
+    found = set()
+    for root, dirs, files in os.walk(target_dir, followlinks=False):
+        dirs[:] = [d for d in dirs if d not in _SKIP_WALK_DIRS and not (Path(root) / d).is_symlink()]
+        root_path = Path(root)
+        regular = [root_path / f for f in files if not (root_path / f).is_symlink() and (root_path / f).is_file()]
+        found.update(p.relative_to(target_dir).as_posix() for p in regular)
+    return found
+
+
+def _record_target_contract(dest_rel, src_rel, dest_abs, manifest, is_protected_fn,
+                            protected, exceptions, non_interactive,
+                            protected_hashes, locked_entries):
+    pre_hash = _sha256_file(dest_abs)
+    if is_protected_fn(dest_rel, protected, exceptions):
+        protected_hashes[dest_rel] = pre_hash
+        return
+    if not non_interactive:
+        return
+    key = src_rel if src_rel == dest_rel else src_rel + '=>' + dest_rel
+    if manifest.get(key) != pre_hash:
+        locked_entries[dest_rel] = (key, pre_hash, key in manifest, manifest.get(key))
+
+
+def snapshot_sync_contracts(target_dir, files, manifest, is_protected_fn,
+                            protected, exceptions, non_interactive):
+    existing = _walk_regular_files(target_dir)
+    protected_hashes = {}
+    locked_entries = {}
+    sidecars = set()
+    for dest_rel, (_, src_rel) in files.items():
+        if not is_protected_fn(dest_rel, protected, exceptions):
+            sidecars.update((dest_rel + '.bak', dest_rel + '.upstream'))
+        dest_abs = target_dir / dest_rel
+        if dest_abs.is_symlink() or not dest_abs.is_file():
+            continue
+        existing.add(dest_rel)
+        _record_target_contract(dest_rel, src_rel, dest_abs, manifest, is_protected_fn,
+                                protected, exceptions, non_interactive,
+                                protected_hashes, locked_entries)
+    for rel in sorted(existing):
+        if rel in protected_hashes or rel in sidecars or len(protected_hashes) >= 500:
+            continue
+        abs_path = target_dir / rel
+        if is_protected_fn(rel, protected, exceptions) and abs_path.stat().st_size <= 5_000_000:
+            protected_hashes[rel] = _sha256_file(abs_path)
+    return {
+        'existing': sorted(existing),
+        'protected_hashes': protected_hashes,
+        'locked_entries': locked_entries,
+    }
+
+
+def verify_sync_contracts(snapshot, target_dir, manifest):
+    for rel in snapshot['existing']:
+        if not (target_dir / rel).exists():
+            raise ValueError('Sync contract violation: pre-existing file deleted: ' + rel)
+    for rel, expected in snapshot['protected_hashes'].items():
+        path = target_dir / rel
+        if not path.is_file() or _sha256_file(path) != expected:
+            raise ValueError('Sync contract violation: protected file modified: ' + rel)
+    for rel, (key, expected_hash, pre_present, pre_val) in snapshot['locked_entries'].items():
+        path = target_dir / rel
+        if not path.is_file() or _sha256_file(path) != expected_hash:
+            raise ValueError('Sync contract violation: unowned/modified file overwritten in --yes mode: ' + rel)
+        if (key in manifest) != pre_present or manifest.get(key) != pre_val:
+            raise ValueError('Sync contract violation: manifest silently adopted unowned/modified file: ' + key)
+
+
+def redact_text(text):
+    result = text
+    for pattern, repl in _REDACT_RULES:
+        result = pattern.sub(repl, result)
+    return result
+
+
+def _redact_obj(value):
+    if isinstance(value, str):
+        return redact_text(value)
+    if isinstance(value, list):
+        return [_redact_obj(item) for item in value]
+    if isinstance(value, dict):
+        return {k: _redact_obj(v) for k, v in value.items()}
+    return value
+
+
+def _is_secret_path(rel):
+    name = Path(rel).name
+    return name == '.env' or name.startswith('.env.') or name.endswith(('.pem', '.key'))
+
+
+def _merge_protected(ws_data, default_protected, protected_exceptions):
+    protected = list(default_protected)
+    exceptions = list(protected_exceptions)
+    for entry in ws_data.get('protectedPaths', []):
+        exc = entry[1:].strip() if entry.startswith('!') else None
+        if exc and exc not in exceptions:
+            exceptions.append(exc)
+        elif not entry.startswith('!') and entry not in protected:
+            protected.append(entry)
+    return protected, exceptions
+
+
+def _scan_owned_drift(target_dir, manifest):
+    modified, missing = [], []
+    for key, expected in sorted(manifest.items()):
+        dest_rel = key.split('=>')[-1]
+        if _is_secret_path(dest_rel):
+            continue
+        path = contained(target_dir, dest_rel)
+        if not path.is_file():
+            missing.append(dest_rel)
+        elif _sha256_file(path) != expected:
+            modified.append(dest_rel)
+    return modified, missing
+
+
+def _matches_glob_protected(rel, glob_patterns, exceptions):
+    name = Path(rel).name
+    if any(fnmatch.fnmatch(rel, exc) or rel == exc for exc in exceptions):
+        return False
+    return any(fnmatch.fnmatch(name, p) or fnmatch.fnmatch(rel, p) for p in glob_patterns)
+
+
+def _scan_workspace_paths(target_dir, protected, exceptions):
+    present = set()
+    sidecars = []
+    glob_patterns = []
+    for pattern in protected:
+        norm = pattern.replace('\\', '/')
+        if '*' in norm or '?' in norm:
+            glob_patterns.append(norm)
+        elif (target_dir / norm.rstrip('/')).exists():
+            present.add(norm)
+    for rel in sorted(_walk_regular_files(target_dir)):
+        if rel.endswith(('.bak', '.upstream')):
+            sidecars.append(rel)
+        if _matches_glob_protected(rel, glob_patterns, exceptions):
+            present.add(rel)
+    return sorted(present), sidecars
+
+
+def diagnose_workspace(target_dir, default_protected, protected_exceptions):
+    healthy, error, ws_data = True, None, {}
+    try:
+        ws_data = load(target_dir)
+    except ValueError as exc:
+        healthy, error = False, redact_text(str(exc))
+    protected, exceptions = _merge_protected(ws_data, default_protected, protected_exceptions)
+    manifest = ws_data.get('fileHashes', ws_data.get('manifest', {})) if healthy else {}
+    modified, missing = _scan_owned_drift(target_dir, manifest) if healthy else ([], [])
+    protected_present, sidecars = _scan_workspace_paths(target_dir, protected, exceptions)
+    packs = [{'id': p['id'], 'target_path': p['target_path']} for p in ws_data.get('selectedPacks', [])]
+    report = {
+        'healthy': healthy,
+        'error': error,
+        'schemaVersion': ws_data.get('schemaVersion'),
+        'version': ws_data.get('version'),
+        'gitMode': ws_data.get('gitMode'),
+        'sourceRepo': ws_data.get('sourceRepo'),
+        'sourcePath': ws_data.get('sourcePath'),
+        'selectedPacks': packs,
+        'manifestCount': len(manifest),
+        'drift': {
+            'modifiedOwned': modified,
+            'missingOwned': missing,
+            'protectedPresent': protected_present,
+            'conflictSidecars': sidecars,
+        },
+        'derivedState': {rel: (target_dir / rel).is_file() for rel in _DERIVED_ARTIFACTS},
+        'tooling': {
+            'python': bool(shutil.which('python3') or shutil.which('python')),
+            'node': bool(shutil.which('node')),
+            'git': bool(shutil.which('git')),
+        },
+    }
+    return _redact_obj(report)
+
+
+def format_doctor_report(report):
+    drift = report['drift']
+    lines = [
+        'Universal Agents Workflow — Doctor',
+        f"  Healthy:        {report['healthy']}",
+        f"  Version:        {report['version'] or 'unknown'} (schema {report['schemaVersion']})",
+        f"  Git mode:       {report['gitMode'] or 'unknown'}",
+        f"  Selected packs: {len(report['selectedPacks'])}",
+        f"  Manifest files: {report['manifestCount']}",
+        f"  Drift:          {len(drift['modifiedOwned'])} modified, {len(drift['missingOwned'])} missing, {len(drift['conflictSidecars'])} sidecars",
+    ]
+    if report.get('error'):
+        lines.append(f"  Error:          {report['error']}")
+    return '\n'.join(lines)

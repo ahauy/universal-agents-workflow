@@ -429,31 +429,39 @@ function checkCommand(input) {
   return { blocked: false };
 }
 
-async function main() {
-  const input = await readStdinJson();
-  const toolCall = input.toolCall || {};
+function evaluate(input) {
+  const toolCall = input?.toolCall || {};
   const toolName = toolCall.name || '';
   const args = toolCall.args || {};
-  const commandLine = args.CommandLine || args.command || input.command || '';
+  const commandLine = args.CommandLine || args.command || input?.command || '';
 
   if (toolName !== 'run_command' && !commandLine) {
-    return outputJson({ decision: 'allow' });
+    return { decision: 'allow' };
   }
 
   const result = checkCommand(commandLine);
 
   if (result.blocked) {
     log(result.reason);
-    return outputJson({
+    return {
       decision: 'deny',
       reason: result.reason,
-    });
+    };
   }
 
-  outputJson({ decision: 'allow' });
+  return { decision: 'allow' };
 }
 
-main().catch((err) => {
-  log(`Error in block-no-verify: ${err.message}`);
-  outputJson({ decision: 'allow' });
-});
+async function main() {
+  const input = await readStdinJson();
+  outputJson(evaluate(input));
+}
+
+module.exports = { evaluate, checkCommand };
+
+if (require.main === module) {
+  main().catch((err) => {
+    log(`Error in block-no-verify: ${err.message}`);
+    outputJson({ decision: 'allow' });
+  });
+}

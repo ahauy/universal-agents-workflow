@@ -150,15 +150,14 @@ function runVerificationChecks(workspaceRoot) {
   return { passed: true };
 }
 
-async function main() {
-  const input = await readStdinJson();
-  const toolCall = input.toolCall || {};
+function evaluate(input) {
+  const toolCall = input?.toolCall || {};
   const toolName = toolCall.name || "";
   const args = toolCall.args || {};
-  const commandLine = args.CommandLine || args.command || "";
+  const commandLine = args.CommandLine || args.command || input?.command || "";
 
   if (toolName !== "run_command" || !isGitPushCommand(commandLine)) {
-    return outputJson({ decision: "allow" });
+    return { decision: "allow" };
   }
 
   log(
@@ -171,7 +170,7 @@ async function main() {
     log(
       `Pre-push verification FAILED on [${result.failedCheck}]. Blocking git push.`,
     );
-    return outputJson({
+    return {
       decision: "deny",
       reason: [
         `BLOCKED: Pre-push verification check failed on [${result.failedCheck}].`,
@@ -180,19 +179,27 @@ async function main() {
         "Error details:",
         result.details,
       ].join("\n"),
-    });
+    };
   }
 
   log("Pre-push verification succeeded. Allowing git push.");
-  outputJson({
+  return {
     decision: "allow",
     reason:
       "Pre-push verification checks (build, typecheck, lint) passed successfully.",
-  });
+  };
 }
 
-main().catch((err) => {
-  log(`Pre-push hook encountered unexpected error: ${err.message}`);
-  // In case of unexpected script crash, allow command but warn
-  outputJson({ decision: "allow" });
-});
+async function main() {
+  const input = await readStdinJson();
+  outputJson(evaluate(input));
+}
+
+module.exports = { evaluate, isGitPushCommand, detectProjectChecks };
+
+if (require.main === module) {
+  main().catch((err) => {
+    log(`Pre-push hook encountered unexpected error: ${err.message}`);
+    outputJson({ decision: "allow" });
+  });
+}

@@ -23,50 +23,51 @@ function isGitCommitCommand(cmd) {
   return /(?:^|[;&|`]\s*)(?:git(?:\.exe)?)\s+commit\b/i.test(cmd.trim());
 }
 
-async function main() {
-  const input = await readStdinJson();
+function evaluate(input) {
   const commandLine = extractCommandLine(input);
 
-  if (!isGitCommitCommand(commandLine)) {
-    return outputJson({ decision: "allow" });
-  }
-
-  if (!isGitRepo()) {
-    return outputJson({ decision: "allow" });
+  if (!isGitCommitCommand(commandLine) || !isGitRepo()) {
+    return { decision: "allow" };
   }
 
   const currentBranch = getGitBranch();
   const isMainBranch = currentBranch === "main" || currentBranch === "master";
 
-  if (isMainBranch) {
-    if (process.env.ALLOW_MAIN_COMMIT === "1") {
-      log(
-        `ALLOW_MAIN_COMMIT=1 is active. Allowing commit to ${currentBranch}.`,
-      );
-      return outputJson({ decision: "allow" });
-    }
-
-    const reason = [
-      `BLOCKED: Direct commits to '${currentBranch}' branch are restricted by Universal Agent Workflow (.agents/AGENTS.md).`,
-      "",
-      "Please create a dedicated feature or bugfix branch before committing your changes:",
-      "  git checkout -b feat/<feature-name>",
-      "  git checkout -b fix/<bug-name>",
-      "",
-      "(To override in special maintenance cases, set ALLOW_MAIN_COMMIT=1).",
-    ].join("\n");
-
-    log(`Blocked direct commit to protected branch: ${currentBranch}`);
-    return outputJson({
-      decision: "deny",
-      reason,
-    });
+  if (!isMainBranch) {
+    return { decision: "allow" };
   }
 
-  outputJson({ decision: "allow" });
+  if (process.env.ALLOW_MAIN_COMMIT === "1") {
+    log(
+      `ALLOW_MAIN_COMMIT=1 is active. Allowing commit to ${currentBranch}.`,
+    );
+    return { decision: "allow" };
+  }
+
+  const reason = [
+    `BLOCKED: Direct commits to '${currentBranch}' branch are restricted by Universal Agent Workflow (.agents/AGENTS.md).`,
+    "",
+    "Please create a dedicated feature or bugfix branch before committing your changes:",
+    "  git checkout -b feat/<feature-name>",
+    "  git checkout -b fix/<bug-name>",
+    "",
+    "(To override in special maintenance cases, set ALLOW_MAIN_COMMIT=1).",
+  ].join("\n");
+
+  log(`Blocked direct commit to protected branch: ${currentBranch}`);
+  return { decision: "deny", reason };
 }
 
-main().catch((err) => {
-  log(`Error in prevent-direct-main-commit: ${err.message}`);
-  outputJson({ decision: "allow" });
-});
+async function main() {
+  const input = await readStdinJson();
+  outputJson(evaluate(input));
+}
+
+module.exports = { evaluate, isGitCommitCommand };
+
+if (require.main === module) {
+  main().catch((err) => {
+    log(`Error in prevent-direct-main-commit: ${err.message}`);
+    outputJson({ decision: "allow" });
+  });
+}

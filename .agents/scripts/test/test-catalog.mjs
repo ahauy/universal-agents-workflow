@@ -12,7 +12,12 @@ test('retired tools and utilities have no selectable catalog owner',()=>{
  const items=JSON.parse(fs.readFileSync(authority)).items;
  const retired=new Set(['archify','ponytail-audit','ponytail-gain','ponytail-help',
    'route','frontend-design','ui-taste-pro','setup-workspace',
-   'writing-for-agents','ponytail-debt','user-guide-with-screenshots']);
+   'writing-for-agents','ponytail-debt','user-guide-with-screenshots',
+   'command-user-guide','git-workflow','docker-patterns','api-design',
+   'frontend-a11y','e2e-testing','postgres-patterns','gap-analysis',
+   'improve-codebase-architecture','wizard','retro',
+   'liquid-glass-design','react-rules','frontend-patterns',
+   'prisma-patterns','nestjs-patterns']);
  assert.equal(items.some(item=>retired.has(item.id)||item.id.startsWith('speckit-')),false);
 });
 test('catalog maintenance command detects stale mirror and regenerates exact bytes',t=>{
