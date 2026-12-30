@@ -45,7 +45,7 @@ class FullUpdateIntegration(unittest.TestCase):
             source, target = Path(tmp) / 'source', Path(tmp) / 'target'
             source.mkdir()
             target.mkdir()
-            for name in ['.agents', '.specify', 'optional-stack-skills', 'adr', 'docs/architecture']:
+            for name in ['.agents', '.specify', 'adr', 'docs/architecture']:
                 shutil.copytree(ROOT / name, source / name,
                                 ignore=shutil.ignore_patterns('__pycache__', 'node_modules', '.cache'))
             for name in ['AGENTS.md', 'CLAUDE.md', 'GEMINI.md', 'CONTEXT.md',
@@ -104,7 +104,12 @@ class FullUpdateIntegration(unittest.TestCase):
             hot_file.parent.mkdir(parents=True, exist_ok=True)
             hot_file.write_text('---\nname: command-user-guide\ndescription: Legacy hot fixture\n---\nOriginal.\n')
             retired_paths.append(retired_hot)
+            legacy_pack_src = source / PACK / 'SKILL.md'
+            legacy_pack_src.parent.mkdir(parents=True, exist_ok=True)
+            legacy_pack_src.write_text('---\nname: go-patterns\ndescription: Legacy Go pack\n---\nOriginal.\n')
             first = sync(extra=True)
+            # Retire optional-stack-skills upstream after initial install; Zero Deletion must keep target copy.
+            shutil.rmtree(source / 'optional-stack-skills')
             for number, rel in enumerate(retired_paths):
                 file = target / rel
                 self.assertTrue(file.is_file(), rel)
@@ -149,7 +154,6 @@ class FullUpdateIntegration(unittest.TestCase):
             settings.write_text(json.dumps(data, indent=2))
             safe_file = '.agents/rules/integration-fixture.md'
             for revision in (2, 3):
-                (source / PACK / 'SKILL.md').write_text('---\nname: go-patterns\ndescription: Go\n---\nUpstream revision ' + str(revision))
                 (source / retained).write_text((source / retained).read_text() + '\nUpstream revision.\n')
                 (source / guide).write_text((source / guide).read_text() + '\nUpstream revision.\n')
                 (source / template).write_text((source / template).read_text() + '\nUpstream release template revision.\n')

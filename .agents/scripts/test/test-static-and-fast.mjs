@@ -32,22 +32,6 @@ function createValidFrameworkFixture(t) {
       changelogUrl: "https://example.com/releases",
     }),
   );
-  const catalog = JSON.stringify({
-    items: [
-      {
-        id: "demo-skill",
-        target_type: "skill",
-        source_path: ".agents/skills/demo",
-      },
-      {
-        id: "demo-mcp",
-        target_type: "mcp",
-        source_path: "https://example.com/mcp",
-      },
-    ],
-  });
-  writeFixtureFile(dir, "optional-stack-skills/catalog.json", catalog);
-  writeFixtureFile(dir, ".agents/catalog.json", catalog);
   writeFixtureFile(
     dir,
     ".agents/hooks.json",
@@ -151,14 +135,6 @@ test("check-framework.mjs detects orphan skill not indexed in SKILLS.md", (t) =>
   const { status, report } = runCheck(dir);
   assert.equal(status, 1);
   assert.ok(report.violations.some((v) => v.check === "skill-orphans"));
-});
-
-test("check-framework.mjs detects catalog byte mismatch", (t) => {
-  const dir = createValidFrameworkFixture(t);
-  writeFixtureFile(dir, ".agents/catalog.json", '{"items":[]}\n');
-  const { status, report } = runCheck(dir);
-  assert.equal(status, 1);
-  assert.ok(report.violations.some((v) => v.check === "catalog"));
 });
 
 test("check-framework.mjs detects nested hot category dir in skill-discovery", (t) => {

@@ -13,17 +13,14 @@ VERIFY = ROOT / '.agents/skill-library/engineering/verification-before-completio
 
 
 class LocalInstructionsTests(unittest.TestCase):
-    def test_activation_uses_registered_explicit_catalog_mappings(self):
+    def test_onboarding_prepares_context_adr_and_git_mode_without_catalog(self):
         text = WORKSPACE.read_text()
-        for required in ('--sync', '--extra-ship', 'source_path', 'target_path',
-                         'selectedPacks', 'last-written', 'cold', '--yes'):
+        for required in ('CONTEXT.md', 'adr/', 'Team', 'Local-only', 'Stealth', 'Hybrid'):
             self.assertIn(required, text)
         self.assertNotIn('Copy ONLY', text)
         self.assertNotIn('~/.agents/', text)
         self.assertNotIn('Archify', text)
-        self.assertIn('Do not use `--detect-packs`', text)
-        self.assertIn('CONTEXT.md', WORKSPACE.read_text())
-        self.assertIn('adr/', WORKSPACE.read_text())
+        self.assertNotIn('catalog.json', text)
         self.assertIn('references/onboarding.md', SETUP.read_text())
 
     def test_fast_verification_does_not_require_full_artifacts(self):
@@ -52,21 +49,11 @@ class LocalInstructionsTests(unittest.TestCase):
         for path in paths:
             self.assert_links(path)
 
-    def test_optional_rule_links_resolve_in_source_and_deployed_layout(self):
-        catalog = json.loads((ROOT / 'optional-stack-skills/catalog.json').read_text())
-        with tempfile.TemporaryDirectory() as tmp:
-            target = Path(tmp)
-            packs = [p for p in catalog['items'] if p['id'] in
-                     ('go-patterns', 'typescript-patterns')]
-            self.assertEqual(len(packs), 2)
-            for pack in packs:
-                source = ROOT / pack['source_path']
-                deployed = target / pack['target_path']
-                shutil.copytree(source, deployed, dirs_exist_ok=True)
-                for path in source.glob('*.md'):
-                    self.assert_links(path)
-                for path in deployed.glob('*.md'):
-                    self.assert_links(path)
+    def test_codebase_design_boundary_linter_assets_resolve(self):
+        skill = ROOT / '.agents/skill-library/engineering/codebase-design/SKILL.md'
+        self.assert_links(skill)
+        for name in ('dependency-cruiser.config.cjs', '.importlinter.ini', 'depguard.yaml'):
+            self.assertTrue((skill.parent / 'assets' / name).is_file(), name)
 
     def assert_links(self, path):
         for href in re.findall(r'\[[^\]]*\]\(([^)]+)\)', path.read_text()):

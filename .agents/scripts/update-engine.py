@@ -64,14 +64,12 @@ DEFAULT_PROTECTED: list[str] = [
 # is never modified.
 PROTECTED_EXCEPTIONS: list[str] = [
     "adr/adr-template.md",
-    "docs/architecture/LANGUAGE_PACK_SPEC.md",
     "docs/architecture/MODEL_AND_TOOLCALL_CONTRACT.md",
 ]
 
 # What a fresh install ships. Deliberately narrower than the repository:
-# optional-stack-skills/ is offered pack-by-pack through the installer's
-# selector, and README/version.json are repo plumbing, not project content.
-# The installer may extend this at runtime with the packs the user picked.
+# README/version.json and repo-specific docs are plumbing, not project content.
+# Legacy selectedPacks recorded in existing workspaces are preserved read-only.
 INSTALL_SHIP_LIST: list[str] = [
     ".agents",
     ".specify",
@@ -549,8 +547,6 @@ def cmd_sync(target_dir: Path, source_dir: Path, version: str,
         if not isinstance(meta, dict) or not isinstance(meta.get("version"), str) or not meta["version"]:
             raise ValueError("Invalid source version metadata")
         version = meta["version"]
-    if ws_data and "selectedPacks" not in ws_data:
-        print("  Legacy registry has no confirmed optional packs; reconfirm selections explicitly.")
 
     unavailable = [p["id"] for p in packs if not state.contained(source_dir, p["source_path"]).exists()]
     preflight_derived(source_dir, target_dir, ship)

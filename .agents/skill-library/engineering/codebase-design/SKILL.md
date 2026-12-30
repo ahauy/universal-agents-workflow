@@ -46,10 +46,10 @@ Design **deep modules**: rich behavior behind a compact interface at a clean sea
 Across all languages, enforce: (1) public entry points only, (2) private internals unimportable from outside, (3) acyclic dependency graph (DAG), (4) tests hitting the public interface.
 
 1. **Detect stack** from workspace manifests (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `pom.xml`/`build.gradle`).
-2. **Wire matching seam checker** using configs from `optional-stack-skills/languages/<lang>/`:
-   - **TypeScript / JavaScript (`dependency-cruiser`)**: install `dependency-cruiser` devDependency, copy `optional-stack-skills/languages/typescript/dependency-cruiser.config.cjs`, add `"check:deps": "depcruise src --config .dependency-cruiser.cjs"`, verify with `npm run check:deps`.
-   - **Python (`import-linter` / `tach`)**: install `import-linter`, copy `optional-stack-skills/languages/python/.importlinter.ini`, verify layer contracts via `lint-imports`.
-   - **Go (`internal/` + `depguard`)**: place private packages under `internal/` (compiler-enforced); merge `optional-stack-skills/languages/go/depguard.yaml` into `.golangci.yml` and run `golangci-lint run`.
+2. **Wire matching seam checker** using the bundled configs in `assets/`:
+   - **TypeScript / JavaScript (`dependency-cruiser`)**: install `dependency-cruiser` devDependency, copy [assets/dependency-cruiser.config.cjs](assets/dependency-cruiser.config.cjs), add `"check:deps": "depcruise src --config .dependency-cruiser.cjs"`, verify with `npm run check:deps`.
+   - **Python (`import-linter` / `tach`)**: install `import-linter`, copy [assets/.importlinter.ini](assets/.importlinter.ini), verify layer contracts via `lint-imports`.
+   - **Go (`internal/` + `depguard`)**: place private packages under `internal/` (compiler-enforced); merge [assets/depguard.yaml](assets/depguard.yaml) into `.golangci.yml` and run `golangci-lint run`.
    - **Rust (Cargo Workspace + `pub(crate)`)**: split crates under `crates/`, restrict internal items to `pub(crate)`/`pub(super)`, verify with `cargo check` (and optionally `cargo-deny`).
    - **Java / Kotlin (ArchUnit)**: add ArchUnit to `pom.xml`/`build.gradle` and add an architecture unit test enforcing package containment and layer direction.
 3. **Verify rules bite** by running the checker and confirming clean pass (and failure on a forbidden cross-layer import).

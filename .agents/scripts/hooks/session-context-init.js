@@ -62,9 +62,14 @@ async function main() {
   const head = isGit ? getGitHead(root) : "none";
   const modifiedFiles = isGit ? getGitModifiedFiles([], root) : [];
 
+  const checkpointPath = path.join(root, ".agents", ".cache", "checkpoint.json");
+  const checkpoint = readCache(checkpointPath);
+  const hasActiveMetrics = fs.existsSync(path.join(root, ".specify", "metrics", "active.json"));
+  const hasInFlightWork = Boolean((checkpoint && checkpoint.interrupted) || hasActiveMetrics);
+
   const fingerprint = crypto
     .createHash("sha1")
-    .update([branch, head, modifiedFiles.join("|")].join("::"))
+    .update([branch, head, modifiedFiles.join("|"), String(hasInFlightWork)].join("::"))
     .digest("hex")
     .slice(0, 16);
 
@@ -111,6 +116,9 @@ async function main() {
     `- **Branch**: \`${branch}\` @ \`${head}\` ${modifiedSummary}`,
     stackDetails.length > 0 ? `- **Stack**: ${stackDetails.join(" | ")}` : null,
     `- **Shared language & ADR**: CONTEXT.md (${hasContextMd ? "active" : "missing"}), adr/ (${hasAdr ? "active" : "missing"})`,
+    hasInFlightWork
+      ? "- **In-flight checkpoint**: active unfinished work detected — run `/command-resume` (or `/resume`) to continue."
+      : null,
     "- **Workflow** (from `AGENTS.md`):",
     "  - Pipeline: Intake BA checkpoint before implementation: outcome, behavior, scope, evidence, unknowns, acceptance. Fast: one context; Full on T1–T7: baseline → native plan → slices → review → docs.",
     "  - Read skills on demand only; step detail in `.agents/docs/pipeline-detail.md`.",

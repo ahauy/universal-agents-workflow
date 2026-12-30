@@ -300,6 +300,58 @@ console.log("\n# session-context-init.js");
   else process.env.UAW_CONTEXT_ALWAYS = previousAlways;
 }
 
+console.log("\n# checkpoint-recorder.js");
+{
+  const CP_SANDBOX = fs.mkdtempSync(path.join(os.tmpdir(), "bai-cp-"));
+  const cpFile = path.join(CP_SANDBOX, ".agents", ".cache", "checkpoint.json");
+  const fakeToken = "AKIA" + "C".repeat(16);
+
+  const editRes = execHook(
+    "checkpoint-recorder.js",
+    {
+      hookEventName: "PostToolUse",
+      lastUserInput: `Fix auth bug with ${fakeToken}`,
+      toolCall: { name: "write_file", args: { Path: path.join(CP_SANDBOX, "src/auth.ts") } },
+    },
+    CP_SANDBOX,
+  );
+  check("PostToolUse write_file exits 0 and writes checkpoint", editRes.exitCode === 0 && fs.existsSync(cpFile));
+  const afterEdit = JSON.parse(fs.readFileSync(cpFile, "utf8"));
+  check("checkpoint records normalized recentFiles", afterEdit.recentFiles[0] === "src/auth.ts");
+  check("checkpoint redacts secrets from lastUserInput", !afterEdit.lastUserInput.includes(fakeToken) && afterEdit.lastUserInput.includes("[REDACTED]"));
+
+  execHook(
+    "checkpoint-recorder.js",
+    {
+      hookEventName: "PostToolUse",
+      toolCall: { name: "run_command", args: { CommandLine: "npm test" } },
+      error: "exit status 1",
+    },
+    CP_SANDBOX,
+  );
+  const afterCmd = JSON.parse(fs.readFileSync(cpFile, "utf8"));
+  check("checkpoint records failing lastCommand", afterCmd.lastCommand && afterCmd.lastCommand.command === "npm test" && afterCmd.lastCommand.failed === true);
+
+  const stopAg = execHook(
+    "checkpoint-recorder.js",
+    {
+      hookEventName: "Stop",
+      terminationReason: "MAX_TOKEN_BUDGET_EXCEEDED",
+      error: "quota exhausted",
+      lastUserInput: "/resume",
+    },
+    CP_SANDBOX,
+  );
+  check("antigravity Stop emits decision allow", stopAg.parsed && stopAg.parsed.decision === "allow");
+  const afterStop = JSON.parse(fs.readFileSync(cpFile, "utf8"));
+  check("Stop marks interrupted true and preserves prior prompt over /resume", afterStop.interrupted === true && afterStop.lastUserInput.includes("Fix auth bug"));
+
+  const stopCc = runClaude("checkpoint-recorder.js", "Stop", "", {}, CP_SANDBOX);
+  check("claude-code Stop translates allow cleanly", stopCc.exitCode === 0 && !stopCc.denied);
+
+  fs.rmSync(CP_SANDBOX, { recursive: true, force: true });
+}
+
 console.log("\n# fail-open behavior");
 {
   check("empty stdin does not block", !execHook("secret-leak-blocker.js", {}).denied);

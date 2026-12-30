@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "budgets": {
     "maxHotSkills": 12,
-    "expectedTotalSkills": 23,
-    "expectedHotSkills": 8,
+    "expectedTotalSkills": 24,
+    "expectedHotSkills": 9,
     "expectedColdSkills": 15,
     "maxHotFrontmatterTokens": 600,
     "maxAgentsMdTokens": 3200,
@@ -448,6 +448,12 @@
       "id": "ROUTE-15",
       "symptom": "Unsure which skill or phase applies to the current situation; route through the skill catalog",
       "expectedSkill": "skills-index",
+      "expectedTier": "hot"
+    },
+    {
+      "id": "ROUTE-16",
+      "symptom": "Previous AI session stopped abruptly when quota ran out; inspect the auto-checkpoint and resume unfinished work in a new session",
+      "expectedSkill": "command-resume",
       "expectedTier": "hot"
     }
   ]

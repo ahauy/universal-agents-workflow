@@ -36,8 +36,8 @@ custom content never becomes a new overwrite baseline. Index/tier normalization,
 copy/symlink adapters and hook groups obey the same rule. No name-only hot/cold
 pruning, marker-only overwrite or automatic purge of removed upstream files.
 
-Install metadata records pack choices/mappings and hashes of successful writes.
-Legacy pack selection requires explicit confirmation; missing source preserves
-installed files and is reported. The catalog authority is
-`optional-stack-skills/catalog.json`; `.agents/catalog.json` is a runtime mirror.
-No global configuration, dependency installation or Git writes are implied.
+Install metadata records file hashes of successful writes and any legacy
+`selectedPacks` already present in older workspaces. Retired upstream packs are
+never deleted from target projects (Zero Deletion Policy); they remain preserved
+on disk and are reported as `unavailable` upstream. No global configuration,
+dependency installation or Git writes are implied.

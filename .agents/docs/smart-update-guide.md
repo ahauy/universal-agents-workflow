@@ -56,11 +56,12 @@ là đã cập nhật. Chạy lại để tiếp tục; không xóa manifest đ�
 
 ## Nguồn chuẩn và phạm vi dọn dẹp
 
-`optional-stack-skills/catalog.json` là nguồn catalog chuẩn;
-`.agents/catalog.json` là mirror sinh ra cho runtime của dự án đã cài. Mirror
-không phải nơi bảo trì bản thứ hai. Tùy chỉnh mirror ở dự án đích vẫn được giữ.
-Sơ đồ dùng Mermaid. Công cụ hoặc script đã bỏ khỏi nguồn không được tự xóa
-khỏi dự án khách; bản tùy chỉnh cũ tiếp tục được giữ và báo nguồn không còn.
+Kho `optional-stack-skills/` và `.agents/catalog.json` đã được loại bỏ khỏi bản
+phân phối cốt lõi (3 cấu hình boundary linter được chuyển vào
+`.agents/skill-library/engineering/codebase-design/assets/`). Các pack cũ đã cài
+tại dự án đích trước đây **không bao giờ bị xóa** (Zero Deletion Policy): động
+cơ giữ nguyên file trên đĩa và báo nguồn `unavailable`. Sơ đồ dùng Mermaid; công
+cụ hoặc script đã bỏ khỏi nguồn cũng không bị tự xóa khỏi dự án khách.
 
 Bản phân phối không mang session notes/cache, metrics, feature artifacts và ADR
 lịch sử của chính dự án framework. Các template dùng lại vẫn còn. Việc loại các

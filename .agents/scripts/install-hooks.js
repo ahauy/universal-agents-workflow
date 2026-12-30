@@ -31,11 +31,14 @@ const EVENT_MAP = {
   PostToolUse: "PostToolUse",
   PreInvocation: "SessionStart",
   PostInvocation: "Stop",
+  Stop: "Stop",
 };
 
 // Antigravity tool matcher -> Claude Code tool matcher (regex alternation)
 const MATCHER_MAP = {
   run_command: "Bash",
+  write_file: "Write|Edit|MultiEdit|NotebookEdit",
+  edit_file: "Write|Edit|MultiEdit|NotebookEdit",
   write_to_file: "Write|Edit|MultiEdit|NotebookEdit",
   replace_file_content: "Write|Edit|MultiEdit|NotebookEdit",
   multi_replace_file_content: "Write|Edit|MultiEdit|NotebookEdit",

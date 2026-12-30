@@ -20,7 +20,9 @@ class DistributionCleanupTests(unittest.TestCase):
             '.agents/skill-library/engineering/user-guide-with-screenshots',
             '.agents/skill-library/engineering/user-guide',
             '.agents/skills/engineering/command-user-guide',
-            'optional-stack-skills/frameworks',
+            'optional-stack-skills',
+            '.agents/catalog.json',
+            'docs/architecture/LANGUAGE_PACK_SPEC.md',
             '.specify/workflows',
             '.specify/templates/checklist-template.md',
             '.specify/templates/constitution-template.md',
@@ -28,14 +30,15 @@ class DistributionCleanupTests(unittest.TestCase):
             '.opencode',
         ):
             self.assertFalse((ROOT / removed).exists(), removed)
+        assets = ROOT / '.agents/skill-library/engineering/codebase-design/assets'
+        for name in ('dependency-cruiser.config.cjs', '.importlinter.ini', 'depguard.yaml'):
+            self.assertTrue((assets / name).is_file(), name)
 
     def test_removed_tools_are_not_distributed(self):
         self.assertFalse((ROOT / ARCHIFY).exists())
-        self.assertFalse((ROOT / 'optional-stack-skills/tools/archify').exists())
+        self.assertFalse((ROOT / 'optional-stack-skills').exists())
+        self.assertFalse((ROOT / '.agents/catalog.json').exists())
         self.assertFalse((ROOT / '.agents/scripts/sync-antigravity-global.sh').exists())
-        for catalog in ['optional-stack-skills/catalog.json', '.agents/catalog.json']:
-            items = json.loads((ROOT / catalog).read_text())['items']
-            self.assertFalse(any(item['id'] == 'archify' for item in items))
 
     def test_active_instructions_do_not_route_to_retired_capture_owner(self):
         for path in (ROOT / '.agents').rglob('*.md'):

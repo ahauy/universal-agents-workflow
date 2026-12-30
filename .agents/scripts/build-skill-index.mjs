@@ -26,7 +26,6 @@ import ownership from "./derived-state.cjs";
 
 const HOT_DIR = ".agents/skills";
 const COLD_DIR = ".agents/skill-library";
-const CATALOG = ".agents/catalog.json";
 const OUTPUT = ".agents/SKILLS.md";
 const MAX_WHEN_CHARS = 120;
 
@@ -43,6 +42,7 @@ const HOT_NAMES = new Set([
   "command-continue-project",
   "command-generate-backlog",
   "command-git-push",
+  "command-resume",
   "command-skill-setup",
   "command-update",
 ]);
@@ -94,6 +94,7 @@ const PICK_FAST = [
   ["Write architecture/feature docs, agent governance, or plain-language text user guides", "technical-documentation"],
   ["Verify lane completion, acceptance criteria, and zero Critical bugs before done", "verification-before-completion"],
   ["Compact active session state and decisions for a fresh agent window", "handoff"],
+  ["Resume interrupted or quota-exhausted session work from auto-checkpoint", "command-resume"],
   ["Unsure which skill or phase applies", "skills-index"],
 ];
 
@@ -255,7 +256,7 @@ function render() {
     lines.push(`## Installed packs — not in the shipped catalog (${installedPacks.length})`);
     lines.push("");
     lines.push(
-      "Added by the installer from `optional-stack-skills/`. Read one when the",
+      "Custom or legacy stack skills in `.agents/skill-library/`. Read one when the",
     );
     lines.push("project's stack matches; they are cold, so they cost nothing until then.");
     lines.push("");
@@ -335,42 +336,6 @@ function findLegacyNestedHotCopies() {
   return legacy;
 }
 
-/**
- * Optional stack packs (flutter, swift, go, ...) used to be installed into the
- * hot tier. On projects installed before the split they are still there and are
- * re-indexed on every request. The catalog is the source of truth for where a
- * pack belongs, so relocate exactly those and nothing else — a skill the user
- * added by hand is never moved.
- */
-function readCatalog(file) {
-  const data = JSON.parse(fs.readFileSync(ownership.resolve(process.cwd(),file),"utf8"));
-  if (!ownership.object(data) || !Array.isArray(data.items)) throw new Error("Invalid catalog");
-  const ids = new Set();
-  const destinations = [];
-  for (const item of data.items) {
-    if (!ownership.object(item) || typeof item.id !== "string" || !item.id || ids.has(item.id)) throw new Error("Invalid/duplicate catalog ID");
-    ids.add(item.id);
-    if (!(item.target_type === "mcp" && /^https:\/\//.test(item.source_path))) ownership.relative(item.source_path);
-    ownership.relative(item.target_path);
-    ownership.resolve(process.cwd(),item.target_path,false);
-    if (fs.existsSync(item.source_path)) {
-      ownership.resolve(process.cwd(),item.source_path);
-      const files = fs.statSync(item.source_path).isDirectory() ? treeFiles(item.source_path) : [item.source_path];
-      for (const source of files) {
-        const target = item.target_path + source.slice(item.source_path.length);
-        if (destinations.includes(target)) throw new Error(`Overlapping catalog file: ${target}`);
-        destinations.push(target);
-      }
-    }
-    if (item.included_in_core && item.source_path !== item.target_path) throw new Error("Invalid core catalog mapping");
-  }
-  return data;
-}
-function optionalPackTargets() {
-  const file = fs.existsSync("optional-stack-skills/catalog.json") ? "optional-stack-skills/catalog.json" : CATALOG;
-  if (!fs.existsSync(file)) return new Map();
-  return new Map(readCatalog(file).items.filter(item => item.target_path.startsWith(`${COLD_DIR}/`)).map(item => [item.id,item.target_path]));
-}
 function registryHashes() {
   const file = ownership.resolve(process.cwd(),".agents/workflow-source.json");
   if (!fs.existsSync(file)) return {};
@@ -396,7 +361,7 @@ function treeFiles(dir) {
 function provenTree(dir, hashes) {
   return treeFiles(dir).every(file => ownership.hash(fs.readFileSync(file)) === hashes[file]);
 }
-function pruneStaleHotCopies(quiet, hashes, targets) {
+function pruneStaleHotCopies(quiet, hashes) {
   let conflicts = 0;
   let updated = 0;
   for (const { dir, groupDir } of findLegacyNestedHotCopies()) {
@@ -429,24 +394,7 @@ function pruneStaleHotCopies(quiet, hashes, targets) {
     }
     updated++;
   }
-  for (const skill of collectSkills(HOT_DIR)) {
-    const target = targets.get(skill.name);
-    const dir = path.posix.dirname(skill.path);
-    if (HOT_NAMES.has(skill.name) || !target || fs.existsSync(target)) continue;
-    if (!provenTree(dir,hashes)) { conflicts++; console.log(`Kept unverified hot tree: ${dir}`); continue; }
-    ownership.resolve(process.cwd(),target);
-    fs.mkdirSync(path.dirname(target),{recursive:true});
-    fs.renameSync(dir,target);
-    updated++;
-  }
   return {updated,conflicts};
-}
-function mirrorCatalog(write) {
-  const source = "optional-stack-skills/catalog.json";
-  readCatalog(source);
-  const content = fs.readFileSync(source);
-  if (write) ownership.atomic(ownership.resolve(process.cwd(),CATALOG),content);
-  else if (!fs.existsSync(CATALOG) || !fs.readFileSync(CATALOG).equals(content)) throw new Error("Runtime catalog mirror is stale; run --catalog-write in the framework source checkout");
 }
 
 function main() {
@@ -455,25 +403,19 @@ function main() {
   const stateRel = ".agents/derived-state-index.json";
   const state = ownership.load(process.cwd(),stateRel,rel => rel === OUTPUT);
   const hashes = registryHashes();
-  const targets = optionalPackTargets();
   ownership.resolve(process.cwd(),OUTPUT);
   if (process.argv.includes("--validate-only")) return;
-  if (process.argv.includes("--catalog-check") || process.argv.includes("--catalog-write")) {
-    mirrorCatalog(process.argv.includes("--catalog-write"));
-    return;
-  }
   const checkOnly = process.argv.includes("--check");
   const prune = process.argv.includes("--prune");
   const quiet = process.argv.includes("--quiet");
 
   // Always regenerate after pruning, even when nothing was removed: a stale
   // catalog (a description edited without a re-run) must not survive an install.
-  const normalized = prune && !checkOnly ? pruneStaleHotCopies(quiet,hashes,targets) : {updated:0,conflicts:0};
+  const normalized = prune && !checkOnly ? pruneStaleHotCopies(quiet,hashes) : {updated:0,conflicts:0};
 
   const { content, hot, cold } = render();
 
   if (checkOnly) {
-    if (fs.existsSync("optional-stack-skills/catalog.json")) mirrorCatalog(false);
     if (!fs.existsSync(OUTPUT)) {
       console.error(`${OUTPUT} is missing. Run without --check to generate it.`);
       process.exit(1);

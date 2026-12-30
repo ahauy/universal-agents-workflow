@@ -100,5 +100,26 @@
         "timeout": 15
       }
     ]
+  },
+  "checkpoint-recorder": {
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/hooks/checkpoint-recorder.js",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node scripts/hooks/checkpoint-recorder.js",
+        "timeout": 10
+      }
+    ]
   }
 }
