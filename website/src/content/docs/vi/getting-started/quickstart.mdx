@@ -1,0 +1,41 @@
+---
+title: Cài đặt nhanh (1 dòng lệnh)
+description: Tích hợp Universal Agents Workflow vào dự án có sẵn (Brownfield) hoặc khởi tạo dự án mới (Greenfield) chỉ bằng 1 lệnh duy nhất — không cần npm hay MCP server.
+---
+
+UAW phân phối thuần file-based qua `install.sh` và `install.ps1` — **không cần cài npm package, không cần chạy MCP server riêng**. Bộ cài đồng bộ lõi framework bằng động cơ 3-Way Hash, cấu hình chế độ Git, sinh adapter đa harness (`sync-harnesses.mjs`) và đăng ký hooks bảo vệ (`install-hooks.js`).
+
+## Phương án 1: Tích hợp vào dự án đang có (Brownfield)
+
+Chạy 1 lệnh ngay tại thư mục gốc dự án:
+
+```bash
+# macOS / Linux / Windows (Git Bash)
+curl -fsSL https://raw.githubusercontent.com/ahauy/universal-agents-workflow/main/install.sh | bash
+```
+
+```powershell
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/ahauy/universal-agents-workflow/main/install.ps1 | iex
+```
+
+Trong lúc cài đặt, chọn [Chế độ Git](/vi/getting-started/git-modes/) phù hợp (`Local-Only` hoặc `Stealth` cho repo công ty).
+
+> Đã có sẵn code nhưng cần CI/CD, Docker, IaC hoặc observability? Chạy thêm `/command-devops` (`/devops`, `/cicd`) để sinh cấu hình đã xác nhận mà không tự ý deploy.
+
+## Phương án 2: Khởi tạo dự án mới (Greenfield)
+
+```bash
+mkdir my-new-project && cd my-new-project
+git init && git branch -M main
+curl -fsSL https://raw.githubusercontent.com/ahauy/universal-agents-workflow/main/install.sh | bash
+```
+
+Mở dự án trong AI Editor và đi đúng 5 bước chuẩn Greenfield (+ bước 6 tùy chọn):
+
+1. **`/skill-setup`** (`/setup`) — đọc manifest, chuẩn bị `CONTEXT.md`, `adr/` và cấu hình chế độ Git.
+2. **`/command-project-foundation`** (`/foundation`) — chạy Phase 0 BA (`wayfinder` → `grilling` → `domain-baseline`) để lập `docs/foundation/01..05` (+ `DESIGN.md` nếu có UI) và ký **Gate 0**.
+3. **`/command-generate-backlog`** (`/generate-backlog`) — kế thừa Gate 0 để băm nhỏ thành Hybrid 2D Sharded Backlog trong `docs/backlog/`.
+4. **`/command-continue-project`** (`/continue`) — triển khai từng platform layer / User Story theo làn Fast hoặc Full (hết quota giữa chừng thì mở phiên mới gõ `/resume`).
+5. **`/command-git-push`** (`/push`) — chia Modular Conventional Commits theo tầng và push an toàn.
+6. *(Tùy chọn)* **`/command-devops`** (`/devops`) — sinh/cập nhật CI/CD, container, IaC, observability và checklist bảo mật khi stack và đích deploy đã chốt.

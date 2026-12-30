@@ -1,0 +1,47 @@
+---
+title: 3-Way Hash Updates & Directory Layout
+description: Upgrade UAW safely with Zero Deletion Policy and understand the standardized workspace directory layout.
+---
+
+## Safe Upgrades (3-Way Hash & Zero Deletion Policy)
+
+`update-engine.py` compares 3-way hashes so your project's data and custom skills are **never overwritten or auto-deleted**:
+
+- **100% Protected:** `CONTEXT.md`, `DESIGN.md`, `adr/`, `docs/foundation/`, `docs/backlog/`, `docs/exports/`, `docs/PRODUCT_BACKLOG_ROADMAP.md`, `docs/features/`, `docs/user-guides/`, `docs/architecture/`, `docs/OPERATIONS.md`, `docs/releases/`, `.specify/features/`, `CHANGELOG.md`, `src/`, `.env*`, and any custom skills you add.
+- **Deterministic Sync Order:** framework core → `build-skill-index` → `sync-harnesses` → `install-hooks`. Locally edited framework files are preserved and reported cleanly instead of silently overwritten.
+
+### 3 Ways to Update
+
+1. Inside your AI editor: run `/update` (or `/command-update`).
+2. macOS / Linux / Git Bash:
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/ahauy/universal-agents-workflow/main/install.sh | bash -s -- --update
+   ```
+3. Windows PowerShell:
+   ```powershell
+   irm https://raw.githubusercontent.com/ahauy/universal-agents-workflow/main/install.ps1 | iex -ArgumentList "-Update"
+   ```
+
+## Standard Directory Layout
+
+```text
+project-root/
+├── docs/                               # Protected product & operations docs
+│   ├── foundation/                     # Phase 0 Gate 0 suite (01..05 SIGNED-OFF)
+│   ├── backlog/                        # Hybrid 2D Sharded Backlog
+│   ├── exports/                        # Rendered BRD/PRD (DO NOT EDIT BY HAND)
+│   ├── features/                       # Full-lane Gate 4 feature READMEs
+│   └── OPERATIONS.md & releases/       # Selected release operations & evidence
+├── .agents/                            # Workflow engine & 26 skills
+│   ├── SKILLS.md                       # Generated 11 Hot / 15 Cold index
+│   ├── skills/                         # 11 flat Hot skills (agentskills.io)
+│   ├── skill-library/                  # 15 Cold skills + boundary linter assets
+│   ├── agents/                         # 3 scoped subagents
+│   ├── hooks.json                      # Guardrail hooks + 0-LLM checkpoint
+│   └── scripts/                        # check, eval, verify, sync, update scripts
+├── .specify/                           # Templates, feature folders & metrics
+├── adr/                                # Immutable Architectural Decision Records
+├── CONTEXT.md                          # Ubiquitous Language glossary
+├── DESIGN.md                           # Visual tokens & 3 Dials (when UI applies)
+└── AGENTS.md                           # Single Source of Truth (+ thin editor bridges)
+```

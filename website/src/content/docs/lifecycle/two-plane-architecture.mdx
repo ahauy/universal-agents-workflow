@@ -1,0 +1,29 @@
+---
+title: Two-Plane Architecture
+description: How UAW separates Lifecycle Governance (Control Plane) from Living Project Knowledge (Data Plane) to eliminate hallucination, drift, and context bloat.
+---
+
+Scaling AI coding on real production codebases consistently triggers four failure modes:
+
+1. **Business Hallucination** — agents invent unconfirmed rules, permissions, or edge cases.
+2. **Architecture Drift & AI Slop** — unnecessary abstractions, broken module seams, generic neon UIs, missing empty/error states.
+3. **Context Bloat & Quota Crashes** — oversized prompts dilute focus; quota interruptions derail half-finished tasks.
+4. **Git Repository Pollution** — personal AI configs leak into PRs or destructive shell commands run unchecked.
+
+## Control Plane (Lifecycle & Gates)
+
+The Control Plane enforces predictable execution with minimal ceremony:
+- **Gate 0** locks project-level product, domain, architecture, and UX truth before sharding the backlog.
+- **Fast Lane (`<= 40k` tokens)** handles bounded confirmed work in a single context with zero subagent overhead.
+- **Full Lane (`<= 250k` tokens)** activates one-way only when risk triggers `T1–T7` fire, walking `Gate 1 → Gate 2 → Sliced TDD → Gate 3 (0 Critical) → Gate 4`.
+- **The Ladder (Anti-Overengineering)** enforces minimal code first: YAGNI → existing helper → stdlib → native platform → existing dep → one line → minimum code.
+
+## Data Plane (Living Context On Demand)
+
+The Data Plane keeps startup prompt cost under **600 tokens**:
+- **`CONTEXT.md`** — Ubiquitous Language glossary shared by humans and agents.
+- **`adr/`** — immutable Architectural Decision Records.
+- **`docs/foundation/01..05` + `DESIGN.md`** — zero-duplication project baseline read selectively by excerpt.
+- **`docs/backlog/`** — Hybrid 2D Sharded Backlog (`~80–110` lines per story shard).
+- **`.agents/SKILLS.md`** — 11 Hot entry points + 15 Cold on-demand skills (`0` startup tokens).
+- **`.agents/.cache/checkpoint.json`** — 0-LLM continuous state for instant `/resume`.

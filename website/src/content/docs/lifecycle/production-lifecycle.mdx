@@ -1,0 +1,20 @@
+---
+title: Production Lifecycle & DevOps
+description: Clear separation between DEV_COMPLETE, RELEASE_READY, and PRODUCTION_VERIFIED — plus stack-agnostic /command-devops configuration generation.
+---
+
+Completing a story (`[x]`) and pushing commits via `/command-git-push` reaches **`DEV_COMPLETE`** only — it never implies a production release or live deployment.
+
+## Three Distinct Release States
+
+For a selected release version only, UAW tracks operations in `docs/OPERATIONS.md` and release evidence in `docs/releases/<version>.md`:
+
+1. **`DEV_COMPLETE`** — code, tests, review gates, and modular commits are merged on the development branch.
+2. **`RELEASE_READY`** — all required checks (CI build/tests, staging/UAT verification, migration & rollback rehearsal) pass against the exact release candidate with `0` Critical issues.
+3. **`PRODUCTION_VERIFIED`** — reached **only** after explicit deployment authorization and actual post-deploy health/smoke checks pass. Missing checks stay `BLOCKED`; failed deploy/checks mark `FAILED`; `ROLLED_BACK` is recorded only after recovery is verified.
+
+## Stack-Agnostic `/command-devops`
+
+Invoke `/command-devops` (`/devops`, `/setup-devops`, `/cicd`) when your stack and target environment are confirmed:
+- Generates or updates CI pipelines, protected manual CD workflows, containers, IaC, observability configs, and security checklists from `.specify/templates/devops/`.
+- **Writes confirmed configs only** — never deploys automatically, never deletes existing configs, and never treats generated config files as `RELEASE_READY` evidence.

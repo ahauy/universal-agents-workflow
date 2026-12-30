@@ -1,0 +1,17 @@
+---
+title: 4 Git Tracking Modes
+description: Keep team pull requests clean or standardize the full workflow across your engineering organization with Local-Only, Stealth, Team, and Hybrid Git modes.
+---
+
+UAW never forces AI rules or prompt artifacts into your team's Git history. Choose one of four explicit Git tracking modes during installation or via `/skill-setup`:
+
+| Git Mode | Best For | Git Repository Impact |
+| :--- | :--- | :--- |
+| **Local-Only** *(Solo default)* | Individual developers working on a shared repository who want clean PRs. | Appends `.agents/`, `.specify/`, `CONTEXT.md`, and bridge rules to `.gitignore`. |
+| **Stealth Mode** | Strict corporate repositories where modifying shared `.gitignore` is forbidden. | Writes ignore rules locally into `.git/info/exclude` — zero diff in `git status`. |
+| **Team Mode** | Engineering teams adopting UAW together as a shared standard. | Tracks framework, docs, and bridges on Git (ignores transient caches and metrics). |
+| **Hybrid Mode** | Teams sharing living specs (`CONTEXT.md`, `DESIGN.md`, `adr/`, `docs/`, `.specify/`) while keeping AI engine files private. | Tracks documentation on Git; ignores `.agents/` and editor bridge adapters. |
+
+## Zero Autonomous Git Policy
+
+Regardless of Git mode, UAW enforces **Non-Negotiable #1**: agents never run `git add`, `git commit`, or `git push` autonomously, and never auto-rebase or auto-resolve conflicts. Commits happen only when you explicitly invoke `/command-git-push` or approve a proposed commit plan.

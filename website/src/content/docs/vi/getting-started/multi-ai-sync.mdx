@@ -1,0 +1,32 @@
+---
+title: Tương thích đa AI Editor (Hub & Spoke)
+description: Một nguồn sự thật duy nhất (AGENTS.md + .agents/) tự động đồng bộ sang Antigravity, Claude Code, Codex CLI, Cursor, Windsurf, GitHub Copilot, Gemini CLI và OpenCode.
+---
+
+UAW tuân thủ mô hình **Hub-and-Spoke** theo chuẩn mở [agentskills.io](https://agentskills.io). Toàn bộ luật gốc chỉ tồn tại tại `AGENTS.md` và `.agents/`; mọi file cấu hình của từng AI Editor là con trỏ mỏng 3–6 dòng được sinh tự động bằng:
+
+```bash
+node .agents/scripts/sync-harnesses.mjs
+```
+
+## Ma trận AI Editor & CLI Harness
+
+| Công cụ AI | Cơ chế cầu nối / nhận diện |
+| :--- | :--- |
+| **Antigravity IDE** | Đọc trực tiếp `AGENTS.md` + `GEMINI.md` + hot skills phẳng `.agents/skills/<name>/SKILL.md`; hooks tại `.agents/hooks.json`. |
+| **Claude Code** | Cầu nối mỏng `CLAUDE.md` (`@AGENTS.md`) + `.claude/{skills,agents,commands,settings.json}`. |
+| **Codex CLI** | Đọc native `AGENTS.md` và hot skills phẳng `.agents/skills/<name>/SKILL.md`. |
+| **Cursor IDE** | `.cursor/rules/00-uaw.mdc` + `.cursor/commands/`. |
+| **Windsurf IDE** | `.windsurf/rules/uaw.md` + `.windsurf/workflows/`. |
+| **GitHub Copilot** | `.github/copilot-instructions.md` + `.github/prompts/`. |
+| **Gemini CLI** | `GEMINI.md` + `.gemini/commands/`. |
+| **OpenCode** | Đọc thẳng `AGENTS.md` + `.agents/` không cần file phụ. |
+
+## Phân quyền Subagent & Cơ chế dự phòng
+
+Trong Full Lane, UAW phân quyền 3 subagent theo ranh giới tool:
+- **`code-explorer`** — chỉ đọc (read-only) để khảo sát codebase.
+- **`slice-implementer`** — đọc/ghi theo từng lát cắt dọc end-to-end.
+- **`code-reviewer`** — chỉ đọc, phản biện độc lập qua 4 Pass (A/B/C/D).
+
+Cơ chế **Two-Strike Dispatch Fallback** tự động chuyển về thực thi inline nếu điều phối subagent lỗi 2 lần, tránh kẹt quy trình trên cả mô hình Frontier (Claude, Gemini, GPT/Codex) lẫn Open-Source/Local LLMs (Qwen3 Coder, DeepSeek).

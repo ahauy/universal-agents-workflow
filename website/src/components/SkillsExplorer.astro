@@ -1,0 +1,254 @@
+---
+import { COLD_SKILL_GROUPS, HOT_SKILLS, VERIFICATION_COMMANDS, type Lang } from '../data/uaw';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const isVi = lang === 'vi';
+---
+
+<div class="not-content flex flex-col gap-7" data-skills-explorer data-lang={lang}>
+  <div class="flex flex-wrap items-center gap-3">
+    <label
+      class="flex min-w-[240px] flex-1 items-center gap-2 rounded-[6px] border px-3.5 py-2"
+      style="background-color: var(--bg-surface); border-color: var(--border-strong);"
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--text-muted);" aria-hidden="true">
+        <line x1="21" x2="14" y1="4" y2="4" />
+        <line x1="10" x2="3" y1="4" y2="4" />
+        <line x1="21" x2="12" y1="12" y2="12" />
+        <line x1="8" x2="3" y1="12" y2="12" />
+        <line x1="21" x2="16" y1="20" y2="20" />
+        <line x1="12" x2="3" y1="20" y2="20" />
+        <line x1="14" x2="14" y1="2" y2="6" />
+        <line x1="8" x2="8" y1="10" y2="14" />
+        <line x1="16" x2="16" y1="18" y2="22" />
+      </svg>
+      <input
+        type="search"
+        data-skill-search
+        placeholder={isVi
+          ? 'Lọc theo /command, tên skill hoặc triệu chứng (VD: Gate 0, quota, bug)...'
+          : 'Filter by /command, skill name, or symptom (e.g. Gate 0, quota, bug)...'}
+        class="w-full border-0 bg-transparent text-[13px] outline-none"
+        style="color: var(--text-primary);"
+      />
+    </label>
+
+    <div
+      class="inline-flex items-center gap-1 rounded-[6px] border p-1"
+      style="background-color: var(--bg-subtle); border-color: var(--border-hairline);"
+      role="tablist"
+      aria-label="Skill tier filter"
+    >
+      {[
+        ['all', isVi ? 'Tất cả (26)' : 'All (26)'],
+        ['hot', 'Hot (11)'],
+        ['cold', 'Cold (15)'],
+      ].map(([tier, label], idx) => (
+        <button
+          type="button"
+          role="tab"
+          aria-selected={String(idx === 0)}
+          data-tier-btn={tier}
+          class="font-mono-code cursor-pointer rounded-[4px] border px-3 py-1 text-[11px]"
+          style={
+            idx === 0
+              ? 'background-color: var(--bg-surface); border-color: var(--accent-primary); color: var(--accent-primary); font-weight: 600;'
+              : 'background-color: transparent; border-color: transparent; color: var(--text-secondary); font-weight: 500;'
+          }
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-3" data-hot-section>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="font-display m-0 text-[20px] font-semibold" style="color: var(--text-primary);">
+        {isVi ? '11 Hot Skills — Luôn sẵn sàng trong System Prompt & Menu /' : '11 Hot Skills — System Prompt & Slash Menu'}
+      </h2>
+      <span
+        class="font-mono-code rounded-[4px] border px-2.5 py-1 text-[10px] font-semibold"
+        style="background-color: var(--accent-tint); border-color: var(--accent-border); color: var(--accent-primary);"
+      >
+        &lt; 600 STARTUP TOKENS
+      </span>
+    </div>
+
+    <div
+      class="overflow-x-auto rounded-[6px] border"
+      style="background-color: var(--bg-surface); border-color: var(--border-hairline);"
+    >
+      <table class="w-full border-collapse text-left">
+        <thead>
+          <tr
+            class="border-b"
+            style="background-color: var(--bg-subtle); border-color: var(--border-hairline);"
+          >
+            <th class="font-mono-code px-4 py-2.5 text-[10px] font-semibold tracking-wider" style="color: var(--text-muted);">
+              {isVi ? 'LỆNH CHÍNH THỨC / SKILL' : 'OFFICIAL COMMAND / SKILL'}
+            </th>
+            <th class="font-mono-code px-4 py-2.5 text-[10px] font-semibold tracking-wider" style="color: var(--text-muted);">
+              {isVi ? 'BÍ DANH' : 'ALIASES'}
+            </th>
+            <th class="font-mono-code px-4 py-2.5 text-[10px] font-semibold tracking-wider" style="color: var(--text-muted);">
+              {isVi ? 'MỤC ĐÍCH' : 'PURPOSE'}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {HOT_SKILLS.map((sk, idx) => (
+            <tr
+              data-skill-item
+              data-tier="hot"
+              data-search={`${sk.cmd} ${sk.aliases} ${sk.purposeEn} ${sk.purposeVi}`.toLowerCase()}
+              class="border-b last:border-b-0"
+              style={`background-color: ${idx % 2 === 1 ? 'var(--bg-canvas)' : 'var(--bg-surface)'}; border-color: var(--border-hairline);`}
+            >
+              <td class="font-mono-code whitespace-nowrap px-4 py-2.5 text-[12px] font-semibold" style="color: var(--accent-primary);">
+                {sk.cmd}
+              </td>
+              <td class="font-mono-code whitespace-nowrap px-4 py-2.5 text-[11px]" style="color: var(--text-muted);">
+                {sk.aliases}
+              </td>
+              <td class="px-4 py-2.5 text-[12.5px] leading-[1.45]" style="color: var(--text-secondary);">
+                {isVi ? sk.purposeVi : sk.purposeEn}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-3.5" data-cold-section>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="font-display m-0 text-[20px] font-semibold" style="color: var(--text-primary);">
+        {isVi ? '15 Cold Skills — Đọc theo nhu cầu qua .agents/SKILLS.md' : '15 Cold Skills — Loaded On Demand'}
+      </h2>
+      <span
+        class="font-mono-code rounded-[4px] border px-2.5 py-1 text-[10px] font-semibold"
+        style="background-color: var(--bg-subtle); border-color: var(--border-hairline); color: var(--text-secondary);"
+      >
+        0 STARTUP TOKENS
+      </span>
+    </div>
+
+    <div class="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
+      {COLD_SKILL_GROUPS.map((grp) => (
+        <div
+          data-skill-item
+          data-tier="cold"
+          data-search={`${grp.labelEn} ${grp.labelVi} ${grp.skills.join(' ')} ${grp.descEn} ${grp.descVi}`.toLowerCase()}
+          class="flex flex-col justify-between gap-3 rounded-[6px] border p-4"
+          style="background-color: var(--bg-surface); border-color: var(--border-hairline);"
+        >
+          <div class="flex flex-col gap-2">
+            <span class="font-mono-code text-[10px] font-semibold" style="color: var(--accent-primary);">
+              {isVi ? grp.labelVi : grp.labelEn}
+            </span>
+            <ul class="m-0 flex list-none flex-col gap-1 p-0">
+              {grp.skills.map((s) => (
+                <li class="font-mono-code text-[12px] font-medium" style="color: var(--text-primary);">
+                  • {s}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p class="m-0 text-[12px] leading-[1.5]" style="color: var(--text-secondary);">
+            {isVi ? grp.descVi : grp.descEn}
+          </p>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <p
+    data-empty-state
+    class="hidden rounded-[6px] border p-4 text-center text-[13px]"
+    style="background-color: var(--bg-surface); border-color: var(--border-hairline); color: var(--text-muted);"
+  >
+    {isVi ? 'Không tìm thấy kỹ năng khớp từ khóa.' : 'No skills matched your filter.'}
+  </p>
+
+  <div
+    class="flex flex-col gap-2.5 rounded-[6px] border p-4"
+    style="background-color: var(--bg-terminal); border-color: #1e293b;"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <span class="font-mono-code text-[10px] font-semibold tracking-wider" style="color: #60a5fa;">
+        {isVi ? 'BỘ KIỂM ĐỊNH TĨNH OFFLINE (KHÔNG PHỤ THUỘC NGOÀI)' : 'ZERO-DEPENDENCY OFFLINE VERIFICATION SUITE'}
+      </span>
+      <span class="font-mono-code text-[10px] font-semibold" style="color: #34d399;">
+        TRIM=0 · REJECT=0
+      </span>
+    </div>
+    <div class="font-mono-code flex flex-col gap-1 overflow-x-auto text-[11.5px] leading-[1.65]" style="color: #e2e8f0;">
+      {VERIFICATION_COMMANDS.map((vc) => (
+        <div class="whitespace-nowrap">
+          <span style="color: #60a5fa;">$</span> {vc.cmd}{' '}
+          <span style="color: #64748b;">{isVi ? vc.noteVi : vc.noteEn}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('[data-skills-explorer]');
+    if (!root) return;
+    const searchInput = root.querySelector('[data-skill-search]');
+    const tierBtns = root.querySelectorAll('[data-tier-btn]');
+    const items = root.querySelectorAll('[data-skill-item]');
+    const hotSec = root.querySelector('[data-hot-section]');
+    const coldSec = root.querySelector('[data-cold-section]');
+    const emptyState = root.querySelector('[data-empty-state]');
+
+    let activeTier = 'all';
+
+    const applyFilter = () => {
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      let hotVisible = 0;
+      let coldVisible = 0;
+
+      items.forEach((el) => {
+        const tier = el.getAttribute('data-tier');
+        const haystack = el.getAttribute('data-search') || '';
+        const tierMatch = activeTier === 'all' || activeTier === tier;
+        const queryMatch = !q || haystack.includes(q);
+        const show = tierMatch && queryMatch;
+        el.classList.toggle('hidden', !show);
+        if (show) {
+          if (tier === 'hot') hotVisible++;
+          else coldVisible++;
+        }
+      });
+
+      hotSec?.classList.toggle('hidden', hotVisible === 0);
+      coldSec?.classList.toggle('hidden', coldVisible === 0);
+      emptyState?.classList.toggle('hidden', hotVisible + coldVisible > 0);
+    };
+
+    searchInput?.addEventListener('input', applyFilter);
+
+    tierBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTier = btn.getAttribute('data-tier-btn') || 'all';
+        tierBtns.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-selected', String(active));
+          b.style.backgroundColor = active ? 'var(--bg-surface)' : 'transparent';
+          b.style.borderColor = active ? 'var(--accent-primary)' : 'transparent';
+          b.style.color = active ? 'var(--accent-primary)' : 'var(--text-secondary)';
+          b.style.fontWeight = active ? '600' : '500';
+        });
+        applyFilter();
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,10 @@
+---
+title: 26 Skills & Slash Commands
+description: Two-tier Hot/Cold skill index (< 600 startup tokens) covering 11 Hot entry points and 15 Cold on-demand skills aligned with agentskills.io.
+---
+
+import SkillsExplorer from '../../../components/SkillsExplorer.astro';
+
+UAW indexes **26 skills** into two tiers in `.agents/SKILLS.md` (verified via `node .agents/scripts/build-skill-index.mjs --check`). Only **11 Hot skills** load at startup (`< 600` tokens total); **15 Cold skills** stay at **0 startup tokens** until explicitly opened on demand.
+
+<SkillsExplorer lang="en" />

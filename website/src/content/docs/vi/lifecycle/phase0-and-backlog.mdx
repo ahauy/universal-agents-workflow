@@ -1,0 +1,36 @@
+---
+title: Hồ sơ gốc Gate 0 & Hybrid 2D Backlog
+description: Bộ 5+1 tài liệu nền tảng 0% trùng lặp và mô hình Backlog phân mảnh lai 2 chiều giúp AI không bao giờ loãng ngữ cảnh.
+---
+
+## Bộ 5+1 Tài liệu Nền tảng (`docs/foundation/` + `DESIGN.md`)
+
+Thay vì viết tay 7–10 file BRD/PRD/SRS/HLD trùng lặp dễ lệch nhau, `/command-project-foundation` lập 5 tài liệu gốc chuẩn **Single Source of Truth**:
+
+| Tệp tài liệu | Nội dung bao phủ |
+| :--- | :--- |
+| `01-product-foundation.md` | Charter + BRD + PRD: bài toán, KPIs, Stakeholder Matrix, In-Scope vs Won't-Have, Personas, hành trình cốt lõi, bản đồ Epic, `ASM-PROJ`/`RISK-PROJ`. |
+| `02-domain-and-data.md` | Global RBAC Matrix, Core ERD, State Machines, phân loại PII/Secret, mã hóa/che log, Retention, `BR-GLOBAL`. |
+| `03-architecture-and-contracts.md` | C4 Mermaid, Stack & Blueprint, chuẩn API/Error envelope, pagination/idempotency, tích hợp ngoài & fallback, SLA/NFR. |
+| `04-ux-and-screens.md` + `DESIGN.md` | Sitemap, danh mục màn hình/route, wireflow, 4 trạng thái UX (`empty/loading/error/success`), WCAG AA, Design Tokens & 3 Dials chống AI-slop. |
+| `05-quality-and-gate0.md` | Chiến lược kiểm thử, kiểm định chéo IEEE 29148, ma trận truy vết gốc & chốt `Gate 0 Status: SIGNED-OFF v1.0`. |
+
+Khi cần file đối ngoại để ký duyệt, hệ thống tự xuất `docs/exports/BRD.md` và `docs/exports/PRD.md` (đóng dấu `DO NOT EDIT BY HAND`).
+
+## Hybrid 2D Sharded Backlog (`docs/backlog/`)
+
+```text
+docs/backlog/
+├── README.md                          # Bản đồ tổng (<150 dòng): MoSCoW, RICE, DAG, hàng đợi [ ] [/] [!] [~] [x]
+├── 00-platform-layers/                # Tầng móng kỹ thuật dùng chung
+│   ├── L1-data-core.md                # Setup DB, core migrations, seed, audit base
+│   ├── L2-backend-core.md             # Auth/RBAC middleware, error envelope, integrations
+│   ├── L3-frontend-shell.md           # DESIGN.md tokens, app shell, routing, API client
+│   └── L4-infra-and-quality.md        # Linters, test harness, CI/env
+└── epics/                             # Tính năng nghiệp vụ theo Epic/Story, bên trong chia 5 Layer
+    └── EPIC-01-<slug>/
+        ├── README.md                  # Mục tiêu Epic truy vết về BR-GLOBAL / KPI / Persona
+        └── US-<MOD>-01-<slug>.md      # Shard ~80–110 dòng: AC Given-When-Then + Layer 1..5 Tasks
+```
+
+Các dự án cũ dùng đơn tệp `docs/PRODUCT_BACKLOG_ROADMAP.md` vẫn được `/continue`, `/resume` và `checkpoint.mjs` hỗ trợ 100%.

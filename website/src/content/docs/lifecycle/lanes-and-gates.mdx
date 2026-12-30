@@ -1,0 +1,39 @@
+---
+title: Fast vs Full Lanes & 5 Gates
+description: Fast lane by default (<= 40k tokens) for clear work; one-way escalation to Full lane (<= 250k tokens) whenever any T1–T7 risk trigger fires.
+---
+
+Every coding task begins with a concise **BA Checkpoint** (`intake-classifier`) establishing outcome, affected behavior, scope, existing evidence, material unknowns, and observable acceptance criteria.
+
+## Two Lanes Compared
+
+| Dimension | Fast Lane (Default) | Full Lane (Triggered / `/full`) |
+| :--- | :--- | :--- |
+| **Token Budget** | `<= 40k` tokens | `<= 250k` tokens |
+| **Execution Context** | Single context, zero subagents | Delegated vertical slices via `context-pack.md` (`<= 150` lines) |
+| **Ceremony** | BA checkpoint → 5-line plan → Red/Green TDD → self-check → done | Gate 1 Baseline → Gate 2 Plan/Tasks → Sliced TDD → Gate 3 Review → Gate 4 Docs |
+| **Feature Folder** | Never created | `.specify/features/<slug>/` |
+
+## The 7 Escalation Triggers (`T1–T7`)
+
+Any single trigger escalates the task **one-way** to the Full Lane:
+
+| Trigger | Condition |
+| :--- | :--- |
+| **T1** | Expected diff exceeds `250` lines or touches more than `8` files |
+| **T2** | Breaking/structural DB schema change or migration with data-loss risk |
+| **T3** | Touches Authentication, RBAC/permissions, Billing/payments, or PII |
+| **T4** | Adds a new core domain entity, service, or public API contract |
+| **T5** | Roadmap story is marked blocked `[!]` |
+| **T6** | User explicitly invokes `/full` or requests audit-grade artifacts |
+| **T7** | New or unresolved business rule, formula, default, or acceptance decision |
+
+## The 5 Approval Gates (`Gate 0–4`)
+
+| Gate | Required Condition | Blocks |
+| :--- | :--- | :--- |
+| **Gate 0** | `docs/foundation/05-quality-and-gate0.md` = `SIGNED-OFF v1.0` | Greenfield `/generate-backlog` sharding |
+| **Gate 1** | `.specify/features/<slug>/baseline.md` = `SIGNED-OFF v1.0` | Full lane Steps 3–7 |
+| **Gate 2** | `spec.md`, `plan.md`, and `tasks.md` approved by user | Full lane Steps 3.5–7 |
+| **Gate 3** | Zero unresolved `Critical` findings across Review Passes A/B/C/D | Merge / delivery (both lanes) |
+| **Gate 4** | Feature README exists under `docs/features/<slug>/` and is indexed | Full-lane delivery |

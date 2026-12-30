@@ -1,0 +1,379 @@
+---
+import { TRIGGERS, withBase, type Lang } from '../data/uaw';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const isVi = lang === 'vi';
+const defaultTrigger = TRIGGERS[2]; // T3 Auth / RBAC / Billing / PII
+const docsHref = withBase(`${isVi ? '/vi' : ''}/lifecycle/lanes-and-gates/`);
+---
+
+<section
+  id="two-lane-engine"
+  class="w-full border-b"
+  style="background-color: var(--bg-surface); border-color: var(--border-hairline);"
+  data-two-lane-section
+  data-lang={lang}
+>
+  <div class="mx-auto flex max-w-[1440px] flex-col gap-6 px-5 py-14 md:px-20">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="flex flex-col gap-1.5">
+        <span
+          class="font-mono-code text-[11px] font-semibold tracking-[0.09em]"
+          style="color: var(--accent-primary);"
+        >
+          {isVi
+            ? '04 // BẢN VẼ TƯƠNG TÁC · HAI LÀN FAST / FULL & 5 CỔNG GATE 0–4'
+            : '04 // INTERACTIVE BLUEPRINT · FAST VS FULL LANE & 5 GATES'}
+        </span>
+        <h2
+          class="font-display m-0 text-[26px] font-semibold leading-[1.18] tracking-[-0.02em] md:text-[30px]"
+          style="color: var(--text-primary);"
+        >
+          {isVi
+            ? 'Mặc định chạy Fast. Chỉ nâng cấp một chiều khi chạm trigger rủi ro.'
+            : 'Fast by default. Escalate one-way when risk triggers fire.'}
+        </h2>
+      </div>
+      <span class="font-mono-code text-[11px]" style="color: var(--text-muted);">
+        {isVi
+          ? 'Chọn bất kỳ điều kiện T1–T7 bên dưới để xem cổng kiểm soát tương ứng'
+          : 'Click any Trigger (T1–T7) below to inspect exit criteria'}
+      </span>
+    </div>
+
+    <div
+      class="flex flex-col gap-4 rounded-[8px] border p-5 md:p-6"
+      style="background-color: var(--bg-canvas); border-color: var(--border-strong);"
+    >
+      <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+        <div
+          class="flex flex-col gap-1 rounded-[6px] border px-4 py-3"
+          style="background-color: var(--bg-surface); border-color: var(--border-hairline);"
+        >
+          <span class="font-mono-code text-[10px] font-semibold" style="color: var(--text-muted);">SETUP</span>
+          <span class="font-display text-[14px] font-semibold" style="color: var(--text-primary);">/skill-setup</span>
+          <span class="font-mono-code text-[11px]" style="color: var(--text-secondary);">
+            CONTEXT.md · adr/ · Git mode
+          </span>
+        </div>
+
+        <div
+          class="flex flex-col gap-1 rounded-[6px] border px-4 py-3"
+          style="background-color: var(--accent-tint); border-color: var(--accent-primary);"
+        >
+          <span class="font-mono-code text-[10px] font-semibold" style="color: var(--accent-primary);">GATE 0</span>
+          <span class="font-display text-[14px] font-semibold" style="color: var(--text-primary);">
+            /project-foundation → /generate-backlog
+          </span>
+          <span class="font-mono-code text-[11px]" style="color: var(--text-secondary);">
+            docs/foundation/01..05 SIGNED-OFF + docs/backlog/
+          </span>
+        </div>
+
+        <div
+          class="flex flex-col gap-1 rounded-[6px] border px-4 py-3"
+          style="background-color: var(--bg-surface); border-color: var(--border-hairline);"
+        >
+          <span class="font-mono-code text-[10px] font-semibold" style="color: var(--text-muted);">STEP 1</span>
+          <span class="font-display text-[14px] font-semibold" style="color: var(--text-primary);">
+            BA Checkpoint (intake-classifier)
+          </span>
+          <span class="font-mono-code text-[11px]" style="color: var(--text-secondary);">
+            {isVi ? 'Đánh giá phạm vi & quét trigger T1–T7' : 'Evaluate scope & triggers T1–T7'}
+          </span>
+        </div>
+      </div>
+
+      <div
+        class="flex flex-col gap-3 rounded-[6px] border p-4"
+        style="background-color: var(--bg-surface); border-color: var(--status-success-border);"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span
+            class="font-mono-code rounded-[4px] px-2.5 py-1 text-[11px] font-semibold"
+            style="background-color: var(--status-success-bg); color: var(--status-success);"
+          >
+            {isVi
+              ? 'FAST LANE (MẶC ĐỊNH · KHÔNG CHẠM TRIGGER · 1 NGỮ CẢNH)'
+              : 'FAST LANE (DEFAULT · NO TRIGGER · 1 CONTEXT)'}
+          </span>
+          <span class="font-mono-code text-[11px] font-semibold" style="color: var(--status-success);">
+            TOKEN BUDGET: &lt;= 40k
+          </span>
+        </div>
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+          {[
+            ['01', isVi ? 'Đọc trích đoạn Gate 0' : 'Read Gate 0 excerpt'],
+            ['02', isVi ? 'Kế hoạch 5 dòng' : '5-Line Plan'],
+            ['03', 'Red → Green TDD'],
+            ['04', isVi ? 'Tự rà soát chuẩn sạch' : 'Self-Check Clean'],
+            ['05', isVi ? '/git-push (khi yêu cầu)' : '/git-push (on request)'],
+          ].map(([num, label]) => (
+            <div
+              class="flex items-center gap-2 rounded-[4px] border px-3 py-2.5"
+              style="background-color: var(--bg-canvas); border-color: var(--border-hairline);"
+            >
+              <span class="font-mono-code text-[11px] font-semibold" style="color: var(--status-success);">
+                {num}
+              </span>
+              <span class="text-[12px] font-medium" style="color: var(--text-primary);">
+                {label}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div
+        class="flex flex-col gap-3 rounded-[6px] border p-4"
+        style="background-color: var(--bg-surface); border-color: var(--accent-primary);"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span
+            class="font-mono-code rounded-[4px] px-2.5 py-1 text-[11px] font-semibold"
+            style="background-color: var(--accent-tint); color: var(--accent-primary);"
+          >
+            {isVi
+              ? 'FULL LANE (KÍCH HOẠT KHI CHẠM T1–T7 · LÁT CẮT ĐỘC LẬP)'
+              : 'FULL LANE (TRIGGERED BY T1–T7 · DELEGATED SLICES)'}
+          </span>
+          <span class="font-mono-code text-[11px] font-semibold" style="color: var(--accent-primary);">
+            TOKEN BUDGET: &lt;= 250k
+          </span>
+        </div>
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+          {[
+            ['GATE 1', isVi ? 'Domain Baseline (Delta)' : 'Domain Baseline (Delta)', true],
+            ['GATE 2', isVi ? 'Spec / Plan / Tasks' : 'Spec / Plan / Tasks', false],
+            ['STEP 4', isVi ? 'Lập trình TDD lát cắt' : 'Sliced TDD Impl', false],
+            ['GATE 3', isVi ? 'Review 4 Pass (0 Crit)' : '4-Pass Review (0 Crit)', false],
+            ['GATE 4', isVi ? 'Tài liệu tính năng + /push' : 'Feature Docs + /push', false],
+          ].map(([gate, name, active]) => (
+            <div
+              class="flex flex-col gap-0.5 rounded-[4px] border px-3 py-2.5"
+              style={
+                active
+                  ? 'background-color: var(--accent-tint); border-color: var(--accent-primary);'
+                  : 'background-color: var(--bg-canvas); border-color: var(--border-hairline);'
+              }
+            >
+              <span
+                class="font-mono-code text-[10px] font-semibold"
+                style={`color: ${active ? 'var(--accent-primary)' : 'var(--text-muted)'};`}
+              >
+                {gate}
+              </span>
+              <span class="text-[12px] font-semibold" style="color: var(--text-primary);">
+                {name}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div
+        class="flex flex-col gap-2.5 rounded-[8px] border p-5 lg:col-span-5"
+        style="background-color: var(--bg-canvas); border-color: var(--border-hairline);"
+      >
+        <span class="font-mono-code text-[10px] font-semibold tracking-wider" style="color: var(--text-muted);">
+          {isVi
+            ? 'ĐIỀU KIỆN CHUYỂN LÀN T1–T7 (CHẠM 1 ĐIỀU KIỆN → FULL LANE)'
+            : 'ESCALATION TRIGGERS T1–T7 (ANY ONE → FULL LANE)'}
+        </span>
+
+        <div class="flex flex-col gap-2" role="tablist" aria-label="Escalation triggers">
+          {TRIGGERS.map((tr) => {
+            const active = tr.code === defaultTrigger.code;
+            return (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={String(active)}
+                data-trigger-btn={tr.code}
+                class="flex w-full cursor-pointer items-center gap-2.5 rounded-[4px] border px-2.5 py-2 text-left transition-colors"
+                style={
+                  active
+                    ? 'background-color: var(--status-warning-bg); border-color: var(--status-warning);'
+                    : 'background-color: var(--bg-surface); border-color: var(--border-hairline);'
+                }
+              >
+                <span
+                  data-tr-code
+                  class="font-mono-code shrink-0 text-[11px] font-bold"
+                  style={`color: ${active ? 'var(--status-warning)' : 'var(--text-muted)'};`}
+                >
+                  {tr.code}
+                </span>
+                <span
+                  data-tr-label
+                  class="text-[12px]"
+                  style={`color: var(--text-primary); font-weight: ${active ? '600' : '400'};`}
+                >
+                  {isVi ? tr.shortVi : tr.shortEn}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div
+        class="flex flex-col justify-between gap-4 rounded-[8px] border p-6 lg:col-span-7"
+        style="background-color: var(--bg-canvas); border-color: var(--accent-border);"
+      >
+        <div class="flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span
+              class="font-mono-code text-[11px] font-semibold"
+              style="color: var(--accent-primary);"
+              data-insp-eyebrow
+            >
+              {isVi
+                ? `ĐANG CHỌN // ${defaultTrigger.code} + GATE 1 DELTA`
+                : `ACTIVE SELECTION // ${defaultTrigger.code} + GATE 1 DELTA`}
+            </span>
+            <span
+              class="font-mono-code rounded-[4px] border px-2 py-0.5 text-[10px] font-semibold"
+              style="background-color: var(--status-warning-bg); border-color: var(--status-warning-border); color: var(--status-warning);"
+            >
+              {isVi ? 'NÂNG CẤP MỘT CHIỀU' : 'ONE-WAY ESCALATION'}
+            </span>
+          </div>
+
+          <h3
+            class="font-display m-0 text-[20px] font-semibold leading-[1.3]"
+            style="color: var(--text-primary);"
+            data-insp-title
+          >
+            {isVi ? defaultTrigger.titleVi : defaultTrigger.titleEn}
+          </h3>
+
+          <p class="m-0 text-[14px] leading-[1.6]" style="color: var(--text-secondary);" data-insp-body>
+            {isVi ? defaultTrigger.detailVi : defaultTrigger.detailEn}
+          </p>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div
+              class="flex flex-col gap-1 rounded-[6px] border p-3"
+              style="background-color: var(--bg-surface); border-color: var(--border-hairline);"
+            >
+              <span class="font-mono-code text-[10px] font-semibold" style="color: var(--text-muted);">
+                {isVi ? 'HỒ SƠ ĐẦU VÀO' : 'ENTRY ARTIFACT'}
+              </span>
+              <span
+                class="font-mono-code whitespace-pre-line text-[11px] leading-[1.5]"
+                style="color: var(--text-primary);"
+                data-insp-entry
+              >
+                {defaultTrigger.entryArtifact}
+              </span>
+            </div>
+
+            <div
+              class="flex flex-col gap-1 rounded-[6px] border p-3"
+              style="background-color: var(--bg-surface); border-color: var(--border-hairline);"
+            >
+              <span class="font-mono-code text-[10px] font-semibold" style="color: var(--text-muted);">
+                CONTEXT PACK
+              </span>
+              <span
+                class="font-mono-code whitespace-pre-line text-[11px] leading-[1.5]"
+                style="color: var(--text-primary);"
+                data-insp-pack
+              >
+                {defaultTrigger.contextPack}
+              </span>
+            </div>
+
+            <div
+              class="flex flex-col gap-1 rounded-[6px] border p-3"
+              style="background-color: var(--bg-surface); border-color: var(--border-hairline);"
+            >
+              <span class="font-mono-code text-[10px] font-semibold" style="color: var(--text-muted);">
+                {isVi ? 'CỔNG BẮT BUỘC' : 'MANDATORY GATE 3'}
+              </span>
+              <span
+                class="font-mono-code whitespace-pre-line text-[11px] leading-[1.5]"
+                style="color: var(--text-primary);"
+                data-insp-gate
+              >
+                {defaultTrigger.gateCheck}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="flex flex-wrap items-center justify-between gap-2 border-t pt-3"
+          style="border-color: var(--border-hairline);"
+        >
+          <span class="font-mono-code text-[11px]" style="color: var(--text-muted);">
+            {isVi
+              ? 'Chuyển sang Full Lane là một chiều cho tác vụ đó — không hạ cấp giữa chừng.'
+              : 'Escalation is strictly one-way per task — never downgrade mid-task.'}
+          </span>
+          <a
+            href={docsHref}
+            class="inline-flex items-center gap-1.5 text-[12px] font-semibold no-underline"
+            style="color: var(--accent-primary);"
+          >
+            <span>{isVi ? 'Xem chi tiết Gate 0–4' : 'Gate 0–4 Spec in Docs'}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script define:vars={{ TRIGGERS }} is:inline>
+  (() => {
+    const root = document.querySelector('[data-two-lane-section]');
+    if (!root) return;
+    const isVi = root.getAttribute('data-lang') === 'vi';
+
+    const btns = root.querySelectorAll('[data-trigger-btn]');
+    const eyebrow = root.querySelector('[data-insp-eyebrow]');
+    const title = root.querySelector('[data-insp-title]');
+    const body = root.querySelector('[data-insp-body]');
+    const entry = root.querySelector('[data-insp-entry]');
+    const pack = root.querySelector('[data-insp-pack]');
+    const gate = root.querySelector('[data-insp-gate]');
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const code = btn.getAttribute('data-trigger-btn');
+        const tr = TRIGGERS.find((t) => t.code === code);
+        if (!tr) return;
+
+        btns.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-selected', String(active));
+          b.style.backgroundColor = active ? 'var(--status-warning-bg)' : 'var(--bg-surface)';
+          b.style.borderColor = active ? 'var(--status-warning)' : 'var(--border-hairline)';
+          const codeEl = b.querySelector('[data-tr-code]');
+          const labelEl = b.querySelector('[data-tr-label]');
+          if (codeEl) codeEl.style.color = active ? 'var(--status-warning)' : 'var(--text-muted)';
+          if (labelEl) labelEl.style.fontWeight = active ? '600' : '400';
+        });
+
+        if (eyebrow) {
+          eyebrow.textContent = isVi
+            ? `ĐANG CHỌN // ${tr.code} + GATE 1 DELTA`
+            : `ACTIVE SELECTION // ${tr.code} + GATE 1 DELTA`;
+        }
+        if (title) title.textContent = isVi ? tr.titleVi : tr.titleEn;
+        if (body) body.textContent = isVi ? tr.detailVi : tr.detailEn;
+        if (entry) entry.textContent = tr.entryArtifact;
+        if (pack) pack.textContent = tr.contextPack;
+        if (gate) gate.textContent = tr.gateCheck;
+      });
+    });
+  })();
+</script>

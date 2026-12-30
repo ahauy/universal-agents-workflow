@@ -1,0 +1,41 @@
+---
+title: Quickstart (1-Line Install)
+description: Drop Universal Agents Workflow into any Brownfield or Greenfield repository with a single command — zero npm packages and zero MCP servers required.
+---
+
+UAW is distributed purely as files via `install.sh` and `install.ps1` — **no npm dependency, no external daemon, no MCP server required**. The installer synchronizes the stack-agnostic framework core using a 3-Way Hash engine, configures your Git privacy mode, generates multi-AI editor bridges (`sync-harnesses.mjs`), and wires safety hooks (`install-hooks.js`).
+
+## Option 1: Integrate into an Existing Project (Brownfield)
+
+Run one command at your repository root:
+
+```bash
+# macOS / Linux / Windows (Git Bash)
+curl -fsSL https://raw.githubusercontent.com/ahauy/universal-agents-workflow/main/install.sh | bash
+```
+
+```powershell
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/ahauy/universal-agents-workflow/main/install.ps1 | iex
+```
+
+During installation, select your preferred [Git Tracking Mode](/getting-started/git-modes/) (`Local-Only` or `Stealth` for shared enterprise repos).
+
+> Already have code but need CI/CD, Docker, IaC, or observability? Run `/command-devops` (`/devops`, `/cicd`) after setup to generate confirmed configs without auto-deploying.
+
+## Option 2: Start a New Project (Greenfield)
+
+```bash
+mkdir my-new-project && cd my-new-project
+git init && git branch -M main
+curl -fsSL https://raw.githubusercontent.com/ahauy/universal-agents-workflow/main/install.sh | bash
+```
+
+Open your AI editor and follow the 5 Greenfield steps (+ optional Step 6 for DevOps):
+
+1. **`/skill-setup`** (`/setup`) — inspects manifests, prepares `CONTEXT.md` + `adr/`, and verifies Git tracking mode.
+2. **`/command-project-foundation`** (`/foundation`) — runs Phase 0 BA (`wayfinder` → `grilling` → `domain-baseline`) to author `docs/foundation/01..05` (+ `DESIGN.md` when UI applies) and sign off **Gate 0**.
+3. **`/command-generate-backlog`** (`/generate-backlog`) — compiles Gate 0 into a Hybrid 2D Sharded Backlog under `docs/backlog/`.
+4. **`/command-continue-project`** (`/continue`) — builds each platform layer or user story through Fast or Full lane (if quota runs out mid-session, open a fresh session and type `/resume`).
+5. **`/command-git-push`** (`/push`) — runs final checks, splits modular Conventional Commits by layer, and pushes safely.
+6. *(Optional)* **`/command-devops`** (`/devops`) — generates confirmed CI/CD, container, IaC, observability, and security checklist files once stack and targets are finalized.

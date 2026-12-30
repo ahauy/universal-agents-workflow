@@ -1,0 +1,27 @@
+---
+title: Kiến trúc Hai Mặt Phẳng
+description: Cách UAW tách bạch Mặt phẳng Kiểm soát (Control Plane) và Mặt phẳng Dữ liệu (Data Plane) để loại bỏ ảo tưởng nghiệp vụ, AI Slop và loãng ngữ cảnh.
+---
+
+Khi lập trình với AI ở quy mô dự án thật, đội ngũ kỹ sư thường gặp 4 rủi ro cốt lõi:
+
+1. **Ảo tưởng nghiệp vụ (Business Hallucination)** — AI tự đoán luật nghiệp vụ, mặc định phân quyền hoặc tự chế edge case khi yêu cầu chưa chốt.
+2. **Trượt kiến trúc & AI Slop** — sinh abstraction thừa, phá ranh giới module, giao diện màu mè không nhất quán, thiếu trạng thái rỗng/lỗi.
+3. **Loãng ngữ cảnh & đứt phiên hết quota** — dự án lớn khiến AI quên kiến trúc gốc; ngắt phiên giữa chừng làm lệch bước đang dở.
+4. **Ô nhiễm Git Repository** — lộ prompt cá nhân vào PR chung hoặc tự ý chạy lệnh git phá dữ liệu.
+
+## Control Plane (Quản trị Vòng đời & Cổng kiểm soát)
+
+- Khóa hồ sơ gốc cấp dự án (**Gate 0**) trước khi chia nhỏ backlog.
+- Vận hành **2 làn tối ưu chi phí ngữ cảnh**: **Fast lane (`<= 40k` tokens)** mặc định cho việc rõ ràng, và **Full lane (`<= 250k` tokens)** chỉ mở khi chạm trigger rủi ro `T1–T7`.
+- **Chiếc thang tối giản 7 bậc (The Ladder / `ponytail`)**: YAGNI → tái sử dụng code sẵn có → stdlib → native platform → dependency sẵn có → 1 dòng → lượng code tối thiểu đạt test.
+
+## Data Plane (Ngữ cảnh Sống & Truy xuất Theo Nhu Cầu)
+
+Giữ chi phí khởi động dưới **600 tokens**:
+- **`CONTEXT.md`** — từ điển thuật ngữ chung (Ubiquitous Language).
+- **`adr/`** — nhật ký quyết định kiến trúc bất biến.
+- **`docs/foundation/01..05` + `DESIGN.md`** — nguồn sự thật duy nhất 0% trùng lặp.
+- **`docs/backlog/`** — Hybrid 2D Sharded Backlog (`~80–110` dòng/story shard).
+- **`.agents/SKILLS.md`** — mục lục 11 Hot / 15 Cold skills (`0` startup tokens cho Cold).
+- **`.agents/.cache/checkpoint.json`** — auto-checkpoint 0-LLM cho `/resume`.
