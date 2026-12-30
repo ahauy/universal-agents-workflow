@@ -42,7 +42,7 @@ Write concise plain-language instructions in `docs/user-guides/<slug>.md` using 
 
 ## Agent & Contributor Governance (`AGENTS.md` / `GEMINI.md`)
 
-For skills, rules, or agent-facing docs, consult the relevant section of [references/writing-for-agents.md](./references/writing-for-agents.md). Keep `AGENTS.md` as the single canonical authority; tool-specific files (`.cursorrules`, `CLAUDE.md`, `.windsurfrules`, `.github/copilot-instructions.md`) stay thin pointers.
+For skills, rules, or agent-facing docs, consult the relevant section of [references/writing-for-agents.md](./references/writing-for-agents.md). Keep `AGENTS.md` as the single canonical authority; tool-specific files (`.cursor/rules/*.mdc`, `CLAUDE.md`, `.windsurf/rules/*.md`, `.github/copilot-instructions.md`) stay thin pointers.
 
 ## Operations & Release Records (Release-Selected Only)
 

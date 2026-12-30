@@ -231,8 +231,8 @@ Thư mục dự án đích
 ├── AGENTS.md                          # ⭐️ Single Source of Truth (chuẩn mở)
 ├── GEMINI.md                          # Delta hành vi cho Antigravity / Gemini CLI (+ .gemini/commands/)
 ├── CLAUDE.md                          # Cầu nối @AGENTS.md cho Claude Code (+ .claude/{skills,agents,commands,settings.json})
-├── .cursor/rules/00-uaw.mdc           # Cầu nối Cursor IDE (+ .cursorrules & .cursor/commands/)
-├── .windsurf/rules/uaw.md             # Cầu nối Windsurf IDE (+ .windsurfrules & .windsurf/workflows/)
+├── .cursor/rules/00-uaw.mdc           # Cầu nối Cursor IDE (+ .cursor/commands/)
+├── .windsurf/rules/uaw.md             # Cầu nối Windsurf IDE (+ .windsurf/workflows/)
 ├── .github/copilot-instructions.md    # Cầu nối GitHub Copilot (+ .github/prompts/)
 └── .workbuddy-ai/                     # Fan-out skills cho WorkBuddy
 ```

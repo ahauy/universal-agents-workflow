@@ -72,7 +72,7 @@ const skipped = [];
 
 let state;
 const pending = [];
-const allowed = rel => /^(CLAUDE\.md|GEMINI\.md|\.cursorrules|\.windsurfrules|\.github\/copilot-instructions\.md|\.workbuddy-ai\/harness-note\.md)$/.test(rel)
+const allowed = rel => /^(CLAUDE\.md|GEMINI\.md|\.github\/copilot-instructions\.md|\.workbuddy-ai\/harness-note\.md)$/.test(rel)
   || [".claude/skills/", ".claude/agents/", ".claude/commands/", ".cursor/rules/", ".cursor/commands/",
     ".windsurf/rules/", ".windsurf/workflows/", ".github/prompts/", ".gemini/commands/", ".workbuddy-ai/skills/"].some(prefix => rel.startsWith(prefix));
 function abs(rel) { return ownership.resolve(opt.target, rel, false); }
@@ -195,7 +195,7 @@ read the file directly.
   },
 
   cursor() {
-    // Cursor: .cursor/rules/*.mdc (alwaysApply) + legacy .cursorrules
+    // Cursor: .cursor/rules/*.mdc (alwaysApply)
     writeGenerated(
       ".cursor/rules/00-uaw.mdc",
       `---
@@ -211,15 +211,6 @@ On-demand references: \`.agents/SKILLS.md\` (skill catalog) and
 \`.agents/docs/pipeline-detail.md\` (step detail).
 
 Do not restate these rules here — edit \`AGENTS.md\` instead.
-`,
-    );
-    writeGenerated(
-      ".cursorrules",
-      `${MARKER}
-# Cursor rules (legacy path — kept for older Cursor builds)
-
-Single source of truth: AGENTS.md
-On-demand: .agents/SKILLS.md, .agents/docs/pipeline-detail.md
 `,
     );
     fanOutCommands("cursor");
@@ -239,15 +230,6 @@ Read \`AGENTS.md\` at the repository root before acting.
 On-demand: \`.agents/SKILLS.md\`, \`.agents/docs/pipeline-detail.md\`.
 
 Do not restate these rules here — edit \`AGENTS.md\` instead.
-`,
-    );
-    writeGenerated(
-      ".windsurfrules",
-      `${MARKER}
-# Windsurf rules (legacy path — kept for older Windsurf builds)
-
-Single source of truth: AGENTS.md
-On-demand: .agents/SKILLS.md, .agents/docs/pipeline-detail.md
 `,
     );
     fanOutCommands("windsurf");
