@@ -114,7 +114,7 @@ graph LR
 ```
 
 1. **Gõ lệnh trực tiếp vào khung chat**:
-   - `/skill-setup` → Quét Tech Stack và nạp bộ kỹ năng phù hợp.
+   - `/skill-setup` → Quét Tech Stack, khởi tạo `CONTEXT.md`/`adr/` và cấu hình chế độ Git.
    - `/generate-backlog` → Phỏng vấn nghiệp vụ theo scope và tự sinh Roadmap chuẩn v1.2 từ ý tưởng thô.
    - `/command-continue-project` → Quét Roadmap và tự động làm tiếp User Story kế tiếp.
    - `/command-git-push` → Tự động kiểm tra chất lượng, chia Modular Commits và push an toàn.
@@ -184,14 +184,12 @@ Framework áp dụng bộ chuẩn hóa 3 tầng theo [docs/architecture/MODEL_AN
 
 ---
 
-## 🧩 Chuẩn Hóa Gói Mở Rộng Ngôn Ngữ (Language Pack Standard)
+## 🧩 Chuẩn Agent Skills Mở & Khôi Phục Phiên (`/resume`)
 
-Mọi ngôn ngữ mở rộng đều tuân thủ nghiêm ngặt **The Language Quad (Bộ Tứ Thành Phần)** theo đặc tả kiến trúc [docs/architecture/LANGUAGE_PACK_SPEC.md](docs/architecture/LANGUAGE_PACK_SPEC.md):
+UAW vận hành như một workflow engine trung lập theo chuẩn [agentskills.io](https://agentskills.io) (chi tiết tại [.agents/docs/harness-compatibility.md](.agents/docs/harness-compatibility.md)):
 
-1. **`skills/`**: Hướng dẫn mẫu kiến trúc Deep Modules, Concurrency và Testing đặc thù.
-2. **`rules/`**: Tiêu chuẩn cú pháp, an toàn bộ nhớ và phòng chống Anti-Patterns.
-3. **`agents/`**: Bộ đôi Subagents chuyên môn hóa (`<lang>-reviewer` và `<lang>-build-resolver`).
-4. **`linters/`**: Cấu hình kiểm soát ranh giới module tĩnh (Depguard, SwiftLint, Import-Linter...).
+1. **Hot skills phẳng 1 cấp** (`.agents/skills/<name>/SKILL.md`): Antigravity, Codex CLI và Gemini CLI tự quét native không cần cấu hình phụ; 3 template boundary linter (`dependency-cruiser`, `import-linter`, `depguard`) đi kèm ngay trong `codebase-design/assets/`.
+2. **Quota-safe `/resume`**: hook `checkpoint-recorder.js` (0-LLM) tự lưu dấu vết tại `.agents/.cache/checkpoint.json` trên `PostToolUse` và `Stop`; khi mở phiên mới, `/command-resume` (`/resume`) ghép 5 nguồn đĩa qua `checkpoint.mjs` để làm tiếp đúng bước đang dở.
 
 ---
 
@@ -218,7 +216,7 @@ flowchart TD
 
 | Bước  | Tên Giai Đoạn                    | Kỹ Năng / Subagent Đảm Nhiệm                               | Đầu Ra Bắt Buộc (Artifacts)                                                                |
 | :---: | :------------------------------- | :--------------------------------------------------------- | :----------------------------------------------------------------------------------------- |
-| **1** | **Onboarding Stack**             | `/skill-setup`                          | `.agents/catalog.json`, skills, rules & subagents theo stack.                              |
+| **1** | **Onboarding Dự Án**             | `/skill-setup`                          | `CONTEXT.md`, `adr/adr-template.md`, và chế độ theo dõi Git.                              |
 | **2** | **Nghiệp Vụ (Full lane)**        | `intake-classifier`, `domain-baseline`, `grilling`         | `.specify/features/<slug>/baseline.md` (**Ký duyệt v1.0**).                                |
 | **3** | **Đặc Tả & Thiết Kế (Full lane)**| `technical-planning` (gồm scaffold greenfield nếu cần)     | `spec.md`, `plan.md`, `tasks.md` (+ `ADR-ARCH-001` khi greenfield).                        |
 | **4** | **Lập Trình TDD**                | `code-explorer`, `slice-implementer` (+ `design-taste`)    | Fast: không file thủ tục. Full: `test-plan.md` + Unit Tests đỏ → xanh.                     |
@@ -233,7 +231,7 @@ là yêu cầu gửi trong chat AI; khả năng hiển thị slash command tùy 
 
 | Bước | Lệnh hoặc yêu cầu bạn gửi | Điểm cần bạn duyệt |
 | --- | --- | --- |
-| 1. Thiết lập | `/skill-setup` | Skill/rules, chế độ Git và lựa chọn còn thiếu; tái sử dụng lựa chọn đã xác nhận. |
+| 1. Thiết lập | `/skill-setup` | `CONTEXT.md`, `adr/`, chế độ Git và lựa chọn còn thiếu; tái sử dụng lựa chọn đã xác nhận. |
 | 2. Rà backlog | “Rà Product Backlog, chỉ hỏi phần còn thiếu.” Dùng `/generate-backlog` nếu cần tạo/cập nhật. | Mục tiêu, phạm vi, rule và AC mới/thay đổi trước khi ghi backlog. Không viết lại backlog đã rõ. |
 | 3. Làm từng story | `/continue` | Fast không có bộ tài liệu duyệt riêng. Full cần **Gate 1: baseline**, rồi **Gate 2: plan + tasks** trước khi code. |
 | 4. Kiểm tra và đẩy mã | Sau khi AI kiểm thử/review đạt, gọi `/command-git-push`. | Lệnh cho phép commit/push, không cho phép deploy hoặc tự merge PR. |
@@ -300,9 +298,10 @@ Không suy ra mức tiết kiệm của dự án từ benchmark bên ngoài.
 
 | Lệnh / Trigger            | Bí Danh           | Mục Đích Sử Dụng                                                         |
 | :------------------------ | :---------------- | :----------------------------------------------------------------------- |
-| **`/skill-setup`**        | `/setup`          | Quét manifest dự án và tự động cấu hình bộ kỹ năng phù hợp.              |
+| **`/skill-setup`**        | `/setup`          | Quét manifest dự án, chuẩn bị `CONTEXT.md` + `adr/` và cấu hình chế độ Git. |
 | **`/generate-backlog`**   | `/create-roadmap` | Phỏng vấn nghiệp vụ theo scope và tự sinh roadmap chuẩn chống hallucination.            |
 | **`/continue`**           | `/next`           | Quét roadmap, phỏng vấn gỡ blocker `[!]` và kích hoạt làm story kế tiếp. |
+| **`/command-resume`**     | `/resume`         | Khôi phục phiên làm việc bị ngắt đột ngột (hết quota / crash) qua auto-checkpoint 0-LLM. |
 | **`/command-git-push`**   | `/push`, `/ship`  | Kiểm tra cổng tài liệu, phân tách Modular Commits và push an toàn.       |
 | **`technical-documentation`** | `viết user guide` | Viết tài liệu kỹ thuật hoặc hướng dẫn văn bản theo yêu cầu, không có bước chụp ảnh. |
 | **`/update`**             | `/upgrade`        | Cập nhật framework an toàn với động cơ 3-Way Hash.                       |
@@ -316,7 +315,7 @@ Không suy ra mức tiết kiệm của dự án từ benchmark bên ngoài.
 > 📑 **Mục lục kỹ năng (nguồn chuẩn)**: [`.agents/SKILLS.md`](.agents/SKILLS.md) — sinh tự động từ frontmatter, có `--check` chống lệch.
 > Trên các harness đọc Agent Skills native (Antigravity, Codex CLI), menu `/` hiện tên chính thức (`/command-git-push`), còn các bí danh (`/git-push`, `/push`, `/ship`) được định tuyến qua `description`.
 
-Bộ nguồn hiện có **23 skill (8 hot / 15 cold)** và **3 subagents cốt lõi (`code-explorer`, `slice-implementer`, `code-reviewer`)**. Quy trình Full lane hợp nhất gọn qua `domain-baseline` (Gate 1), `technical-planning` (Gate 2 + scaffold greenfield), `design-taste` (UI/motion/review), `codebase-design` (deep modules + boundary linter), `grilling` (phỏng vấn + bảng hỏi bất đồng bộ) và `technical-documentation` (tài liệu kỹ thuật + hướng dẫn văn bản). Các tên lệnh/skill cũ đã loại bỏ không còn được cung cấp ở bản cài mới; khi cập nhật, động cơ 3-Way Hash vẫn giữ nguyên bản cũ đã cài và dữ liệu tùy chỉnh (Zero Deletion Policy).
+Bộ nguồn hiện có **24 skill (9 hot / 15 cold)** và **3 subagents cốt lõi (`code-explorer`, `slice-implementer`, `code-reviewer`)**. Quy trình Full lane hợp nhất gọn qua `domain-baseline` (Gate 1), `technical-planning` (Gate 2 + scaffold greenfield), `design-taste` (UI/motion/review), `codebase-design` (deep modules + boundary linter), `grilling` (phỏng vấn + bảng hỏi bất đồng bộ) và `technical-documentation` (tài liệu kỹ thuật + hướng dẫn văn bản). Các tên lệnh/skill cũ và kho `optional-stack-skills` đã loại bỏ không còn được cung cấp ở bản cài mới; khi cập nhật, động cơ 3-Way Hash vẫn giữ nguyên bản cũ đã cài và dữ liệu tùy chỉnh (Zero Deletion Policy).
 
 
 ---
@@ -362,7 +361,7 @@ thiếu nguồn và bước chưa chạy; cần đọc kết quả trước khi 
 ```text
 Thư mục dự án:
 ├── docs/                               # 🟢 100% TÀI LIỆU HỆ THỐNG DỰ ÁN CỦA BẠN (Diataxis)
-│   ├── architecture/                   # Kiến trúc hệ thống, ERD, Language Pack & Model Contracts
+│   ├── architecture/                   # Kiến trúc hệ thống, ERD & Model/Tool-Call Contract
 │   ├── features/                       # Tài liệu kỹ thuật từng tính năng sản phẩm
 │   ├── user-guides/                    # Hướng dẫn sử dụng bằng văn bản
 │   └── PRODUCT_BACKLOG_ROADMAP.md      # Roadmap phát triển sản phẩm (dự án cá nhân)
@@ -373,17 +372,17 @@ Thư mục dự án:
 │   │   ├── production-lifecycle.md     # Ranh giới release và kiểm chứng production
 │   │   ├── smart-update-guide.md       # Cơ chế nâng cấp an toàn 3-Way Hash
 │   │   └── harness-compatibility.md    # Adapter đa harness, token budget & hook latency
-│   ├── SKILLS.md                       # 📑 Mục lục toàn bộ 23 kỹ năng (sinh tự động)
-│   ├── catalog.json                    # Kho đăng ký động gói mở rộng theo ngôn ngữ
-│   ├── skills/                         # Hot set (8): entry point + slash command
+│   ├── SKILLS.md                       # 📑 Mục lục toàn bộ 24 kỹ năng (sinh tự động)
+│   ├── skills/                         # Hot set (9): entry point + slash command (gồm /command-resume)
 │   ├── skill-library/                  # Cold set (15): đọc theo nhu cầu qua SKILLS.md
 │   ├── agents/                         # 3 subagents cốt lõi (code-explorer, slice-implementer, code-reviewer)
-│   ├── hooks.json                      # Cấu hình khóa bảo vệ Git & an toàn dữ liệu
-│   └── scripts/                        # Bộ công cụ validation, harness adapter & hooks
+│   ├── hooks.json                      # Cấu hình khóa bảo vệ Git, secret & auto-checkpoint
+│   └── scripts/                        # Bộ công cụ validation, checkpoint, harness adapter & hooks
+│       ├── checkpoint.mjs              # Khôi phục trạng thái phiên bị gián đoạn (5 nguồn đĩa)
 │       ├── validate-agents.py          # Kiểm định chuẩn hóa tool-call & model contract
 │       ├── install-hooks.js            # Tự động đăng ký hooks cho Antigravity & Claude Code
 │       ├── update-engine.py            # Động cơ nâng cấp an toàn 3-Way Hash
-│       └── hooks/                      # Các khóa bảo vệ cơ học
+│       └── hooks/                      # Các khóa bảo vệ cơ học & checkpoint-recorder.js
 │
 ├── .specify/                           # Thư mục chứa đặc tả & hồ sơ BA của các tính năng
 ├── adr/                                # Hồ sơ lưu vết các quyết định kiến trúc bất biến
