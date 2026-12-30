@@ -35,15 +35,16 @@ class WorkflowStructure(unittest.TestCase):
             self.assertIsNotNone(match, str(p))
             names.append(match.group(1))
         self.assertEqual(len(names), len(set(names)), "Duplicate discoverable skill identities")
-        self.assertEqual(len(names), 25)
+        self.assertEqual(len(names), 26)
         self.assertIn('command-project-foundation', names)
+        self.assertIn('command-devops', names)
         self.assertIn('command-resume', names)
         self.assertIn('wait-what', names)
         self.assertIn('technical-documentation', names)
         self.assertFalse(set(names).intersection(RETIRED))
         hot_count = len(list((ROOT / ".agents/skills").glob("*/SKILL.md")))
         cold_count = len(list((ROOT / ".agents/skill-library").glob("*/*/SKILL.md")))
-        self.assertEqual(hot_count, 10)
+        self.assertEqual(hot_count, 11)
         self.assertEqual(cold_count, 15)
         agents = sorted(p.name for p in (ROOT / ".agents/agents").glob("*.md"))
         self.assertEqual(agents, ["code-explorer.md", "code-reviewer.md", "slice-implementer.md"])
@@ -62,6 +63,13 @@ class WorkflowStructure(unittest.TestCase):
             ".specify/templates/backlog/platform-layer-template.md",
             ".specify/templates/backlog/epic-readme-template.md",
             ".specify/templates/backlog/story-template.md",
+            ".specify/templates/devops/github-actions-ci.yml",
+            ".specify/templates/devops/github-actions-deploy.yml",
+            ".specify/templates/devops/gitlab-ci.yml",
+            ".specify/templates/devops/Dockerfile",
+            ".specify/templates/devops/.dockerignore",
+            ".specify/templates/devops/docker-compose.yml",
+            ".specify/templates/devops/devops-checklist.md",
         )
         for rel in expected_templates:
             self.assertTrue((ROOT / rel).is_file(), rel)

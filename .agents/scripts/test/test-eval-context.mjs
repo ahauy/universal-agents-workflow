@@ -58,11 +58,11 @@ test("Test 1: live repository passes eval-context.mjs --json and --fail-on-trim 
   assert.equal(json.lanes.contract.valid, true);
   assert.equal(json.lanes.total, 16);
   assert.equal(json.lanes.passedCount, 16);
-  assert.equal(json.routing.total, 17);
-  assert.equal(json.routing.passedCount, 17);
+  assert.equal(json.routing.total, 18);
+  assert.equal(json.routing.passedCount, 18);
   assert.equal(json.routing.retiredPresent.length, 0);
-  assert.equal(json.roi.skillInventory.total, 25);
-  assert.equal(json.roi.skillInventory.hot, 10);
+  assert.equal(json.roi.skillInventory.total, 26);
+  assert.equal(json.roi.skillInventory.hot, 11);
   assert.equal(json.roi.skillInventory.cold, 15);
   assert.equal(json.roi.skillInventory.matchesExpectedCount, true);
   assert.equal(json.roi.counts.REJECT, 0);
