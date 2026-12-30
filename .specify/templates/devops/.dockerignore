@@ -1,0 +1,19 @@
+# UAW DevOps template — copy to the confirmed build context root as .dockerignore.
+# Confirm every pattern against the project layout before uncommenting extras.
+.git
+.gitignore
+.agents
+.specify
+.github
+.env
+.env.*
+*.local
+**/__pycache__
+**/*.py[cod]
+**/node_modules
+**/.venv
+**/venv
+**/dist
+**/build
+**/target
+**/coverage

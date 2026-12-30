@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "budgets": {
     "maxHotSkills": 12,
-    "expectedTotalSkills": 25,
-    "expectedHotSkills": 10,
+    "expectedTotalSkills": 26,
+    "expectedHotSkills": 11,
     "expectedColdSkills": 15,
     "maxHotFrontmatterTokens": 600,
     "maxAgentsMdTokens": 3200,
@@ -460,6 +460,12 @@
       "id": "ROUTE-17",
       "symptom": "Start a new project with Phase 0 Gate 0 project inception to author the docs/foundation/ suite before backlog sharding",
       "expectedSkill": "command-project-foundation",
+      "expectedTier": "hot"
+    },
+    {
+      "id": "ROUTE-18",
+      "symptom": "Set up or audit CI/CD pipelines, containers, IaC, deployment gates, observability, and DevOps security for a target project",
+      "expectedSkill": "command-devops",
       "expectedTier": "hot"
     }
   ]

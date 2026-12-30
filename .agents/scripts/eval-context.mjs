@@ -2,7 +2,7 @@
 /**
  * Deterministic offline Context ROI, Redundancy & Routing Evaluator (Layer 7).
  *
- * Evaluates AGENTS.md §2 contract & T1-T7 lane classification, 23-skill (8 hot / 15 cold) routing
+ * Evaluates AGENTS.md §2 contract & T1-T7 lane classification, 26-skill (11 hot / 15 cold) routing
  * distinctiveness via .agents/SKILLS.md + SKILL.md frontmatter, and Context
  * Token ROI / redundancy across AGENTS.md, GEMINI.md, optional .agents/rules/common/*,
  * and all hot/cold SKILL.md files.

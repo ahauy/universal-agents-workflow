@@ -155,14 +155,20 @@ class FullSourceInstaller(unittest.TestCase):
                     self.assertEqual((target / 'CONTEXT.md').read_text(), 'custom domain\n')
                     self.assertTrue((target / '.agents/skills/command-resume/SKILL.md').is_file())
                     self.assertTrue((target / '.agents/skills/command-project-foundation/SKILL.md').is_file())
+                    self.assertTrue((target / '.agents/skills/command-devops/SKILL.md').is_file())
+                    self.assertTrue((target / '.agents/skills/command-devops/references/devops-protocol.md').is_file())
                     self.assertTrue((target / '.agents/skill-library/engineering/codebase-design/assets/depguard.yaml').is_file())
                     skills_index = (target / '.agents/SKILLS.md').read_text()
                     self.assertIn('command-resume', skills_index)
                     self.assertIn('command-project-foundation', skills_index)
+                    self.assertIn('command-devops', skills_index)
                     self.assertTrue((target / '.claude/skills').is_dir())
                     self.assertTrue((target / '.claude/commands/resume.md').is_file())
                     self.assertTrue((target / '.claude/commands/project-foundation.md').is_file())
                     self.assertTrue((target / '.claude/commands/foundation.md').is_file())
+                    self.assertTrue((target / '.claude/commands/devops.md').is_file())
+                    self.assertTrue((target / '.claude/commands/setup-devops.md').is_file())
+                    self.assertTrue((target / '.claude/commands/cicd.md').is_file())
                     self.assertTrue((target / '.claude/agents/code-reviewer.md').is_file())
                     self.assertFalse((target / '.agents/catalog.json').exists())
                     skills = (
@@ -171,6 +177,7 @@ class FullSourceInstaller(unittest.TestCase):
                     )
                     self.assertIn('command-resume', skills)
                     self.assertIn('command-project-foundation', skills)
+                    self.assertIn('command-devops', skills)
                     self.assertIn('wait-what', skills)
                     self.assertFalse(any(name.startswith('speckit-') for name in skills))
                     self.assertFalse(skills.intersection({'route', 'frontend-design', 'ui-taste-pro',
@@ -184,6 +191,11 @@ class FullSourceInstaller(unittest.TestCase):
                         'release-template.md',
                         'foundation/01-product-foundation-template.md',
                         'backlog/story-template.md',
+                        'devops/github-actions-ci.yml',
+                        'devops/github-actions-deploy.yml',
+                        'devops/Dockerfile',
+                        'devops/.dockerignore',
+                        'devops/devops-checklist.md',
                     ):
                         self.assertTrue((target / '.specify/templates' / template).is_file())
                     self.assertFalse((target / 'docs/OPERATIONS.md').exists())

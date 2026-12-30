@@ -37,9 +37,9 @@ Run [grilling](../../skill-library/productivity/grilling/SKILL.md) in focused ba
 1. **Product & Scope**: business problem, measurable KPIs, stakeholder matrix, target personas, core journeys, capability/epic map, and explicit Won't-Have boundaries.
 2. **Global Roles & RBAC**: system-wide actors, permissions (Create/Read/Update/Delete), and scope/ownership rules.
 3. **Core Domain, Data & Privacy**: key entities, lifecycles, data sensitivity/PII classification, encryption/log-masking, retention, soft-vs-hard delete, and immutable audit triggers.
-4. **Architecture, APIs & Integrations**: confirmed stack, module blueprint (`c4-layered` / `hexagonal` / `feature-based`), API/event governance (`ERR_<DOMAIN>_###` envelope, pagination, idempotency, rate limits), and 3rd-party integrations (env-var names only, never values; timeouts and fallbacks).
+4. **Architecture, APIs & Integrations**: confirmed stack, module blueprint (`c4-layered` / `hexagonal` / `feature-based`), API/event governance (`ERR_<DOMAIN>_###` envelope, pagination, idempotency, rate limits), delivery environments/CI-CD/IaC choices, and 3rd-party integrations (env-var names only, never values; timeouts and fallbacks).
 5. **UX & Design System (UI only)**: sitemap/layout shells, screen/route inventory, wireflows, 4-state UX (`Empty`/`Loading`/`Error`/`Success`), WCAG AA/i18n rules, and The Three Dials (`DESIGN_VARIANCE`, `MOTION_INTENSITY`, `VISUAL_DENSITY`).
-6. **Quality & SLA Strategy**: test tiers/runners, synthetic/masked test data policy, Definition of Done, and latency/availability/RPO/RTO budgets.
+6. **Quality & SLA Strategy**: test tiers/runners, synthetic/masked test data policy, Definition of Done, observability/alert ownership, and latency/availability/RPO/RTO budgets.
 
 Record every unresolved material unknown as `ASM-PROJ-###`. Skip non-applicable pillars (e.g., Pillar 5 for headless APIs/CLIs) explicitly.
 

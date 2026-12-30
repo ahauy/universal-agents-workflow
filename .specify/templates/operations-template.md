@@ -16,6 +16,7 @@
 
 - Build/test/lint/typecheck commands: <verified commands and working directories>
 - CI configuration/results: <existing pipeline reference or unresolved requirement>
+- Branch protection/required checks: <required checks, reviewers and configuration owner or N/A reason>
 - Staging or agreed alternative: <procedure and applicability>
 - UAT/business AC: <source and how acceptance is recorded>
 - Required smoke/health/log/alert checks: <targets, commands and confirmed criteria>
@@ -26,11 +27,19 @@
 | --- | --- | --- | --- |
 | <name only> | <environment/use> | <reference, never value> | <check, no disclosure> |
 
+## Observability and alerting
+
+- Health/readiness endpoints: <confirmed targets and expected responses, or N/A reason>
+- Logs: <structured log destination, correlation/request IDs and secret/PII redaction>
+- Metrics/traces/dashboards: <confirmed signals and SLO mapping, or N/A reason>
+- Alerts and ownership: <alert rules, thresholds/source, on-call/owner and escalation route>
+
 ## Deployment
 
 - Candidate identity: <immutable artifact/commit and how serving identity is checked>
 - Verified deployment procedure: <actual commands/runbook and working directory>
 - Order/dependencies/cutover constraints: <confirmed details or justified N/A>
+- IaC/state/apply: <tool, remote state/locking, approval gate and apply procedure, or justified N/A>
 - Post-deploy verification: <checks above, responsible owner and evidence location>
 
 ## Data changes, backup and recovery

@@ -33,7 +33,9 @@ flowchart LR
 | Backend / API | `<Confirmed | not applicable>` | `<Version>` | `adr/ADR-002-<slug>.md` |
 | Frontend / UI | `<Confirmed | not applicable>` | `<Version>` | `adr/ADR-003-<slug>.md` |
 | Database / Cache | `<Confirmed | not applicable>` | `<Version>` | `adr/ADR-004-<slug>.md` |
-| Infrastructure / CI | `<Confirmed | not applicable>` | `<Version>` | `adr/ADR-005-<slug>.md` |
+| Infrastructure / IaC | `<Confirmed | not applicable>` | `<Tool/Version>` | `adr/ADR-005-<slug>.md` |
+| CI/CD & Release | `<Confirmed | not applicable>` | `<Provider/Version>` | `adr/ADR-006-<slug>.md` |
+| Observability | `<Confirmed | not applicable>` | `<Stack/Version>` | `adr/ADR-007-<slug>.md` |
 
 ### Module Blueprint
 
@@ -41,6 +43,15 @@ flowchart LR
 - **Dependency Direction:** `<e.g., interface/adapters -> application/use-cases -> domain; domain has zero framework imports>`
 - **Forbidden Boundaries:** `<e.g., no cross-feature direct DB access; no circular module imports>`
 - **ADR Links:** `adr/ADR-###-<slug>.md`
+
+### Delivery, Environments & Observability
+
+- **CI provider & required checks:** `<confirmed provider/checks, or /command-devops decision>`
+- **Environments & promotion/approval:** `<confirmed targets, protected gates and authorization owner, or N/A reason>`
+- **Deployment & recovery approach:** `<confirmed procedure/rollback/forward-fix, or unresolved ASM-PROJ-###>`
+- **IaC tool, state & apply approval:** `<confirmed tool/remote state/locking/plan gate, or N/A reason>`
+- **Observability & alert ownership:** `<health endpoint, masked structured logs, metrics/traces, SLO/alerts, owner or N/A>`
+- **Operations runbook:** `docs/OPERATIONS.md` (create from template when the project is ready) and `docs/releases/<version>.md` per selected release.
 
 ## 3. Global API & Event Governance
 

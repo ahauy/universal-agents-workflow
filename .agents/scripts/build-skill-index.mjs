@@ -40,6 +40,7 @@ const HOT_NAMES = new Set([
   "ponytail",
   "skills-index",
   "command-continue-project",
+  "command-devops",
   "command-generate-backlog",
   "command-git-push",
   "command-project-foundation",
@@ -83,6 +84,7 @@ const GROUPS = {
 const PICK_FAST = [
   ["New request, unclear size or scope", "intake-classifier"],
   ["Run Phase 0 Gate 0 project inception to author docs/foundation/ suite before backlog sharding", "command-project-foundation"],
+  ["Set up or audit CI/CD pipelines, containers, IaC, deployment gates, observability, and DevOps security", "command-devops"],
   ["Scope is vague, hidden design branches, or need async questionnaire", "grilling"],
   ["Full-lane elicitation, domain model, requirements.md, IEEE 29148 validation, Gate 1 handover", "domain-baseline"],
   ["Multi-session roadmap of decision tickets on an issue tracker", "wayfinder"],
