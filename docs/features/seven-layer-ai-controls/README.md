@@ -38,7 +38,7 @@ python3 .agents/scripts/validate-agents.py --root . --strict
 - **Zero external dependencies:** No npm packages, pip packages, or external TLA+/Z3 runtimes are required locally or in `.github/workflows/verify.yml`.
 - **Standalone hook compatibility:** Each of the 7 `run_command` hooks retains direct CLI execution alongside `run-command-dispatcher.js`; `prisma-safety-guard.js` `PostToolUse` stays active for `schema.prisma` edits.
 - **Redacted `--doctor`:** Never reads `.env*`, `*.pem`, `*.key`, or non-JSON user files, and scrubs token/key/credential patterns to `[REDACTED]`.
-- **Token ROI estimates:** `eval-context.mjs` reports `chars / 4` text-size estimates consistent with [token-budget.md](../../../.agents/docs/token-budget.md), not guaranteed provider billing savings.
+- **Token ROI estimates:** `eval-context.mjs` reports `chars / 4` text-size estimates consistent with [harness-compatibility.md](../../../.agents/docs/harness-compatibility.md#token-budget--hook-latency), not guaranteed provider billing savings.
 
 ## Governance artifacts
 

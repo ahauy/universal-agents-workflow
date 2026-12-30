@@ -2,9 +2,9 @@
 /**
  * Deterministic offline Context ROI, Redundancy & Routing Evaluator (Layer 7).
  *
- * Evaluates AGENTS.md §2 contract & T1-T7 lane classification, 39-skill (8 hot / 31 cold) routing
+ * Evaluates AGENTS.md §2 contract & T1-T7 lane classification, 23-skill (8 hot / 15 cold) routing
  * distinctiveness via .agents/SKILLS.md + SKILL.md frontmatter, and Context
- * Token ROI / redundancy across AGENTS.md, GEMINI.md, .agents/rules/common/*,
+ * Token ROI / redundancy across AGENTS.md, GEMINI.md, optional .agents/rules/common/*,
  * and all hot/cold SKILL.md files.
  *
  * Usage:
@@ -21,7 +21,7 @@ const CHARS_PER_TOKEN = 4;
 const REQUIRED_TRIGGERS = Object.freeze(["T1", "T2", "T3", "T4", "T5", "T6", "T7"]);
 const DEFAULT_SCENARIOS_REL = ".agents/evaluations/context-eval-scenarios.json";
 const ESTIMATE_DISCLAIMER =
-  "Estimated via Math.round(chars / 4) text-size heuristic per token-budget.md; " +
+  "Estimated via Math.round(chars / 4) text-size heuristic per harness-compatibility.md; " +
   "not actual model tokens, cache behavior, billed usage, or a guaranteed monetary savings claim.";
 
 const STOP_WORDS = new Set([
@@ -256,6 +256,8 @@ export function collectSkills(rootDir, relBase, tier) {
     if (fs.existsSync(directSkill)) {
       return [readSkillRecord(rootDir, groupDir, group, tier)];
     }
+    // Hot skills must be direct children: harnesses do not scan category folders.
+    if (tier === "hot") return [];
     return listDirectories(groupDir)
       .filter(({ fullPath }) => fs.existsSync(path.join(fullPath, "SKILL.md")))
       .map(({ entry: name, fullPath }) => readSkillRecord(rootDir, fullPath, name, tier));

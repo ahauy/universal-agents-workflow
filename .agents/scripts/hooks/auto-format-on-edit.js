@@ -2,7 +2,7 @@
 /**
  * PostToolUse Hook - Polyglot Auto-Format on Edit
  *
- * Runs after `write_to_file`, `replace_file_content`, `multi_replace_file_content`.
+ * Runs after `write_file`, `edit_file`, `write_to_file`, `replace_file_content`, `multi_replace_file_content`.
  * Automatically formats the modified file with the appropriate language formatter
  * (Prettier, Ruff/Black, Gofmt, Rustfmt) if installed.
  */

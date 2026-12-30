@@ -28,15 +28,16 @@ node .agents/scripts/sync-harnesses.mjs --clean
 
 | Harness | File nó thực sự quét | Script sinh ra | Mức hỗ trợ |
 | --- | --- | --- | --- |
-| **Antigravity** | `AGENTS.md` + `.agents/` (rules, skills, agents, hooks) | không cần — native | **Đầy đủ** (gốc của framework) |
+| **Antigravity** | `AGENTS.md` + `.agents/skills/<name>/SKILL.md` (phẳng 1 cấp), `.agents/hooks.json`, `.agents/agents/` | không cần — native | **Đầy đủ** (gốc của framework) |
 | **Claude Code** | `CLAUDE.md` (+ `@import`), `.claude/skills/`, `.claude/agents/`, `.claude/settings.json` | `CLAUDE.md`, fan-out skills, convert agents | **Đầy đủ** (hooks đã chuẩn hoá) |
 | **WorkBuddy** | `AGENTS.md` (project guidance), `.workbuddy-ai/skills/`, `~/.workbuddy-ai/mcp.json` | fan-out skills + note | **Cao** (MCP tuỳ chọn) |
 | **OpenCode** | `AGENTS.md`, `.opencode/opencode.json` (permissions), `.opencode/plugins/` | `AGENTS.md` (native), `.opencode/opencode.json` | **Cao** (permissions thay hooks) |
 | **Cursor** | `.cursor/rules/*.mdc` (`alwaysApply`), `.cursorrules` (legacy), `AGENTS.md` | `.cursor/rules/00-uaw.mdc` + `.cursorrules` | **Cao** (không có hooks) |
 | **Windsurf** | `.windsurf/rules/*.md` (`trigger`), `.windsurfrules` (legacy) | `.windsurf/rules/uaw.md` + `.windsurfrules` | **Cao** (không có hooks) |
 | **GitHub Copilot** | `.github/copilot-instructions.md`, `.github/instructions/*.md` | `copilot-instructions.md` | **Trung bình** (không chạy skill, không hook) |
-| **Gemini CLI** | `GEMINI.md` (root + `~/.gemini/`) | `GEMINI.md` | **Cao** |
-| **Codex CLI / Aider / Cline / Roo** | `AGENTS.md` hoặc file riêng | thêm adapter vào `adapters` trong script | **Một phần** |
+| **Gemini CLI** | `GEMINI.md` (root + `~/.gemini/`) + `.agents/skills/<name>/SKILL.md` (alias native) | `GEMINI.md` + `.gemini/commands/*.toml` | **Cao** |
+| **Codex CLI** | `AGENTS.md` + `.agents/skills/<name>/SKILL.md` (native, gọi `$skill-name`) | không cần — native | **Cao** (không có hooks) |
+| **Aider / Cline / Roo** | `AGENTS.md` hoặc file riêng | thêm adapter vào `adapters` trong script | **Một phần** |
 
 ## Command surface (slash commands)
 
@@ -51,17 +52,23 @@ khi thấy file trong thư mục command **của nó**. `sync-harnesses` sinh c�
 | Windsurf | `.windsurf/workflows/` | `.md` (workflow) | — | có |
 | GitHub Copilot | `.github/prompts/` | `.prompt.md` | — | có |
 | Gemini CLI | `.gemini/commands/` | `.toml` | `{{args}}` | có |
-| **Antigravity** | skill dir (native) | `SKILL.md` | — | **không** |
+| **Antigravity** | `.agents/skills/<name>/SKILL.md` (native) | `SKILL.md` | — | **không** (định tuyến qua `description`) |
+| **Codex CLI** | `.agents/skills/<name>/SKILL.md` (native, `$name`) | `SKILL.md` | — | **không** (định tuyến qua `description`) |
 | **WorkBuddy** | `.workbuddy-ai/skills/` | `SKILL.md` | — | **không** |
 
-> **Antigravity đã bỏ `.agents/workflows/` từ 10/2026** và chuyển hẳn sang Agent
-> Skills. Nghĩa là ở đó skill *chính là* command: `/command-git-push` chạy được,
-> nhưng `/push` (alias) thì không. Nếu repo cũ còn `.agents/workflows/*.md`, gõ
-> `/migrate-workflows` để chuyển.
+> **Antigravity, Codex CLI và Gemini CLI chỉ quét phẳng đúng 1 cấp**
+> (`.agents/skills/<name>/SKILL.md`). Không đặt skill trong thư mục phân nhóm
+> lồng nhau như `.agents/skills/engineering/<name>/`. Antigravity đã bỏ
+> `.agents/workflows/` từ 10/2026 và chuyển hẳn sang Agent Skills: slash menu
+> hiện tên chính thức (`/command-git-push`), còn các bí danh (`/git-push`,
+> `/push`, `/ship`) được định tuyến tự động qua `description`. Các harness có
+> thư mục command riêng (Claude Code, Cursor, Windsurf, Copilot, Gemini CLI) vẫn
+> nhận wrapper cho mọi bí danh từ `metadata.aliases` qua `sync-harnesses.mjs`.
 
-Số command/alias được lấy từ frontmatter hiện có khi chạy script; không duy trì
-một danh sách đếm tay. Wrapper được sinh tự động, không viết tay. Chỉ hot entry
-points được fan-out; cold skills vẫn được đọc theo đường dẫn trong `.agents/SKILLS.md`.
+Số command/alias được lấy từ `metadata.aliases` (và `triggers` cũ nếu còn) trong
+frontmatter hiện có khi chạy script; không duy trì danh sách đếm tay. Wrapper
+được sinh tự động, không viết tay. Chỉ hot entry points được fan-out; cold skills
+vẫn được đọc theo đường dẫn trong `.agents/SKILLS.md`.
 
 Nội dung một wrapper:
 
@@ -69,11 +76,26 @@ Nội dung một wrapper:
 ---
 description: <lấy từ frontmatter của skill>
 ---
-Read `.agents/skills/engineering/command-git-push/SKILL.md` and follow it exactly.
+Read `.agents/skills/command-git-push/SKILL.md` and follow it exactly.
 User arguments: $ARGUMENTS
 ```
 
 Không chép nội dung skill vào wrapper — chép là tạo nguồn thứ hai để lệch.
+
+## Chuẩn Agent Skills mở (`agentskills.io`)
+
+Mọi hot skill trong `.agents/skills/` phải tuân chuẩn mở để mọi harness quét
+native không cần file cấu hình phụ:
+
+- **Bố cục phẳng 1 cấp:** `.agents/skills/<name>/SKILL.md`, với `name` trùng tên
+  thư mục (`^[a-z0-9]+(-[a-z0-9]+)*$`, ≤ 64 ký tự).
+- **Frontmatter chuẩn:** chỉ dùng các khoá cấp 1 được phép (`name`,
+  `description`, `license`, `compatibility`, `metadata`, `allowed-tools`).
+- **Siêu dữ liệu riêng của framework:** đặt `invocation` và `aliases` (chuỗi
+  cách nhau bởi dấu cách, ví dụ `"/git-push /push /ship"`) bên trong `metadata:`.
+- **Cổng kiểm soát:** `check-framework.mjs` chạy kiểm tra `skill-discovery` để
+  chặn thư mục lồng nhau hoặc khoá frontmatter ngoài chuẩn, và `hook-matchers`
+  để bảo đảm các hook ghi file khớp với tool hiện tại (`write_file`, `edit_file`).
 
 ## Ba tầng khả chuyển
 
@@ -83,7 +105,7 @@ Chỉ tầng 1 là bắt buộc. Tầng 2–3 quyết định trải nghiệm, k
 | --- | --- | --- | --- |
 | **1. Luật** | pipeline, gates, lane, standards | `AGENTS.md` + con trỏ | Chạy được ở **mọi** harness, kể cả harness chỉ đọc 1 file |
 | **2. Skills** | hot/cold catalog trong `.agents/SKILLS.md` | fan-out hot skills; cold đọc theo đường dẫn | Claude Code, WorkBuddy, Antigravity đọc native; Cursor/Windsurf phải mở file tay |
-| **3. Subagents & hooks** | 13 persona, 16 hook | convert frontmatter, chuẩn hoá payload | Antigravity + Claude Code có hook; OpenCode dùng permissions |
+| **3. Subagents & hooks** | 3 subagent cốt lõi (`code-explorer`, `slice-implementer`, `code-reviewer`), 10+ hook | convert frontmatter, chuẩn hoá payload | Antigravity + Claude Code có hook; OpenCode dùng permissions (sinh qua `sync-harnesses.mjs`) |
 
 ## OpenCode: guardrails bằng permissions, không phải hooks
 
@@ -149,3 +171,31 @@ adapter. Không copy pack vào hot tier, sửa metadata để nhận sở hữu 
   tùy chỉnh, link user đổi và file chưa xác minh được giữ và báo rõ.
 - Cài/cập nhật pack trước khi dựng index → adapter → hooks. Lỗi hoặc thiếu Node
   phải được báo là chưa hoàn thành; xem [hướng dẫn cập nhật](smart-update-guide.md).
+
+## Token Budget & Hook Latency
+
+Every harness injects the hot skill index (`name` + `description` from
+`.agents/skills/`) and `AGENTS.md` on every request. Keep the hot set ≤ 12
+skills (`--check` fails above that); all specialized workflows live cold in
+`.agents/skill-library/` and cost zero discovery tokens until read via
+`.agents/SKILLS.md`.
+
+- **Text-size estimate only:** `measure-skill-index.mjs` and `eval-context.mjs`
+  estimate size via `chars ÷ 4`, not actual model tokens, cache behavior, billed
+  usage, or guaranteed monetary savings.
+- **MCP schema cost:** Enable MCP servers per project, never globally. Keep
+  `inheritMcp: false` on read-only subagents (`code-explorer`, `code-reviewer`)
+  so tool schemas are not inherited unnecessarily.
+- **Hook latency:** On `run_command`, `run-command-dispatcher.js` consolidates
+  the `PreToolUse` `run_command` guardrails into one Node.js process instead of
+  spawning six/seven separate processes per command. Never let hooks reach the
+  network (`auto-format-on-edit.js` uses local `prettier` or `npx --no-install`).
+
+```bash
+node .agents/scripts/build-skill-index.mjs          # regenerate .agents/SKILLS.md
+node .agents/scripts/build-skill-index.mjs --check  # fail on drift or hot-set bloat
+node .agents/scripts/measure-skill-index.mjs        # print estimated index cost
+node .agents/scripts/check-framework.mjs            # static schema, link, orphan & syntax gate
+node .agents/scripts/eval-context.mjs --fail-on-trim # T1-T7 routing & Context ROI audit
+node .agents/scripts/verify-fast.mjs                # parallel verification loop
+```

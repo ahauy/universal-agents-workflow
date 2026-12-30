@@ -80,6 +80,6 @@ Tất cả kỹ năng đều được định nghĩa chi tiết trong [catalog.j
 
 ## How to Use
 
-1. **Tự động nhận diện & thiết lập thông minh**: Chạy lệnh `/skill-setup` (hoặc `/setup-workspace`). Hệ thống sẽ tự động quét dự án, hiển thị bảng danh sách kỹ năng tương thích kèm mô tả ngắn gọn để bạn xác nhận.
-2. **Kiểm tra ranh giới Deep Modules**: Chạy `/setup-deep-modules`. Nhận diện ngôn ngữ và cấu hình công cụ kiểm soát boundary tương ứng.
-3. **Kích hoạt thủ công**: Sao chép thư mục kỹ năng mong muốn vào `.agents/skills/engineering/` hoặc `.agents/rules/` khi cần.
+1. **Tự động nhận diện & thiết lập thông minh**: Chạy lệnh `/skill-setup`. Hệ thống sẽ tự động quét dự án, hiển thị bảng danh sách kỹ năng tương thích kèm mô tả ngắn gọn để bạn xác nhận.
+2. **Kiểm tra ranh giới Deep Modules**: Dùng skill `codebase-design` để nhận diện ngôn ngữ và cấu hình công cụ kiểm soát boundary tương ứng.
+3. **Kích hoạt thủ công**: Sao chép thư mục kỹ năng mong muốn trực tiếp vào `.agents/skills/<skill-name>/` (phẳng 1 cấp để harness tự quét) hoặc `.agents/skill-library/` khi muốn giữ cold.

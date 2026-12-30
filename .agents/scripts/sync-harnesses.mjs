@@ -156,8 +156,6 @@ ${extra}## Where the rest lives (read on demand, never preload)
 | Non-negotiables, pipeline, gates | \`AGENTS.md\` |
 | Step detail for the phase you are in | \`.agents/docs/pipeline-detail.md\` |
 | Skill catalog (pick one, then open it) | \`.agents/SKILLS.md\` |
-| "Which skill do I need?" | \`.agents/docs/failure-modes.md\` |
-| Large file → which section | \`.agents/docs/reading-map.md\` |
 | Skills | \`.agents/skills/\` (hot) + \`.agents/skill-library/\` (cold) |
 | Subagent personas | \`.agents/agents/\` |
 | Shared language / decisions | \`CONTEXT.md\`, \`adr/\` |
@@ -209,9 +207,8 @@ ${MARKER}
 Read \`AGENTS.md\` at the repository root before acting. It holds the
 non-negotiables, the 7-step pipeline, the Fast/Full lanes and the gates.
 
-On-demand references: \`.agents/docs/pipeline-detail.md\` (step detail),
-\`.agents/docs/skill-matrix.md\` (skill lookup), \`.agents/docs/failure-modes.md\`
-(symptom index), \`.agents/docs/reading-map.md\` (which section of a large file).
+On-demand references: \`.agents/SKILLS.md\` (skill catalog) and
+\`.agents/docs/pipeline-detail.md\` (step detail).
 
 Do not restate these rules here — edit \`AGENTS.md\` instead.
 `,
@@ -222,7 +219,7 @@ Do not restate these rules here — edit \`AGENTS.md\` instead.
 # Cursor rules (legacy path — kept for older Cursor builds)
 
 Single source of truth: AGENTS.md
-On-demand: .agents/docs/{pipeline-detail,skill-matrix,failure-modes,reading-map}.md
+On-demand: .agents/SKILLS.md, .agents/docs/pipeline-detail.md
 `,
     );
     fanOutCommands("cursor");
@@ -239,8 +236,7 @@ ${MARKER}
 
 Read \`AGENTS.md\` at the repository root before acting.
 
-On-demand: \`.agents/docs/pipeline-detail.md\`, \`.agents/docs/skill-matrix.md\`,
-\`.agents/docs/failure-modes.md\`, \`.agents/docs/reading-map.md\`.
+On-demand: \`.agents/SKILLS.md\`, \`.agents/docs/pipeline-detail.md\`.
 
 Do not restate these rules here — edit \`AGENTS.md\` instead.
 `,
@@ -251,7 +247,7 @@ Do not restate these rules here — edit \`AGENTS.md\` instead.
 # Windsurf rules (legacy path — kept for older Windsurf builds)
 
 Single source of truth: AGENTS.md
-On-demand: .agents/docs/{pipeline-detail,skill-matrix,failure-modes,reading-map}.md
+On-demand: .agents/SKILLS.md, .agents/docs/pipeline-detail.md
 `,
     );
     fanOutCommands("windsurf");
@@ -266,9 +262,8 @@ On-demand: .agents/docs/{pipeline-detail,skill-matrix,failure-modes,reading-map}
 Follow [\`AGENTS.md\`](../AGENTS.md) — it is the single source of truth for the
 pipeline, gates, Fast/Full lanes and code standards.
 
-On-demand references: [\`pipeline-detail.md\`](../.agents/docs/pipeline-detail.md),
-[\`skill-matrix.md\`](../.agents/docs/skill-matrix.md),
-[\`failure-modes.md\`](../.agents/docs/failure-modes.md).
+On-demand references: [\`SKILLS.md\`](../.agents/SKILLS.md) and
+[\`pipeline-detail.md\`](../.agents/docs/pipeline-detail.md).
 
 Do not add rules here that are missing from \`AGENTS.md\`; add them there.
 `,
@@ -310,13 +305,13 @@ The cold library at \`.agents/skill-library/\` is read by path from
 \`.agents/SKILLS.md\`.
 
 Commands come from the skills themselves: \`/command-git-push\`,
-\`/command-skill-setup\`, \`/setup-subagents\`, … — the skill directory name is the
+\`/command-skill-setup\`, \`/command-update\`, … — the skill directory name is the
 command name. **Aliases are not created here** (\`/push\`, \`/ship\`); use the full
 skill name. Antigravity works the same way since it retired \`.agents/workflows\`.
 
 Install framework files with \`install.sh\` or \`install.ps1\`. Read skills and
-artifacts locally; validation uses the \`spec-validator\` skill from
-\`.agents/SKILLS.md\`.
+artifacts locally; Full-lane Gate 1 validation lives in the \`domain-baseline\`
+skill from \`.agents/SKILLS.md\`.
 `,
     );
   },
@@ -327,18 +322,18 @@ artifacts locally; validation uses the \`spec-validator\` skill from
 // ---------------------------------------------------------------------------
 
 function listSkills() {
+  // Agent Skills standard: harnesses scan `.agents/skills/<name>/SKILL.md` only (one level).
   const root = abs(".agents/skills");
   if (!fs.existsSync(root)) return [];
   const out = [];
-  for (const group of fs.readdirSync(root)) {
-    const groupDir = ownership.resolve(opt.target, `.agents/skills/${group}`);
-    if (!fs.statSync(groupDir).isDirectory()) continue;
-    for (const name of fs.readdirSync(groupDir)) {
-      const dir = ownership.resolve(opt.target, `.agents/skills/${group}/${name}`);
-      if (!fs.statSync(dir).isDirectory()) continue;
-      if (!fs.existsSync(path.resolve(dir, "SKILL.md"))) continue;
-      out.push({ name, rel: path.posix.join(".agents", "skills", group, name) });
+  for (const name of fs.readdirSync(root)) {
+    const dir = ownership.resolve(opt.target, `.agents/skills/${name}`);
+    if (!fs.statSync(dir).isDirectory()) continue;
+    if (!fs.existsSync(path.resolve(dir, "SKILL.md"))) {
+      warn(`  skipping .agents/skills/${name}: no SKILL.md (nested category dirs are not discoverable)`);
+      continue;
     }
+    out.push({ name, rel: path.posix.join(".agents", "skills", name) });
   }
   return out;
 }
@@ -364,8 +359,10 @@ function fanOutSkills(destDir) {
 //
 // Harness notes (verified 2026-11):
 //   Antigravity — dropped `.agents/workflows/*.md` in Oct 2026; Agent Skills are
-//                 now the command surface. Nothing to generate: the skill
-//                 fan-out already exposes `/skill-name`.
+//                 now the command surface. Nothing to generate: it reads the flat
+//                 `.agents/skills/<name>/SKILL.md` natively (as do Codex CLI and
+//                 Gemini CLI) and exposes `/skill-name`. It has no alias support,
+//                 so aliases are routed through each skill's `description`.
 //   WorkBuddy   — same model; `/skill-name` comes from the skills dir.
 //   Claude Code — `.claude/commands/*.md`
 //   Cursor      — `.cursor/commands/*.md`
@@ -407,8 +404,13 @@ function readSkillMeta(file) {
     if (block) description = block[1].split("\n").map((l) => l.trim()).filter(Boolean)[0] || "";
   }
 
-  // triggers: a YAML list of quoted strings.
+  // aliases: `metadata.aliases` (space-separated slash names) or the legacy
+  // top-level `triggers:` YAML list of quoted strings.
   const triggers = [];
+  const aliasLine = fm.match(/^[ \t]+aliases:[ \t]*(.+)$/m);
+  if (aliasLine) {
+    for (const v of aliasLine[1].trim().replace(/^["']|["']$/g, "").split(/\s+/)) if (v) triggers.push(v);
+  }
   const tBlock = fm.match(/^triggers:[ \t]*\n((?:[ \t]*-[ \t]*.+\n?)+)/m);
   if (tBlock) {
     for (const line of tBlock[1].split("\n")) {
@@ -416,7 +418,7 @@ function readSkillMeta(file) {
       if (v) triggers.push(v);
     }
   }
-  return { name, description, triggers };
+  return { name, description, triggers, invocation: (fm.match(/^[ \t]*invocation:[ \t]*["']?(\w+)/m) || [, ""])[1] };
 }
 
 function listCommands() {
@@ -424,8 +426,9 @@ function listCommands() {
   for (const s of listSkills()) {
     const meta = readSkillMeta(abs(path.posix.join(s.rel, "SKILL.md")));
     if (!meta) continue;
-    const names = meta.triggers.filter((t) => t.startsWith("/")).map((t) => t.slice(1).trim());
-    if (names.length === 0) continue;
+    const aliases = meta.triggers.filter((t) => t.startsWith("/")).map((t) => t.slice(1).trim());
+    const names = [...new Set([meta.name || s.name, ...aliases])];
+    if (aliases.length === 0 && meta.invocation !== "user") continue;
     out.push({
       skill: s.rel,
       name: meta.name || s.name,
@@ -499,40 +502,33 @@ function fanOutCommands(harnessKey) {
 }
 
 /**
- * Model resolution: agent role → tier (capabilities.json) → concrete id
- * (profiles.json, written by setup-subagents after user confirmation).
- *
- * Both files are optional. Absent profiles.json means every agent keeps
- * `model: inherit`, which is the safe default — never a hard failure.
+ * Model resolution: optional local `.agents/models/profiles.json` overrides,
+ * or explicit non-`inherit` `model:` declared in the source agent frontmatter.
+ * Absent profiles.json means every agent keeps `model: inherit` safely.
  */
-function loadModelData() {
-  const read = (rel) => {
-    const p = abs(rel);
-    try {
-      return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : null;
-    } catch {
-      return null;
-    }
-  };
-  return {
-    caps: read(path.posix.join(".agents", "models", "capabilities.json")),
-    profiles: read(path.posix.join(".agents", "models", "profiles.json")),
-  };
+function loadModelProfiles() {
+  const p = abs(path.posix.join(".agents", "models", "profiles.json"));
+  try {
+    return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : null;
+  } catch {
+    return null;
+  }
 }
 
-function resolveModel(harnessId, agentName, data) {
-  const tier = data.caps?.roles?.[agentName]?.tier;
-  if (!tier) return null;
-  const list = data.profiles?.harnesses?.[harnessId]?.[tier];
-  if (!Array.isArray(list) || list.length === 0) return null;
-  return list[0];
+function resolveModel(harnessId, agentName, profiles) {
+  const harnessMap = profiles?.harnesses?.[harnessId];
+  if (!harnessMap || typeof harnessMap !== "object") return null;
+  const direct = harnessMap[agentName];
+  if (typeof direct === "string" && direct.trim()) return direct.trim();
+  if (Array.isArray(direct) && direct.length > 0) return direct[0];
+  return null;
 }
 
 /** Convert .agents/agents/*.md into a harness agent file with a minimal frontmatter. */
 function convertAgents(destDir, harnessId) {
   const srcDir = abs(".agents/agents");
   if (!fs.existsSync(srcDir)) return;
-  const data = loadModelData();
+  const profiles = loadModelProfiles();
   const files = fs.readdirSync(srcDir).filter((f) => f.endsWith(".md"));
   log(`  agents → ${destDir} (${files.length})`);
   let resolved = 0;
@@ -552,12 +548,12 @@ function convertAgents(destDir, harnessId) {
     const tools = (fm.match(/^tools:\s*(.+)$/m) || [, ""])[1].trim();
     const declared = (fm.match(/^model:\s*(.+)$/m) || [, ""])[1].trim();
 
-    // Precedence: explicit id in the source agent > resolved profile > inherit.
+    // Precedence: explicit id in the source agent > optional profiles.json > inherit.
     // `inherit` is a framework concept, not a harness value, so it is omitted and
     // the harness uses the session default.
     let modelId = null;
     if (declared && declared !== "inherit") modelId = declared;
-    else modelId = resolveModel(harnessId, name, data);
+    else modelId = resolveModel(harnessId, name, profiles);
     if (modelId) resolved++;
 
     const lines = ["---", `name: ${name}`, `description: ${desc}`];

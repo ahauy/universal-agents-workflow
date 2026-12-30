@@ -50,41 +50,24 @@ const HOT_NAMES = new Set([
 /** Cold skills, grouped by the phase where a developer reaches for them. */
 const GROUPS = {
   "Intake & Business Analysis": [
-    "elicitation-interview",
+    "domain-baseline",
     "grilling",
-    "to-questionnaire",
-    "domain-modeling",
-    "risk-contradiction-scanner",
-    "spec-writer",
-    "spec-validator",
-    "handover",
     "wayfinder",
   ],
-  "Spec, Plan & Tasks": [
-    "technical-spec",
-    "implementation-plan",
-    "task-breakdown",
-    "technical-consistency-review",
-    "scaffold-architecture",
+  "Planning & Architecture": [
+    "technical-planning",
     "codebase-design",
-    "setup-deep-modules",
+    "prototype",
   ],
   Implementation: [
     "implementation-orchestrator",
     "diagnosing-bugs",
-    "prototype",
     "resolving-merge-conflicts",
   ],
-  "Review, Docs & Delivery": [
-    "ui-design-review",
+  "UI, Review & Docs": [
+    "design-taste",
     "technical-documentation",
-    "user-guide",
     "verification-before-completion",
-  ],
-  "UI & Design": [
-    "design-taste-frontend",
-    "design-taste-product",
-    "motion-design",
   ],
   "Minimal code (ponytail)": [
     "ponytail-review",
@@ -92,26 +75,25 @@ const GROUPS = {
   "Productivity & meta": [
     "wait-what",
     "handoff",
-    "setup-subagents",
   ],
 };
 
 /** Highest-value rows: symptom first, because that is how a model notices it needs one. */
 const PICK_FAST = [
   ["New request, unclear size or scope", "intake-classifier"],
-  ["Scope is vague, hidden design branches", "grilling"],
-  ["Need AS-IS / TO-BE, RBAC, state machine, ERD", "domain-modeling"],
-  ["Turn analysis into requirements.md", "spec-writer"],
-  ["Requirements need an IEEE 29148 check", "spec-validator"],
-  ["Design a signed-off Full feature", "technical-spec"],
-  ["Turn a technical spec into an implementation plan", "implementation-plan"],
-  ["Break a plan into ordered tasks", "task-breakdown"],
-  ["Check existing requirements + spec + plan + tasks", "technical-consistency-review"],
-  ["Implement an approved Full feature", "implementation-orchestrator"],
+  ["Scope is vague, hidden design branches, or need async questionnaire", "grilling"],
+  ["Full-lane elicitation, domain model, requirements.md, IEEE 29148 validation, Gate 1 handover", "domain-baseline"],
+  ["Multi-session roadmap of decision tickets on an issue tracker", "wayfinder"],
+  ["Technical spec.md, plan.md, tasks.md, Gate 2 consistency review, or greenfield scaffold", "technical-planning"],
+  ["Design deep modules, clean seams, or wire polyglot boundary linters", "codebase-design"],
+  ["Implement an approved Full feature across scoped vertical slices", "implementation-orchestrator"],
   ["Bug reproduced, root cause unknown", "diagnosing-bugs"],
+  ["Resolve an in-progress git merge or rebase conflict hunk-by-hunk", "resolving-merge-conflicts"],
+  ["Build or review marketing/product UI, motion physics, or a11y without AI slop", "design-taste"],
   ["Over-engineered diff / bloated repo", "ponytail-review"],
-  ["Need an architecture or sequence diagram", "technical-documentation"],
-  ["Need a plain-language user guide", "user-guide"],
+  ["Write architecture/feature docs, agent governance, or plain-language text user guides", "technical-documentation"],
+  ["Verify lane completion, acceptance criteria, and zero Critical bugs before done", "verification-before-completion"],
+  ["Compact active session state and decisions for a fresh agent window", "handoff"],
   ["Unsure which skill or phase applies", "skills-index"],
 ];
 
@@ -144,14 +126,29 @@ function firstSentence(description) {
   return `${sentence.slice(0, MAX_WHEN_CHARS).replace(/\s+\S*$/, "")}…`;
 }
 
-function collectSkills(dir) {
+function readMetadataField(frontmatter, key) {
+  const lines = frontmatter.split("\n");
+  const start = lines.findIndex((line) => /^metadata:\s*$/.test(line));
+  if (start === -1) return "";
+  const re = new RegExp(`^[ \\t]+${key}:[ \\t]*(.*)$`);
+  for (let i = start + 1; i < lines.length; i += 1) {
+    if (/^[a-zA-Z0-9_-]+:/.test(lines[i])) break;
+    const match = re.exec(lines[i]);
+    if (match) return match[1].trim().replace(/^"(.*)"$/, "$1").replace(/^'(.*)'$/, "$1");
+  }
+  return "";
+}
+
+function collectSkills(dir, { flatOnly = false } = {}) {
   const out = [];
   if (!fs.existsSync(dir)) return out;
   for (const group of fs.readdirSync(dir).sort()) {
     const groupDir = path.posix.join(dir, group);
     ownership.resolve(process.cwd(),groupDir);
     if (!fs.statSync(groupDir).isDirectory()) continue;
-    const names = fs.existsSync(path.posix.join(groupDir,"SKILL.md")) ? [""] : fs.readdirSync(groupDir).sort();
+    const hasDirectSkill = fs.existsSync(path.posix.join(groupDir, "SKILL.md"));
+    if (flatOnly && !hasDirectSkill) continue;
+    const names = hasDirectSkill ? [""] : fs.readdirSync(groupDir).sort();
     for (const child of names) {
       const name = child || group;
       const skillDir = child ? path.posix.join(groupDir,child) : groupDir;
@@ -163,10 +160,10 @@ function collectSkills(dir) {
       const frontmatter = parseFrontmatter(fs.readFileSync(skillFile, "utf8"));
       out.push({
         name,
-        group,
+        group: child ? group : "",
         path: skillFile,
         description: readField(frontmatter, "description"),
-        invocation: readField(frontmatter, "invocation"),
+        invocation: readField(frontmatter, "invocation") || readMetadataField(frontmatter, "invocation"),
       });
     }
   }
@@ -178,7 +175,7 @@ function escapeCell(value) {
 }
 
 function render() {
-  const hot = collectSkills(HOT_DIR);
+  const hot = collectSkills(HOT_DIR, { flatOnly: true });
   const cold = collectSkills(COLD_DIR);
   const coldByName = new Map(cold.map((skill) => [skill.name, skill]));
   const grouped = new Set(Object.values(GROUPS).flat());
@@ -287,16 +284,20 @@ function findStaleHotCopies() {
   const stale = [];
   if (!fs.existsSync(HOT_DIR) || !fs.existsSync(COLD_DIR)) return stale;
 
-  // Match by name, not by group: a skill may have moved groups between
-  // framework versions, and the duplicate is still a duplicate.
+  // Match by name, not by group: a skill may have moved groups or flattened
+  // between framework versions, and the duplicate is still a duplicate.
   const coldNames = new Set(collectSkills(COLD_DIR).map((skill) => skill.name));
 
-  for (const group of fs.readdirSync(HOT_DIR)) {
-    const groupDir = path.posix.join(HOT_DIR, group);
-    ownership.resolve(process.cwd(),groupDir);
-    if (!fs.statSync(groupDir).isDirectory()) continue;
-    for (const name of fs.readdirSync(groupDir)) {
-      const dir = path.posix.join(groupDir, name);
+  for (const entry of fs.readdirSync(HOT_DIR)) {
+    const entryDir = path.posix.join(HOT_DIR, entry);
+    ownership.resolve(process.cwd(), entryDir);
+    if (!fs.statSync(entryDir).isDirectory()) continue;
+    if (fs.existsSync(path.posix.join(entryDir, "SKILL.md"))) {
+      if (!HOT_NAMES.has(entry) && coldNames.has(entry)) stale.push(entryDir);
+      continue;
+    }
+    for (const name of fs.readdirSync(entryDir)) {
+      const dir = path.posix.join(entryDir, name);
       if (!fs.statSync(dir).isDirectory()) continue;
       if (!fs.existsSync(path.posix.join(dir, "SKILL.md"))) continue;
       if (HOT_NAMES.has(name)) continue;
@@ -304,6 +305,34 @@ function findStaleHotCopies() {
     }
   }
   return stale;
+}
+
+/**
+ * Legacy nested hot skills (`.agents/skills/<group>/<name>/SKILL.md`) are not
+ * discoverable under the flat Agent Skills standard. When a flat counterpart
+ * exists (or the skill is in HOT_NAMES), record it for safe hash-verified pruning.
+ */
+function findLegacyNestedHotCopies() {
+  const legacy = [];
+  if (!fs.existsSync(HOT_DIR)) return legacy;
+
+  for (const group of fs.readdirSync(HOT_DIR).sort()) {
+    const groupDir = path.posix.join(HOT_DIR, group);
+    ownership.resolve(process.cwd(), groupDir);
+    if (!fs.statSync(groupDir).isDirectory()) continue;
+    if (fs.existsSync(path.posix.join(groupDir, "SKILL.md"))) continue;
+    for (const name of fs.readdirSync(groupDir).sort()) {
+      const dir = path.posix.join(groupDir, name);
+      ownership.resolve(process.cwd(), dir);
+      if (!fs.statSync(dir).isDirectory()) continue;
+      if (!fs.existsSync(path.posix.join(dir, "SKILL.md"))) continue;
+      const flatSkill = path.posix.join(HOT_DIR, name, "SKILL.md");
+      if (fs.existsSync(flatSkill) || HOT_NAMES.has(name)) {
+        legacy.push({ dir, groupDir, name });
+      }
+    }
+  }
+  return legacy;
 }
 
 /**
@@ -370,6 +399,18 @@ function provenTree(dir, hashes) {
 function pruneStaleHotCopies(quiet, hashes, targets) {
   let conflicts = 0;
   let updated = 0;
+  for (const { dir, groupDir } of findLegacyNestedHotCopies()) {
+    if (!provenTree(dir, hashes)) {
+      conflicts++;
+      console.log(`Kept customized legacy hot tree: ${dir}`);
+      continue;
+    }
+    fs.rmSync(dir, { recursive: true });
+    if (fs.existsSync(groupDir) && fs.readdirSync(groupDir).length === 0) {
+      fs.rmdirSync(groupDir);
+    }
+    updated++;
+  }
   for (const dir of findStaleHotCopies()) {
     const name = path.posix.basename(dir);
     const cold = collectSkills(COLD_DIR).find(skill => skill.name === name);
@@ -382,6 +423,10 @@ function pruneStaleHotCopies(quiet, hashes, targets) {
     });
     if (!equal || !provenTree(dir,hashes)) { conflicts++; console.log(`Kept unverified/differing hot tree: ${dir}`); continue; }
     fs.rmSync(dir,{recursive:true});
+    const parentDir = path.posix.dirname(dir);
+    if (parentDir !== HOT_DIR && fs.existsSync(parentDir) && fs.readdirSync(parentDir).length === 0) {
+      fs.rmdirSync(parentDir);
+    }
     updated++;
   }
   for (const skill of collectSkills(HOT_DIR)) {
@@ -454,6 +499,14 @@ function main() {
     if (stale.length > 0) {
       console.error(
         `${stale.length} skill(s) exist in both tiers and are being indexed twice. ` +
+          "Run: node .agents/scripts/build-skill-index.mjs --prune",
+      );
+      process.exit(1);
+    }
+    const legacy = findLegacyNestedHotCopies();
+    if (legacy.length > 0) {
+      console.error(
+        `${legacy.length} legacy nested hot skill(s) found under ${HOT_DIR}/<group>/. ` +
           "Run: node .agents/scripts/build-skill-index.mjs --prune",
       );
       process.exit(1);

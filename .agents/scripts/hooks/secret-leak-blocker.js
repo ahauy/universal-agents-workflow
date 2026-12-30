@@ -2,7 +2,7 @@
 /**
  * PreToolUse Hook - Secret & Credential Leak Blocker
  *
- * Runs before `write_to_file`, `replace_file_content`, `multi_replace_file_content`.
+ * Runs before `write_file`, `edit_file`, `write_to_file`, `replace_file_content`, `multi_replace_file_content`.
  * Scans newly inserted code for hardcoded secrets, private keys, live API tokens,
  * and database passwords before they are written to disk.
  */

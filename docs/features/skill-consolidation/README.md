@@ -18,7 +18,7 @@ Current setup/debt/authoring and text-guide behavior supersedes the correspondin
 | Build/review application screens | design-taste-product |
 | Explain something more simply | wait-what |
 
-[Catalog](../../../.agents/SKILLS.md) gives exact paths. UI owners share one foundations reference for stack/surface detection, subject-grounded visual direction, copy, an existing DESIGN.md anchor and final checks. Load only the relevant surface/reference. [Ponytail usage](../../../.agents/docs/ponytail-usage.md) documents levels and review scopes.
+[Catalog](../../../.agents/SKILLS.md) gives exact paths. UI owners share one foundations reference for stack/surface detection, subject-grounded visual direction, copy, an existing DESIGN.md anchor and final checks. Load only the relevant surface/reference. Ponytail usage (`.agents/docs/ponytail-usage.md`, later consolidated into the `ponytail` skill) documents levels and review scopes.
 
 ## Installation and updates
 

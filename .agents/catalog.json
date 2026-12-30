@@ -457,21 +457,6 @@
       "recommendation": "optional"
     },
     {
-      "id": "scaffold-architecture",
-      "name": "Architecture Scaffolding (P3→P5 Bridge)",
-      "category": "Engineering / Architecture",
-      "short_description": "Generates project/feature folder structure, seeds base files (shared types, domain errors, DTO stubs), writes ADR-ARCH-001, and updates CONTEXT.md Module Map. Runs in Full after Gate 2 approval of plan + tasks, before implementation. Reuses the approved blueprint; asks only if unconfirmed (C4 Layered, Hexagonal, or Feature-Based). Polyglot: TypeScript, Go, Python, Flutter, Swift, Rust.",
-      "detection_markers": [
-        "plan.md",
-        "data-model.md",
-        ".specify/"
-      ],
-      "source_path": ".agents/skill-library/engineering/scaffold-architecture",
-      "target_type": "skill",
-      "target_path": ".agents/skill-library/engineering/scaffold-architecture",
-      "recommendation": "recommended"
-    },
-    {
       "id": "command-update",
       "name": "Smart Framework Update (/update)",
       "category": "Engineering / DevOps",
@@ -479,9 +464,9 @@
       "detection_markers": [
         ".agents/workflow-source.json"
       ],
-      "source_path": ".agents/skills/engineering/command-update",
+      "source_path": ".agents/skills/command-update",
       "target_type": "skill",
-      "target_path": ".agents/skills/engineering/command-update",
+      "target_path": ".agents/skills/command-update",
       "recommendation": "recommended"
     },
     {
@@ -490,9 +475,9 @@
       "category": "Anti-Overengineering",
       "short_description": "Enforces The Ladder of Minimal Code (YAGNI → stdlib → native → one line → minimum). Active every response. Channels a lazy senior dev: question if the task needs to exist, reuse before rewriting, stdlib before custom, native before deps, one line before fifty. Use when AI over-engineers or when user says 'be lazy', 'simplest solution', 'yagni', 'do less'. MIT license — bundled from DietrichGebert/ponytail.",
       "detection_markers": [],
-      "source_path": ".agents/skills/engineering/ponytail",
+      "source_path": ".agents/skills/ponytail",
       "target_type": "skill",
-      "target_path": ".agents/skills/engineering/ponytail",
+      "target_path": ".agents/skills/ponytail",
       "recommendation": "always-included"
     },
     {

@@ -573,6 +573,9 @@ def cmd_sync(target_dir: Path, source_dir: Path, version: str,
         "manifest": manifest,
     })
     save_workflow_source(target_dir, ws_data)
+    if installer_paths:
+        state.configure_git_tracking(target_dir, ws_data["gitMode"])
+        state.ensure_upgrade_notice(target_dir)
 
     phases = run_derived(source_dir, target_dir)
     ws_data["lastSync"] = {"files": stats, "phases": phases,

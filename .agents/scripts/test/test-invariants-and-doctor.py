@@ -350,59 +350,62 @@ class TestSeededPropertyFuzzing(unittest.TestCase):
 
 class TestInstallerDifferentialParity(unittest.TestCase):
     def setUp(self):
-        self.sh_text = (ROOT / "install.sh").read_text(encoding="utf-8")
-        self.ps_text = (ROOT / "install.ps1").read_text(encoding="utf-8")
+        self.sh_path = ROOT / "install.sh"
+        self.ps_path = ROOT / "install.ps1"
+        self.sh_text = self.sh_path.read_text(encoding="utf-8")
+        self.ps_text = self.ps_path.read_text(encoding="utf-8")
 
-    def _extract_sh_block(self, var_name: str) -> list[str]:
-        match = re.search(rf'{var_name}="([^"]+)"', self.sh_text, re.DOTALL)
-        self.assertIsNotNone(match, f"Missing {var_name} in install.sh")
-        return [line.strip() for line in match.group(1).splitlines() if line.strip()]
-
-    def _extract_ps_block(self, var_name: str) -> list[str]:
-        match = re.search(rf'\${var_name}\s*=\s*@"\r?\n(.*?)\r?\n"@', self.ps_text, re.DOTALL)
-        self.assertIsNotNone(match, f"Missing ${var_name} in install.ps1")
-        return [line.strip() for line in match.group(1).splitlines() if line.strip()]
-
-    def _extract_upgrade_notice_paths(self, text: str) -> list[str]:
-        table = re.search(r'\| Protected \| Description \|\r?\n\|---\|---\|\r?\n((?:\|.*\r?\n)+)', text)
-        self.assertIsNotNone(table, "Missing UPGRADE_NOTICE.md protected table")
-        paths = []
-        for line in table.group(1).splitlines():
-            col = line.split("|")[1].strip()
-            paths.extend(re.findall(r'`([^`]+)`', col))
-        return paths
-
-    def test_ignore_blocks_exact_parity(self):
-        pairs = (
-            ("IGNORE_FULL_BLOCK", "ignoreFull"),
-            ("IGNORE_HYBRID_BLOCK", "ignoreHybrid"),
-            ("IGNORE_TEAM_BLOCK", "ignoreTeam"),
-        )
-        for sh_var, ps_var in pairs:
-            sh_lines = self._extract_sh_block(sh_var)
-            ps_lines = self._extract_ps_block(ps_var)
-            self.assertEqual(sh_lines, ps_lines, f"Drift between {sh_var} and ${ps_var}")
-            self.assertEqual(set(sh_lines), set(ps_lines))
-
-    def test_git_modes_and_upgrade_notice_parity(self):
+    def test_thin_installers_delegate_without_duplication(self):
+        self.assertLess(len(self.sh_text.splitlines()), 120)
+        self.assertLess(len(self.ps_text.splitlines()), 120)
+        self.assertFalse(self.ps_path.read_bytes().startswith(b"\xef\xbb\xbf"))
+        for marker in ("IGNORE_FULL_BLOCK", "$ignoreFull", "IGNORE_HYBRID_BLOCK",
+                       "$ignoreHybrid", "UPGRADE_NOTICE.md", "How to Get Updates"):
+            self.assertNotIn(marker, self.sh_text)
+            self.assertNotIn(marker, self.ps_text)
         expected_modes = {"team", "local", "stealth", "hybrid"}
-        sh_case = re.search(r'case "\$MODE" in(.*?)esac\s+# -+\s+# 7\.', self.sh_text, re.DOTALL)
-        self.assertIsNotNone(sh_case)
-        sh_modes = set(re.findall(r'\b(team|local|stealth|hybrid)\)', sh_case.group(1)))
+        sh_modes = set(re.findall(r'\b(team|local|stealth|hybrid)\)', self.sh_text))
         ps_validate = re.search(r'ValidateSet\(([^)]+)\)', self.ps_text)
         self.assertIsNotNone(ps_validate)
         ps_modes = {m for m in re.findall(r'"([^"]*)"', ps_validate.group(1)) if m}
         self.assertEqual(sh_modes, expected_modes)
         self.assertEqual(ps_modes, expected_modes)
-        sh_protected = self._extract_upgrade_notice_paths(self.sh_text)
-        ps_protected = self._extract_upgrade_notice_paths(self.ps_text)
-        self.assertEqual(sh_protected, ps_protected)
-        for rel in sh_protected:
-            self.assertIn(rel, engine.DEFAULT_PROTECTED, f"{rel} missing from DEFAULT_PROTECTED")
-        assets_match = re.search(r'WORKFLOW_ASSETS=\((.*?)\)', self.sh_text, re.DOTALL)
-        self.assertIsNotNone(assets_match)
-        sh_assets = re.findall(r'"([^"]+)"', assets_match.group(1))
-        self.assertEqual(sh_assets, engine.INSTALL_SHIP_LIST)
+        self.assertEqual(set(state.GIT_MODES), expected_modes)
+
+    def _assert_git_mode_case(self, mode: str, has_git: bool, expected_rel: str, expected_block: str):
+        with tempfile.TemporaryDirectory() as tmp:
+            dst = Path(tmp)
+            if has_git:
+                (dst / ".git").mkdir()
+            rel = state.configure_git_tracking(dst, mode)
+            self.assertEqual(rel, expected_rel)
+            first = (dst / rel).read_text(encoding="utf-8")
+            self.assertIn(expected_block, first)
+            state.configure_git_tracking(dst, mode)
+            self.assertEqual((dst / rel).read_text(encoding="utf-8"), first)
+            self.assertTrue(state.ensure_upgrade_notice(dst))
+            notice = (dst / "UPGRADE_NOTICE.md").read_text(encoding="utf-8")
+            self.assertIn("Universal Agents Workflow", notice)
+            (dst / "UPGRADE_NOTICE.md").write_text("custom notice\n", encoding="utf-8")
+            self.assertFalse(state.ensure_upgrade_notice(dst))
+            self.assertEqual((dst / "UPGRADE_NOTICE.md").read_text(encoding="utf-8"), "custom notice\n")
+
+    def test_centralized_git_tracking_and_upgrade_notice(self):
+        cases = (
+            ("team", False, ".gitignore", state.IGNORE_TEAM_BLOCK),
+            ("local", False, ".gitignore", state.IGNORE_FULL_BLOCK),
+            ("hybrid", False, ".gitignore", state.IGNORE_HYBRID_BLOCK),
+            ("stealth", True, ".git/info/exclude", state.IGNORE_FULL_BLOCK),
+            ("stealth", False, ".gitignore", state.IGNORE_FULL_BLOCK),
+        )
+        for mode, has_git, rel, block in cases:
+            self._assert_git_mode_case(mode, has_git, rel, block)
+        table = re.search(r'\| Protected \| Description \|\r?\n\|---\|---\|\r?\n((?:\|.*\r?\n)+)',
+                          state.UPGRADE_NOTICE_CONTENT)
+        self.assertIsNotNone(table)
+        for line in table.group(1).splitlines():
+            for rel in re.findall(r'`([^`]+)`', line.split("|")[1]):
+                self.assertIn(rel, engine.DEFAULT_PROTECTED, f"{rel} missing from DEFAULT_PROTECTED")
 
 
 class TestDoctorAndSecretRedaction(unittest.TestCase):

@@ -73,14 +73,14 @@ class InstallerSafety(unittest.TestCase):
     def test_download_distribution_does_not_ship_uaw_mcp(self):
         self.assertFalse((ROOT / "packages/mcp-server").exists())
         os.symlink(sys.executable, self.bin / "python3")
-        for name in ("CONTEXT.md", ".agents/SKILLS.md", ".agents/skills/engineering/intake-classifier/SKILL.md", ".agents/skill-library/engineering/spec-validator/SKILL.md"):
+        for name in ("CONTEXT.md", ".agents/SKILLS.md", ".agents/skills/intake-classifier/SKILL.md", ".agents/skill-library/engineering/domain-baseline/SKILL.md"):
             source = self.source / name
             source.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, source)
         (self.target / "AGENTS.md").unlink()
         result = self.run_installer()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        for name in ("CONTEXT.md", ".agents/SKILLS.md", ".agents/skills/engineering/intake-classifier/SKILL.md", ".agents/skill-library/engineering/spec-validator/SKILL.md"):
+        for name in ("CONTEXT.md", ".agents/SKILLS.md", ".agents/skills/intake-classifier/SKILL.md", ".agents/skill-library/engineering/domain-baseline/SKILL.md"):
             self.assertEqual((self.target / name).read_bytes(), (ROOT / name).read_bytes())
         self.assertFalse((self.target / "packages/mcp-server").exists())
 
@@ -166,7 +166,8 @@ class FullSourceInstaller(unittest.TestCase):
                                                          'ponytail-audit', 'ponytail-help', 'ponytail-gain',
                                                          'setup-workspace', 'writing-for-agents', 'ponytail-debt',
                                                          'user-guide-with-screenshots'}))
-                    self.assertIn('user-guide', skills)
+                    self.assertIn('technical-documentation', skills)
+                    self.assertIn('domain-baseline', skills)
                     for template in ('operations-template.md', 'release-template.md'):
                         self.assertTrue((target / '.specify/templates' / template).is_file())
                     self.assertFalse((target / 'docs/OPERATIONS.md').exists())

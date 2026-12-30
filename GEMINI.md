@@ -71,8 +71,9 @@ Required: clean canvas, 1px hairline borders, explicit type hierarchy
 (display / body / mono), and a **stable outer anchor** for hover physics — never
 attach hover handlers to elements translating on the Y axis.
 
-Detail: `design-taste-frontend` (public surfaces) or `design-taste-product`
-(in-app screens) — read the router section first, then one `references/` file.
+Detail: `design-taste` — read the router `SKILL.md` first, then one `references/`
+file (`frontend-marketing.md` for public surfaces, `product-app.md` for in-app
+screens, or `motion-and-review.md` for motion physics and UI review).
 
 ## 6. Reporting
 

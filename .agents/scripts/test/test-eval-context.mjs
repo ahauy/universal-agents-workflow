@@ -16,7 +16,6 @@ const FIXTURE_FILES = Object.freeze([
 ]);
 
 const FIXTURE_DIRS = Object.freeze([
-  ".agents/rules/common",
   ".agents/skills",
   ".agents/skill-library",
 ]);
@@ -31,7 +30,10 @@ function createTempFixture(t) {
     fs.copyFileSync(path.join(REPO_ROOT, relFile), dest);
   }
   for (const relDir of FIXTURE_DIRS) {
-    fs.cpSync(path.join(REPO_ROOT, relDir), path.join(tempDir, relDir), { recursive: true });
+    const src = path.join(REPO_ROOT, relDir);
+    if (fs.existsSync(src)) {
+      fs.cpSync(src, path.join(tempDir, relDir), { recursive: true });
+    }
   }
   return tempDir;
 }
@@ -59,9 +61,9 @@ test("Test 1: live repository passes eval-context.mjs --json and --fail-on-trim 
   assert.equal(json.routing.total, 15);
   assert.equal(json.routing.passedCount, 15);
   assert.equal(json.routing.retiredPresent.length, 0);
-  assert.equal(json.roi.skillInventory.total, 39);
+  assert.equal(json.roi.skillInventory.total, 23);
   assert.equal(json.roi.skillInventory.hot, 8);
-  assert.equal(json.roi.skillInventory.cold, 31);
+  assert.equal(json.roi.skillInventory.cold, 15);
   assert.equal(json.roi.skillInventory.matchesExpectedCount, true);
   assert.equal(json.roi.counts.REJECT, 0);
   assert.equal(json.roi.counts.TRIM, 0);
@@ -81,7 +83,7 @@ test("Test 2a: fixture with >12 hot skills triggers REJECT and exits 1", (t) => 
   for (const idx of [1, 2, 3, 4, 5]) {
     writeSkill(
       tempDir,
-      `.agents/skills/engineering/extra-hot-${idx}`,
+      `.agents/skills/extra-hot-${idx}`,
       `name: extra-hot-${idx}\ndescription: Temporary hot skill ${idx} used only to exceed the hot budget.`,
       `# Extra Hot ${idx}\nShort valid body.`,
     );

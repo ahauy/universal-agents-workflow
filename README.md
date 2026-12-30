@@ -84,12 +84,12 @@ Script sẽ quét Tech Stack, hiển thị menu chọn **Chế độ Quản lý 
 ### Phương Án 2: Khởi Tạo Dự Án Mới Toanh (Greenfield)
 
 ```bash
-git clone https://github.com/ahauy/universal-agents-workflow.git my-new-project
-cd my-new-project
-rm -rf .git && git init && git branch -M main
+mkdir my-new-project && cd my-new-project
+git init && git branch -M main
+curl -fsSL https://raw.githubusercontent.com/ahauy/universal-agents-workflow/main/install.sh | bash
 ```
 
-Sau đó mở dự án trong AI Editor (Antigravity IDE, Cursor, Claude Code, Windsurf) và bắt đầu làm việc.
+Cách này chỉ cài đúng framework sạch vào dự án mới (không kéo theo lịch sử `.specify/features/` nội bộ của repo framework). Sau đó mở dự án trong AI Editor (Antigravity IDE, Cursor, Claude Code, Windsurf) và bắt đầu làm việc.
 
 ---
 
@@ -120,12 +120,12 @@ graph LR
    - `/command-git-push` → Tự động kiểm tra chất lượng, chia Modular Commits và push an toàn.
    - `/update` → Nâng cấp framework an toàn với động cơ 3-Way Hash.
 2. **Kích hoạt tự nhiên (Model-Invoked)**:
-   - _"Mô hình hóa luật hoàn tiền và phân quyền thanh toán"_ → Tự nạp `domain-modeling`.
+   - _"Mô hình hóa luật hoàn tiền và phân quyền thanh toán"_ → Tự nạp `domain-baseline`.
    - _"Hàm này bị crash khi concurrency, tìm nguyên nhân"_ → Tự nạp `diagnosing-bugs`.
-   - _"Giao diện này nhìn ổn chưa?"_ → Tự nạp `ui-design-review`.
+   - _"Giao diện này nhìn ổn chưa?"_ → Tự nạp `design-taste`.
 3. **Gọi đích danh kỹ năng**:
    - _"Dùng skill `grilling` để phỏng vấn sâu tôi về tính năng này trước khi code."_
-   - _"Chạy `setup-deep-modules` để thiết lập linter ranh giới module."_
+   - _"Dùng `codebase-design` để thiết kế deep module và thiết lập linter ranh giới module."_
 
 ---
 
@@ -219,11 +219,11 @@ flowchart TD
 | Bước  | Tên Giai Đoạn                    | Kỹ Năng / Subagent Đảm Nhiệm                               | Đầu Ra Bắt Buộc (Artifacts)                                                                |
 | :---: | :------------------------------- | :--------------------------------------------------------- | :----------------------------------------------------------------------------------------- |
 | **1** | **Onboarding Stack**             | `/skill-setup`                          | `.agents/catalog.json`, skills, rules & subagents theo stack.                              |
-| **2** | **Nghiệp Vụ (Full lane)**        | `intake-classifier`, `elicitation-interview`, `grilling`   | `.specify/features/<slug>/baseline.md` (**Ký duyệt v1.0**).                                |
-| **3** | **Đặc Tả & Thiết Kế (Full lane)**| `technical-spec`, `implementation-plan`, `task-breakdown`         | `spec.md`, `plan.md`, `data-model.md`, `tasks.md`.                                         |
-| **4** | **Lập Trình TDD**                | `code-explorer`, `backend-developer`, `frontend-developer` | Fast: không file thủ tục. Full: `test-plan.md` + Unit Tests đỏ → xanh.                     |
-| **5** | **Phản Biện (Full lane)**        | `code-reviewer`, `ui-design-review`, `ponytail-review`     | Báo cáo 3 tầng: Bảo mật, Spec fidelity & Tối giản hoá mã nguồn.                            |
-| **6** | **Tài Liệu Hóa (Full lane)**     | `tech-doc-architect`; `user-guide` (cold, khi cần) | `docs/features/<slug>/README.md` + index; user guide chỉ khi được yêu cầu hoặc cần cho release. |
+| **2** | **Nghiệp Vụ (Full lane)**        | `intake-classifier`, `domain-baseline`, `grilling`         | `.specify/features/<slug>/baseline.md` (**Ký duyệt v1.0**).                                |
+| **3** | **Đặc Tả & Thiết Kế (Full lane)**| `technical-planning` (gồm scaffold greenfield nếu cần)     | `spec.md`, `plan.md`, `tasks.md` (+ `ADR-ARCH-001` khi greenfield).                        |
+| **4** | **Lập Trình TDD**                | `code-explorer`, `slice-implementer` (+ `design-taste`)    | Fast: không file thủ tục. Full: `test-plan.md` + Unit Tests đỏ → xanh.                     |
+| **5** | **Phản Biện (Full lane)**        | `code-reviewer` (gồm Pass D UI khi chạm UI), `ponytail-review` | Báo cáo phản biện: Bảo mật, Spec fidelity, Tối giản hoá & UI Anti-Slop.                |
+| **6** | **Tài Liệu Hóa (Full lane)**     | `technical-documentation` (gồm user guide văn bản khi cần) | `docs/features/<slug>/README.md` + index; user guide chỉ khi được yêu cầu hoặc cần cho release. |
 | **7** | **Đóng Gói & Đẩy Mã**            | `/command-git-push`                                        | Tự động chia Modular Commits theo tầng và push an toàn.                                    |
 
 ### Từ dev tới production
@@ -267,7 +267,7 @@ Khi có code, README ghi cách chạy/kiểm tra; CONTEXT bổ sung thuật ng�
 Requirements/spec/plan/tasks chỉ theo Full lane; ADR chỉ cho quyết định quan trọng.
 Không cần viết thêm BRD/PRD/SRS trùng nội dung nếu không có người nhận cụ thể.
 
-> 📖 **Xem hướng dẫn thao tác chi tiết từng bước 1 tại**: [📘 .agents/docs/workflow-step-by-step.md](.agents/docs/workflow-step-by-step.md)
+> 📖 **Xem chi tiết hai làn Fast/Full và các cổng duyệt tại**: [📘 .agents/docs/pipeline-detail.md](.agents/docs/pipeline-detail.md)
 
 ---
 
@@ -292,9 +292,7 @@ Không cần viết thêm BRD/PRD/SRS trùng nội dung nếu không có ngườ
 - **`ponytail`**: Kích hoạt tư duy tối giản xuyên suốt toàn bộ phiên làm việc (`/ponytail lite|full|ultra`).
 - **`ponytail-review`**: Rà git diff (`/ponytail-review diff`) hoặc toàn repository (`/ponytail-review repo`) với 5 thẻ `delete:`, `stdlib:`, `native:`, `yagni:`, `shrink:`; chỉ báo cáo đề xuất, không tự xóa.
 - **`ponytail-review debt`**: Quét và lập bảng theo dõi vi nợ kỹ thuật từ các comment `// ponytail: <ceiling>, <upgrade-trigger>`.
-Hướng dẫn chế độ và cách dùng: [Ponytail quick reference](.agents/docs/ponytail-usage.md). Không suy ra mức tiết kiệm của dự án từ benchmark bên ngoài.
-
-📂 **Xem thư viện ví dụ đối chiếu thực tế (Before & After) tại**: [📑 docs/examples/README.md](docs/examples/README.md)
+Không suy ra mức tiết kiệm của dự án từ benchmark bên ngoài.
 
 ---
 
@@ -306,7 +304,7 @@ Hướng dẫn chế độ và cách dùng: [Ponytail quick reference](.agents/d
 | **`/generate-backlog`**   | `/create-roadmap` | Phỏng vấn nghiệp vụ theo scope và tự sinh roadmap chuẩn chống hallucination.            |
 | **`/continue`**           | `/next`           | Quét roadmap, phỏng vấn gỡ blocker `[!]` và kích hoạt làm story kế tiếp. |
 | **`/command-git-push`**   | `/push`, `/ship`  | Kiểm tra cổng tài liệu, phân tách Modular Commits và push an toàn.       |
-| **`user-guide`** (cold)   | `viết user guide` | Viết hướng dẫn sử dụng bằng văn bản theo yêu cầu, không có bước chụp ảnh. |
+| **`technical-documentation`** | `viết user guide` | Viết tài liệu kỹ thuật hoặc hướng dẫn văn bản theo yêu cầu, không có bước chụp ảnh. |
 | **`/update`**             | `/upgrade`        | Cập nhật framework an toàn với động cơ 3-Way Hash.                       |
 | **`/ponytail`**           | `/be-lazy`        | Kích hoạt tư duy tối giản Senior Dev (chế độ: lite / full / ultra).      |
 | **`/ponytail-review diff`** | `review diff` | Rà soát code thừa trong thay đổi hiện tại. |
@@ -316,16 +314,9 @@ Hướng dẫn chế độ và cách dùng: [Ponytail quick reference](.agents/d
 | **`/wait-what`**          | `nói dễ hiểu hơn` | Yêu cầu AI giải thích lại thuật ngữ bằng ngôn ngữ đời thường.            |
 
 > 📑 **Mục lục kỹ năng (nguồn chuẩn)**: [`.agents/SKILLS.md`](.agents/SKILLS.md) — sinh tự động từ frontmatter, có `--check` chống lệch.
-> Giải thích tiếng Việt chi tiết: [`.agents/docs/skills-cheatsheet.md`](.agents/docs/skills-cheatsheet.md).
+> Trên các harness đọc Agent Skills native (Antigravity, Codex CLI), menu `/` hiện tên chính thức (`/command-git-push`), còn các bí danh (`/git-push`, `/push`, `/ship`) được định tuyến qua `description`.
 
-Bộ nguồn hiện có **39 skill: 8 hot và 31 cold**. Các skill `speckit-*` đã
-ngừng cung cấp; dùng `technical-spec`, `implementation-plan`, `task-breakdown`
-và `technical-consistency-review` trong quy trình UAW. Định tuyến chuyển về
-`skills-index`, audit toàn repo chuyển về `ponytail-review repo`; hướng dẫn
-Ponytail nằm trong tài liệu. Onboarding được gộp vào `command-skill-setup`, hướng dẫn viết cho agent nằm trong reference của `technical-documentation`, và debt ledger dùng `ponytail-review debt`. `wait-what` tiếp tục được giữ nguyên.
-User guide dùng skill `user-guide` theo yêu cầu/tài liệu release, không bắt buộc chụp ảnh, đánh dấu ảnh hay chạy ứng dụng.
-Các tên lệnh cũ đã loại bỏ không còn được hỗ trợ ở bản cài mới. Khi cập nhật,
-framework giữ nguyên bản cũ đã cài và dữ liệu tùy chỉnh; không tự xóa chúng.
+Bộ nguồn hiện có **23 skill (8 hot / 15 cold)** và **3 subagents cốt lõi (`code-explorer`, `slice-implementer`, `code-reviewer`)**. Quy trình Full lane hợp nhất gọn qua `domain-baseline` (Gate 1), `technical-planning` (Gate 2 + scaffold greenfield), `design-taste` (UI/motion/review), `codebase-design` (deep modules + boundary linter), `grilling` (phỏng vấn + bảng hỏi bất đồng bộ) và `technical-documentation` (tài liệu kỹ thuật + hướng dẫn văn bản). Các tên lệnh/skill cũ đã loại bỏ không còn được cung cấp ở bản cài mới; khi cập nhật, động cơ 3-Way Hash vẫn giữ nguyên bản cũ đã cài và dữ liệu tùy chỉnh (Zero Deletion Policy).
 
 
 ---
@@ -377,16 +368,16 @@ Thư mục dự án:
 │   └── PRODUCT_BACKLOG_ROADMAP.md      # Roadmap phát triển sản phẩm (dự án cá nhân)
 │
 ├── .agents/                            # 🤖 BỘ NÃO & ĐỘNG CƠ CỦA AI FRAMEWORK
-│   ├── docs/                           # 📚 Hướng dẫn nội bộ của AI Framework
-│   │   ├── workflow-step-by-step.md    # Chi tiết 7 bước thực hành
-│   │   ├── skills-cheatsheet.md        # Bảng tra cứu toàn bộ kỹ năng
-│   │   └── smart-update-guide.md       # Cơ chế nâng cấp 3-Way Hash
-│   ├── SKILLS.md                       # 📑 Mục lục toàn bộ kỹ năng (sinh tự động)
-│   ├── catalog.json                    # Kho đăng ký động kỹ năng theo stack
-│   ├── skills/                         # Hot set: entry point + slash command (được index)
-│   ├── skill-library/                  # Cold set: đọc theo nhu cầu, tra SKILLS.md
-│   ├── agents/                         # Danh mục subagents chuyên môn hóa
-│   ├── rules/                          # Quy chuẩn coding style theo ngôn ngữ
+│   ├── docs/                           # 📚 4 tài liệu vận hành cốt lõi của AI Framework
+│   │   ├── pipeline-detail.md          # Chi tiết 2 làn Fast/Full và 4 cổng duyệt
+│   │   ├── production-lifecycle.md     # Ranh giới release và kiểm chứng production
+│   │   ├── smart-update-guide.md       # Cơ chế nâng cấp an toàn 3-Way Hash
+│   │   └── harness-compatibility.md    # Adapter đa harness, token budget & hook latency
+│   ├── SKILLS.md                       # 📑 Mục lục toàn bộ 23 kỹ năng (sinh tự động)
+│   ├── catalog.json                    # Kho đăng ký động gói mở rộng theo ngôn ngữ
+│   ├── skills/                         # Hot set (8): entry point + slash command
+│   ├── skill-library/                  # Cold set (15): đọc theo nhu cầu qua SKILLS.md
+│   ├── agents/                         # 3 subagents cốt lõi (code-explorer, slice-implementer, code-reviewer)
 │   ├── hooks.json                      # Cấu hình khóa bảo vệ Git & an toàn dữ liệu
 │   └── scripts/                        # Bộ công cụ validation, harness adapter & hooks
 │       ├── validate-agents.py          # Kiểm định chuẩn hóa tool-call & model contract

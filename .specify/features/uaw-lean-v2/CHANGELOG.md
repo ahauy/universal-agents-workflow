@@ -1,0 +1,4 @@
+# Change log
+
+- v1.0 — 2026-12-29 — Owner approved Level 2 ("UAW Lean v2") architectural consolidation via `/swarm`. Signed-off baseline (`SIGNED-OFF v1.0`), requirements, spec, approved plan/tasks, context pack, ADR 0011, consolidated `.agents/docs/` (`11 -> 4`), and synchronized core contracts recorded.
+- v1.1 — 2026-12-29 — All 6 pillars implemented and independently verified (`23` skills `8 hot / 15 cold`, `3` core agents, `4` `.agents/docs/`, `33` catalog items, `install.sh` 109L & `install.ps1` 112L UTF-8 no BOM, `design-taste` ~2,882t, `verify-fast.mjs --full` 18/18 in 4.39s, `eval-context.mjs --fail-on-trim` `KEEP=26 TRIM=0 REJECT=0`, `node --test` 31/31, `test-hooks.js` 22/22, Python `unittest` 56 passed / 3 skipped `pwsh`). Independent Gate 3 Round 1 `APPROVE` with zero Critical/High/Medium findings; empty `.agents/rules/` dir removed; acceptance report recorded, metrics closed, Engram & GitNexus synced. Zero Git writes.

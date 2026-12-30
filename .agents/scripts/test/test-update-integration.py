@@ -14,7 +14,7 @@ RETIRED = ['speckit-' + name for name in ('specify', 'plan', 'tasks', 'analyze',
            'clarify', 'checklist', 'implement', 'converge', 'constitution', 'taskstoissues')]
 RETIRED += ['ponytail-gain', 'ponytail-help', 'ponytail-audit', 'frontend-design', 'ui-taste-pro', 'route', 'setup-workspace',
             'writing-for-agents', 'ponytail-debt', 'user-guide-with-screenshots',
-            'api-design', 'wizard', 'retro']
+            'api-design', 'wizard', 'retro', 'spec-writer', 'technical-spec', 'user-guide']
 
 
 class FullUpdateIntegration(unittest.TestCase):
@@ -88,6 +88,7 @@ class FullUpdateIntegration(unittest.TestCase):
                 return json.loads((target / '.agents/workflow-source.json').read_text())
 
             removed_upstream = '.agents/rules/removed-upstream.md'
+            (source / removed_upstream).parent.mkdir(parents=True, exist_ok=True)
             (source / removed_upstream).write_text('last installed content\n')
             # Install an older inventory first, then retire its source trees.
             retired_paths = []
@@ -122,7 +123,7 @@ class FullUpdateIntegration(unittest.TestCase):
             retained_file = target / retained
             retained_file.write_text(retained_file.read_text() + '\nCustom explanation conventions.\n')
             protected[retained] = retained_file.read_text()
-            guide = '.agents/skill-library/engineering/user-guide/SKILL.md'
+            guide = '.agents/skill-library/engineering/technical-documentation/SKILL.md'
             guide_file = target / guide
             guide_file.write_text(guide_file.read_text() + '\nCustom guide policy.\n')
             protected[guide] = guide_file.read_text()
@@ -152,6 +153,7 @@ class FullUpdateIntegration(unittest.TestCase):
                 (source / retained).write_text((source / retained).read_text() + '\nUpstream revision.\n')
                 (source / guide).write_text((source / guide).read_text() + '\nUpstream revision.\n')
                 (source / template).write_text((source / template).read_text() + '\nUpstream release template revision.\n')
+                (source / safe_file).parent.mkdir(parents=True, exist_ok=True)
                 (source / safe_file).write_text('safe revision ' + str(revision))
                 (source / '.agents/agents/code-reviewer.md').write_text(
                     (source / '.agents/agents/code-reviewer.md').read_text() + '\nUpstream change.\n')

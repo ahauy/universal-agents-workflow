@@ -2,64 +2,57 @@
 name: grilling
 invocation: model
 description: >
-  The reusable interview primitive. Ask the user detailed, branch-following questions
-  about a plan, design, decision, or domain until every branch of the design tree is
-  resolved or explicitly accepted as an assumption. Zero-silent-assumption policy:
-  if something is unknown or ambiguous, keep asking — never fill it in. This is the
-  engine behind `elicitation-interview` and `wayfinder`.
-  Model-invoked when a session needs to reach alignment before writing code, spec, or
-  decision, or when the user has just given a vague brief and every downstream step
-  depends on getting it right.
+  The reusable interview primitive and async questionnaire builder. Ask detailed,
+  branch-following questions about a plan, design, decision, or domain until every
+  branch is resolved or explicitly accepted as an assumption, or turn an open
+  decision for another stakeholder into a structured Markdown questionnaire.
 metadata:
   origin: mattpocock/skills (adapted)
   plane: data
 ---
 
-# Grilling — Reusable Interview Primitive
+# Grilling — Reusable Interview Primitive & Async Questionnaire
 
 ## Purpose
 
-The most common failure mode in AI-assisted engineering is **misalignment**: the user
-and the agent are not actually talking about the same thing. `grilling` is the shared
-interview loop that solves it. It is *not* a user-facing command — it is the engine
-that user-invoked wrappers call into.
+Prevent misalignment before writing specs, ADRs, or code. `grilling` is the shared interview loop invoked by `domain-baseline`, `wayfinder`, and `intake-classifier`, plus an **Async Questionnaire Mode** when a decision must be answered by another person.
 
-## Protocol
+## Interactive Interview Protocol
 
-1. **Frame.** Restate the request in one sentence so the user can correct you early.
-2. **Branch.** Map the decision space: what are the sub-questions that MUST be answered
-   before any artifact (code, spec, ADR) can be produced without hallucination?
-3. **Ask in batches of 2–3.** Each batch should cover one pillar at a time:
-   - Business value & pain
-   - Roles / RBAC (who can do what)
-   - States & transitions (lifecycle, what can go wrong)
-   - Rules / formulas (explicit, with edge cases)
-   - Workflows & edge cases (happy + unhappy)
-   - Data / privacy / observability
-   - UX / NFRs
-4. **Never assume.** If a branch has no answer, either (a) keep asking, or (b) record it
-   as an explicit `ASM-` assumption in `01-elicitation.md` (or the target artifact) with
-   a note that it is NOT user-confirmed.
-5. **Close the loop.** When every branch has an answer or a labeled assumption, produce
-   a compact "decision summary" the user can sign off.
+1. **Frame.** Restate the request in one sentence so the user can correct misunderstandings immediately.
+2. **Branch.** Map the decision tree: which sub-questions MUST be answered before producing an artifact without guessing?
+3. **Ask in batches of 2–3.** Cover one pillar at a time (business value, RBAC, states/transitions, rules/formulas, workflows/edge cases, data/privacy/observability, UX/NFRs).
+4. **Never assume silently.** Every unresolved branch must either stay an open question or be recorded as an explicit `ASM-<feature>-NN` assumption (marked unconfirmed until approved).
+5. **Close the loop.** When every branch is answered or explicitly accepted, output a compact decision summary for sign-off and sync new canonical terms to `CONTEXT.md` inline.
 
-## Output shape
+## Async Questionnaire Mode
 
-- Interview transcript (question → answer) appended to the feature's elicitation doc.
-- Labeled assumptions: `ASM-<feature>-NN: <text>` — never silent.
-- A "decision summary" block that downstream skills (`spec-writer`, `domain-modeling`)
-  can import.
+Use when the blocker is owned by someone outside this session (e.g., product owner, security lead, client). **Grill the SEND (recipient, decision, deadline, return format), not the subject** — never pre-write or bias the recipient's answers.
+
+```markdown
+# Questionnaire: <decision title>
+- **Recipient:** <role> | **Deadline:** <date> | **Return format:** <table / free-form / meeting>
+
+## Context
+<2–5 sentences: what is being decided, what is already confirmed, what is open>
+
+## Questions
+1. <Q1>
+   - Why it matters: <impact>
+   - Good answer looks like: <granularity example, not a leading opinion>
+   - Answer: …
+
+## Constraints / Non-goals
+<scope fences>
+
+## Traceability
+- Feeds: `CONTEXT.md` / `adr/` / `.specify/features/<slug>/`
+```
+
+When answers return, record confirmed decisions, `ASM-` resolutions, and canonical terminology into `CONTEXT.md` and any related ADR.
 
 ## Boundaries
 
-- **Do not** invent business rules, defaults, or edge cases.
-- **Do not** skip to code, spec, or ADR before the user has signed off on the decision summary.
-- **Do** update `CONTEXT.md` inline if new domain terms surfaced during the interview
-  (see ADR / shared-language policy in `CONTEXT.md`).
-- **Do** record architecture-level decisions as ADRs when they are hard to explain in one line.
-
-## When to use
-
-- Any user-invoked skill that needs an interview: `elicitation-interview`, `wayfinder`,
-  `intake-classifier` (Stage 2 of your BA pipeline).
-- Any point where a session is about to produce an artifact and the brief is vague.
+- Never invent business rules, defaults, or edge cases.
+- Do not proceed to code, spec, or ADR before the decision summary is confirmed.
+- Record durable architectural trade-offs in `adr/` when they take more than one sentence to justify.

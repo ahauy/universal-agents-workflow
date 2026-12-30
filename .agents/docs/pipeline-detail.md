@@ -56,26 +56,22 @@ the feature folder, record the trigger, continue from Step 2. One-way.
 
 ## Step 2 — Domain Baseline (Full lane)
 
-Six sub-stages, scoped to material gaps in existing signed-off evidence. Do not
-repeat answered interviews or manufacture documents for irrelevant pillars.
+Handled by `domain-baseline`, scoped to material gaps in existing signed-off
+evidence. Do not repeat answered interviews or manufacture documents for
+irrelevant pillars.
 
-**2a. `elicitation-interview`** — interactive gate. 2–3 questions per batch across
-the six pillars: RBAC, state machine, business rules/formulas, workflows/edge
-cases, data & privacy, UX/NFRs. Anchor on roadmap AC; never re-ask what the AC
-settles. Record answers and `ASM-` ids in `01-elicitation.md`. Never invent a
-business rule.
-
-**2b. `domain-modeling`** — includes gap analysis. Produces AS-IS / TO-BE, RBAC
-matrix, Mermaid state diagrams, numbered `BR-<SLUG>-###`, ERD, NFRs. Syncs
-`CONTEXT.md` and records load-bearing decisions in `adr/`.
-
-**2c. `risk-contradiction-scanner`** — checks business logic contradictions,
-state deadlocks, backward compatibility and scope. Builds the `RISK-` register,
-consolidates `ASM-` entries and confirmed MoSCoW boundaries. This does not run
-technical analysis on spec/plan/tasks that do not yet exist.
-
-**2d. `spec-writer`** — ONE `requirements.md` with four sections instead of four
-separately-authored documents:
+1. **Elicitation (via `grilling`)** — interactive gate, 2–3 questions per batch
+   across the six pillars: RBAC, state machine, business rules/formulas,
+   workflows/edge cases, data & privacy, UX/NFRs. Anchor on roadmap AC; record
+   answers and `ASM-` ids in `01-elicitation.md`. Never invent a business rule.
+2. **Domain modeling & gap analysis** — produces AS-IS / TO-BE, RBAC matrix,
+   Mermaid state diagrams, numbered `BR-<SLUG>-###`, ERD, NFRs. Syncs
+   `CONTEXT.md` and records load-bearing decisions in `adr/`.
+3. **Contradiction & risk scan** — checks logic contradictions, state deadlocks,
+   backward compatibility and scope; builds the `RISK-` register, consolidates
+   `ASM-` entries and MoSCoW boundaries.
+4. **Requirements authoring** — ONE `requirements.md` with four sections instead
+   of four separately-authored documents:
 
 ```
 requirements.md
@@ -89,75 +85,62 @@ Every `REQ-` carries a **Derived from** pointer to a `BR-` or `ASM-` id.
 
 > **Naming — do not confuse the two.** `requirements.md` is *what and why* (this
 > stage). `spec.md` is *how* — DTOs, contracts, schema — and belongs to
-> `technical-spec` in Step 3. Never write `spec.md` from here.
+> `technical-planning` in Step 3. Never write `spec.md` from here.
 
-**Rendering, not re-authoring.** The four sections map 1:1 onto the classic four
-documents, so splitting is an export step. Default: do not split. Render
+**Rendering, not re-authoring.** Default: do not split. Render
 `exports/BRD.md`, `exports/PRD.md`, `exports/SRS.md`, `exports/user-stories.md`
-**only** when at least one holds:
+**only** when an external audience, separate signature, requirements tool import,
+or contract requires it. Every export carries `GENERATED FROM ../requirements.md — DO NOT EDIT BY HAND`.
 
-- an external party reads it (client, auditor, vendor);
-- each artifact needs its own signature;
-- it is imported into a requirements tool (Jira, DOORS, Polarion);
-- a contract or standard names the document.
-
-Every export carries a `GENERATED FROM ../requirements.md — DO NOT EDIT BY HAND`
-header, is regenerated wholesale, and never carries content the source lacks.
-Framing may differ per audience; ids and facts may not.
-
-**2e. `spec-validator`** — adversarial IEEE 29148 check, 8 criteria per REQ/US,
-builds the traceability matrix against `requirements.md`. Loops back to 2d on
-failure. Hard cap: 2 loops.
-
-**2f. `handover`** — verifies exit gates, obtains explicit user approval, marks `baseline.md` as
-`SIGNED-OFF v1.0`, and appends a **Dev Handover Brief** section to the same file.
-No separate brief file. Records whether audience exports were rendered, and for whom.
+5. **Validation & handover** — adversarial IEEE 29148 check (8 criteria per
+   REQ/US, traceability matrix; hard cap 2 revision loops), then explicit user
+   approval marking `baseline.md` as `SIGNED-OFF v1.0` with an appended **Dev
+   Handover Brief** section in the same file.
 
 > **Gate 1**: no technical spec and no code before `baseline.md` is SIGNED-OFF.
 
-## Step 3 — Technical Plan (Full lane)
+## Step 3 — Technical Plan & Greenfield Scaffold (Full lane)
 
-`technical-spec` → `implementation-plan` → `task-breakdown` →
-`technical-consistency-review`. Review technical consistency only once all three
-artifacts exist. Apply versioning and DTO contracts when relevant; supporting
-models/contracts are optional and scope-driven. Apply `codebase-design`: minimal public
-interfaces, hidden implementation, no shallow pass-through wrappers.
+Handled by `technical-planning`: writes `spec.md`, `plan.md`, and `tasks.md`,
+then runs a read-only consistency check across all three artifacts against
+`baseline.md` and `requirements.md` before Gate 2. Apply `codebase-design`:
+minimal public interfaces, hidden implementation, no shallow wrappers.
 
 > **Gate 2**: user approves `plan.md` + `tasks.md`.
 
-## Step 3.5 — Scaffold (Full lane, greenfield only)
-
-`scaffold-architecture` runs **only when the repo has no established structure**
-(no entry module, no layer convention). For an existing codebase, skip it — follow
-the existing layout. When it does run, ask the user to pick one blueprint: C4
-Layered, Hexagonal, or Feature-Based. Record the choice in `adr/ADR-ARCH-001`.
+**Step 3.5 — Scaffold (greenfield only):** runs **only when the repo has no
+established structure** (no entry module, no layer convention). For an existing
+codebase, skip it and follow the existing layout. When it runs, pick one
+blueprint (`c4-layered`, `hexagonal`, or `feature-based`) from
+`technical-planning/templates/` and record the choice in `adr/ADR-ARCH-001`.
 
 ## Step 4 — Sliced TDD Implementation (Full lane)
 
 `implementation-orchestrator` decomposes into vertical slices
-(Data → Logic → API → UI) and delegates each slice with **scoped excerpts only**,
-through `context-pack.md`.
+(Data → Logic → API → UI) and delegates each slice to `slice-implementer` with
+**scoped excerpts only**, through `context-pack.md`.
 
-- One developer per cohesive slice (Data+Logic+API together, UI separately).
-- Never split a slice into four micro-subagents.
+- One `slice-implementer` per cohesive slice (Data+Logic+API together, UI
+  separately with `design-taste`). Never split a slice into micro-subagents.
 - Dispatch **independent slices in parallel**; serialize only on real data
-  dependencies. The slice plan must mark which slices are parallel-safe.
-- `code-explorer` runs only when the affected files cannot be named directly.
-- `build-resolver` handles type/compile errors; `diagnosing-bugs` handles flaky or
-  non-obvious failures.
+  dependencies.
+- `code-explorer` (read-only) runs only when the affected files cannot be named
+  directly.
+- `slice-implementer` resolves build/compile errors and runs E2E checks;
+  `diagnosing-bugs` handles flaky or non-obvious failures.
 
 TDD loop: `test-plan.md` (map `US-` → `TC-###`) → Red → Green → Refactor.
 
 ## Step 5 — Review (Full lane)
 
-`code-reviewer` runs a **2-pass** review:
+`code-reviewer` (read-only) runs structured passes:
 
 - Pass A — standards & security (injection, secrets, authz, type safety, async).
 - Pass B — spec fidelity (`REQ-`/`BR-` coverage, state transitions, `CONTEXT.md`
   vocabulary).
-
-**Pass C (lean / anti-overengineering) runs only when the diff exceeds 300
-lines.**
+- Pass C — lean / anti-overengineering (**only when the diff exceeds 300 lines**).
+- Pass D — UI anti-slop, 4 UX states, WCAG AA & motion physics via `design-taste`
+  (**only when the diff touches UI files** `.tsx .jsx .css .scss .html .vue .svelte`).
 
 Stopping rules are non-negotiable:
 
@@ -168,21 +151,18 @@ Stopping rules are non-negotiable:
 4. Stable finding IDs; `[RESOLVED]` / `[STILL OPEN]` / `[NEW]` / `[ACCEPTED]`
    state tracking. Never re-report a resolved or accepted finding.
 
-`ui-ux-reviewer` runs **only when the diff touches UI files**
-(`.tsx .jsx .css .scss .html .vue .svelte`).
-
 > **Bug Severity Gate**: zero unresolved `Critical` findings.
 
 ## Step 6 — Docs (Full lane)
 
-`tech-doc-architect` writes `docs/features/<slug>/README.md` and updates the
+`technical-documentation` writes `docs/features/<slug>/README.md` and updates the
 feature index. Update `docs/architecture/` + an ADR only when the feature changes
 architecture (new entity, service, or contract).
 
-`user-guide` runs only when requested or selected for release documentation. Write text instructions from confirmed behavior; no browser capture, annotations or server startup is required.
-
-`agent-evaluator` is **not** part of the default delivery path; invoke it only
-when you explicitly want a meta-review of the workflow itself.
+When requested or selected for release documentation, `technical-documentation`
+also writes text-only user guides from `templates/user-guide-template.md` based
+on confirmed behavior; no browser capture, annotations, or server startup is
+required.
 
 ## Step 7 — Code delivery (both lanes, user-triggered only)
 
