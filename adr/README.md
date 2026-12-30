@@ -16,4 +16,5 @@ Accepted ADR contents are immutable; later decisions supersede them explicitly.
 | [0010: Lean skill pruning for frontier AI](0010-lean-skill-pruning-for-frontier-ai.md) | Accepted; inventory count superseded by 0011 |
 | [0011: UAW Lean v2 architecture](0011-uaw-lean-v2-architecture.md) | Accepted; inventory count superseded by 0013 |
 | [0012: Agent Skills standard flat hot layout and active write-hook schema](0012-agent-skills-standard-flat-layout.md) | Accepted |
-| [0013: Retire optional stack packs and add quota-safe session resume](0013-retire-stack-packs-and-quota-safe-resume.md) | Accepted |
+| [0013: Retire optional stack packs and add quota-safe session resume](0013-retire-stack-packs-and-quota-safe-resume.md) | Accepted; inventory count superseded by 0014 |
+| [0014: Project foundation Gate 0 and sharded backlog](0014-project-foundation-gate0-and-sharded-backlog.md) | Accepted |
