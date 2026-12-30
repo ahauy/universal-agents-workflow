@@ -31,9 +31,9 @@ node .agents/scripts/sync-harnesses.mjs --clean
 | **Antigravity** | `AGENTS.md` + `.agents/skills/<name>/SKILL.md` (phẳng 1 cấp), `.agents/hooks.json`, `.agents/agents/` | không cần — native | **Đầy đủ** (gốc của framework) |
 | **Claude Code** | `CLAUDE.md` (+ `@import`), `.claude/skills/`, `.claude/agents/`, `.claude/settings.json` | `CLAUDE.md`, fan-out skills, convert agents | **Đầy đủ** (hooks đã chuẩn hoá) |
 | **WorkBuddy** | `AGENTS.md` (project guidance), `.workbuddy-ai/skills/`, `~/.workbuddy-ai/mcp.json` | fan-out skills + note | **Cao** (MCP tuỳ chọn) |
-| **OpenCode** | `AGENTS.md`, `.opencode/opencode.json` (permissions), `.opencode/plugins/` | `AGENTS.md` (native), `.opencode/opencode.json` | **Cao** (permissions thay hooks) |
-| **Cursor** | `.cursor/rules/*.mdc` (`alwaysApply`), `.cursorrules` (legacy), `AGENTS.md` | `.cursor/rules/00-uaw.mdc` + `.cursorrules` | **Cao** (không có hooks) |
-| **Windsurf** | `.windsurf/rules/*.md` (`trigger`), `.windsurfrules` (legacy) | `.windsurf/rules/uaw.md` + `.windsurfrules` | **Cao** (không có hooks) |
+| **OpenCode** | `AGENTS.md`, `.agents/skills/<name>/SKILL.md` (native) | không cần — native | **Cao** (không có hooks) |
+| **Cursor** | `.cursor/rules/*.mdc` (`alwaysApply`), `AGENTS.md` | `.cursor/rules/00-uaw.mdc` | **Cao** (không có hooks) |
+| **Windsurf** | `.windsurf/rules/*.md` (`trigger`), `AGENTS.md` | `.windsurf/rules/uaw.md` | **Cao** (không có hooks) |
 | **GitHub Copilot** | `.github/copilot-instructions.md`, `.github/instructions/*.md` | `copilot-instructions.md` | **Trung bình** (không chạy skill, không hook) |
 | **Gemini CLI** | `GEMINI.md` (root + `~/.gemini/`) + `.agents/skills/<name>/SKILL.md` (alias native) | `GEMINI.md` + `.gemini/commands/*.toml` | **Cao** |
 | **Codex CLI** | `AGENTS.md` + `.agents/skills/<name>/SKILL.md` (native, gọi `$skill-name`) | không cần — native | **Cao** (không có hooks) |

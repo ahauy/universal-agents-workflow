@@ -65,3 +65,11 @@ Cargo.lock.bak
 
 # Task telemetry (append-only log is tracked, the active marker is not)
 .specify/metrics/active.json
+
+# Local-only template upgrade records (kept on this machine, never pushed)
+.specify/features/
+.specify/metrics/
+docs/features/
+adr/*.md
+!adr/adr-template.md
+test-plan.md

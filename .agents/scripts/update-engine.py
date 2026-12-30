@@ -86,8 +86,6 @@ INSTALL_SHIP_LIST: list[str] = [
     "AGENTS.md",
     "GEMINI.md",
     "CLAUDE.md",
-    ".cursorrules",
-    ".windsurfrules",
     ".github/copilot-instructions.md",
 ]
 

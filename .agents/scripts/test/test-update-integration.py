@@ -49,7 +49,7 @@ class FullUpdateIntegration(unittest.TestCase):
                 shutil.copytree(ROOT / name, source / name,
                                 ignore=shutil.ignore_patterns('__pycache__', 'node_modules', '.cache'))
             for name in ['AGENTS.md', 'CLAUDE.md', 'GEMINI.md', 'CONTEXT.md',
-                         '.cursorrules', '.windsurfrules', 'version.json']:
+                         'version.json']:
                 shutil.copy2(ROOT / name, source / name)
             (source / '.github').mkdir()
             shutil.copy2(ROOT / '.github/copilot-instructions.md', source / '.github/copilot-instructions.md')

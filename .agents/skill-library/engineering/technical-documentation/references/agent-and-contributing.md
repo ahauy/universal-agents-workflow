@@ -1,6 +1,6 @@
 # AGENT and CONTRIBUTING Principles
 
-This reference establishes standards for agent instruction policies (`AGENTS.md`, `GEMINI.md`, `.cursorrules`) and contributor guidelines (`CONTRIBUTING.md`).
+This reference establishes standards for agent instruction policies (`AGENTS.md`, `GEMINI.md`, `.cursor/rules/*.mdc`) and contributor guidelines (`CONTRIBUTING.md`).
 
 ---
 
@@ -10,7 +10,7 @@ To prevent rule drift across multiple AI coding assistants (Antigravity, Cursor,
 
 1. **Single Source of Truth (SSOT)**:
    - Treat `AGENTS.md` (or `.agents/AGENTS.md`) as the canonical repository instruction file.
-   - For tooling that expects specific files (e.g. Cursor reading `.cursorrules` or `.cursor/rules/`), use alias pointers or symlinks rather than copying text.
+   - For tooling that expects specific files (e.g. Cursor reading `.cursor/rules/`), use alias pointers or symlinks rather than copying text.
 2. **DRY (Don't Repeat Yourself)**:
    - Never copy-paste paragraphs of rules across multiple files. Keep the core rules in canonical files and reference them.
 
