@@ -1,0 +1,80 @@
+# UAW DevOps template — copy to .github/workflows/deploy.yml only after confirming
+# target environments, protected environment reviewers, deployment procedure,
+# post-deploy verification, and recovery path in docs/OPERATIONS.md.
+# Manual dispatch only: never auto-deploy production on push.
+# Configure secrets/environment protection in the provider UI; never commit values.
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Protected target environment confirmed in docs/OPERATIONS.md"
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+      candidate:
+        description: "Immutable candidate commit SHA or artifact reference"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  # Add id-token: write only when the confirmed cloud/provider uses OIDC.
+
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.candidate }}
+      - name: Verify readiness and explicit authorization
+        run: |
+          echo "Confirm RELEASE_READY evidence matches candidate/target/config and explicit deployment authorization exists." >&2
+          echo "Replace with confirmed non-mutating preflight checks; fail closed if evidence is missing." >&2
+          exit 1
+
+  deploy:
+    needs: preflight
+    runs-on: ubuntu-latest
+    # Configure required reviewers + branch/environment restrictions on this
+    # GitHub environment before enabling deployment.
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.candidate }}
+      - name: Execute confirmed deployment procedure
+        run: |
+          echo "Replace with the confirmed deployment command/procedure from docs/OPERATIONS.md." >&2
+          echo "Reference secrets via environment secret names or OIDC; never print secret values." >&2
+          exit 1
+
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run post-deploy verification
+        run: |
+          echo "Replace with confirmed smoke, health, log, and migration/config checks." >&2
+          echo "Do not claim production success until required checks actually pass." >&2
+          exit 1
+
+  record-failure:
+    needs: deploy
+    if: needs.deploy.result == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record recovery decision
+        run: |
+          echo "Record FAILED serving state and follow the authorized recovery procedure; do not assume rollback." >&2
+          exit 1

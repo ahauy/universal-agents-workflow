@@ -1,0 +1,55 @@
+# UAW DevOps template — copy to .github/workflows/ci.yml only after confirming
+# runtime, package manager, and commands from docs/OPERATIONS.md.
+# Replace every placeholder/TODO step. Do not add secret values.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure project runtime
+        run: |
+          echo "Configure the confirmed runtime/setup action(s) from docs/OPERATIONS.md." >&2
+          echo "Delete this fail-closed placeholder only after replacing it with real steps." >&2
+          exit 1
+
+      - name: Install dependencies
+        run: |
+          echo "Replace with the confirmed lockfile-preserving install command." >&2
+          exit 1
+
+      - name: Build
+        run: |
+          echo "Replace with the confirmed build command." >&2
+          exit 1
+
+      - name: Lint and typecheck
+        run: |
+          echo "Replace with the confirmed lint/typecheck command, or delete if N/A with a reason." >&2
+          exit 1
+
+      - name: Test
+        run: |
+          echo "Replace with the confirmed test command." >&2
+          exit 1
+
+      # Optional after confirmation: dependency cache keyed by the confirmed
+      # lockfile, matrix for supported versions, and coverage/artifact upload
+      # with least-privilege permissions. Never echo secrets or upload untrusted
+      # artifacts with elevated token permissions.

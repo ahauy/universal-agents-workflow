@@ -1,0 +1,34 @@
+# UAW DevOps template — copy to .gitlab-ci.yml only after confirming runtime,
+# package manager, commands, target environment, and recovery path from
+# docs/OPERATIONS.md. Replace every placeholder step; never commit secret values.
+# Do not enable an automatic production deploy job: keep deployment manual and
+# protected by a GitLab environment with required approvals.
+stages: [verify, deploy]
+
+default:
+  interruptible: true
+
+verify:
+  stage: verify
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - echo "Configure confirmed runtime and dependency install steps." >&2
+    - echo "Replace with confirmed build, lint/typecheck (or N/A), and test commands." >&2
+    - exit 1
+
+deploy:
+  stage: deploy
+  when: manual
+  allow_failure: false
+  interruptible: false
+  environment:
+    name: "<confirmed-target-environment>"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
+  script:
+    - echo "Verify RELEASE_READY evidence and explicit deployment authorization." >&2
+    - echo "Replace with the confirmed deployment and post-deploy verification procedure." >&2
+    - exit 1

@@ -1,0 +1,26 @@
+# UAW DevOps template — local/dev services only, not a production deployment
+# definition. Copy to compose.yaml only when local container orchestration is
+# confirmed. Replace or remove services from actual project evidence; never put
+# secret values in this file.
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      # Non-secret local values only; use a git-ignored env file for local secrets.
+      APP_ENV: ${APP_ENV:-local}
+    # Uncomment after confirming ports/healthcheck/volumes:
+    # ports:
+    #   - "${APP_PORT}:<CONFIRMED_CONTAINER_PORT>"
+    # healthcheck:
+    #   test: ["CMD", "<CONFIRMED_HEALTHCHECK_COMMAND>"]
+    # volumes:
+    #   - "<CONFIRMED_LOCAL_MOUNT>"
+# Add database/cache dependencies only from confirmed project evidence, for example:
+#  db:
+#    image: <CONFIRMED_DATABASE_IMAGE_TAG_OR_DIGEST>
+#    environment:
+#      POSTGRES_DB: ${POSTGRES_DB:-local}
+#    volumes:
+#      - <CONFIRMED_DATA_VOLUME>:/var/lib/postgresql/data
