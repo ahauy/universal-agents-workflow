@@ -23,40 +23,112 @@ const pageDesc = isVi
 const failures = isVi
   ? [
       [
-        '01 · Ảo tưởng nghiệp vụ (Business Hallucination)',
+        '01',
+        'Ảo tưởng nghiệp vụ (Business Hallucination)',
         'AI tự suy đoán luật nghiệp vụ, mặc định phân quyền hoặc tự chế edge case khi yêu cầu chưa được chốt.',
       ],
       [
-        '02 · Trượt kiến trúc & AI Slop',
+        '02',
+        'Trượt kiến trúc & AI Slop',
         'Sinh abstraction thừa, phá ranh giới module, giao diện màu mè lòe loẹt và thiếu trạng thái rỗng/lỗi.',
       ],
       [
-        '03 · Loãng ngữ cảnh & đứt phiên hết quota',
+        '03',
+        'Loãng ngữ cảnh & đứt phiên hết quota',
         'Dự án lớn làm loãng prompt; phiên chat dừng đột ngột khiến bước tiếp theo làm lệch mạch đang dở.',
       ],
       [
-        '04 · Ô nhiễm Git Repository',
+        '04',
+        'Ô nhiễm Git Repository',
         'Đẩy nhầm prompt/cấu hình AI cá nhân vào PR nhóm hoặc agent tự ý chạy lệnh force-push/reset nguy hiểm.',
       ],
     ]
   : [
       [
-        '01 · Business Hallucination',
-        'AI silently invents business rules, permissions, and defaults when requirements are unconfirmed.',
+        '01',
+        'Business Hallucination',
+        'Agents invent unconfirmed business rules, RBAC defaults, and edge cases when specs are missing.',
       ],
       [
-        '02 · Architecture Drift & AI Slop',
-        'Shallow abstractions, broken module seams, flashy UI gradients, and missing empty/error states.',
+        '02',
+        'Architecture Drift & AI Slop',
+        'Shallow wrapper abstractions, broken module seams, flashy UI gradients, and missing error states.',
       ],
       [
-        '03 · Context Bloat & Quota Crashes',
-        'Large repos dilute prompts; mid-task quota exhaustion breaks execution continuity.',
+        '03',
+        'Context Bloat & Quota Crashes',
+        'Oversized prompts dilute architecture rules; mid-task quota exhaustion breaks execution state.',
       ],
       [
-        '04 · Git Repository Pollution',
-        'Personal AI prompts leak into team PRs or agents run destructive force-push/reset commands.',
+        '04',
+        'Git Repository Pollution',
+        'Personal AI prompts leak into shared PRs or agents run unchecked force-push / reset commands.',
       ],
     ];
+
+const ledgerRows = isVi
+  ? [
+      ['Nguồn yêu cầu', 'Ticket từ Jira / Linear / GitHub Issue dán thẳng vào chat', 'Bộ docs/foundation/01..05 (Gate 0) + Hybrid 2D docs/backlog/'],
+      ['Luồng kích hoạt', 'Paste ticket → intake-classifier → TDD → /git-push', '/skill-setup → /project-foundation → /generate-backlog → /continue → /push'],
+      ['Mức thủ tục', 'Bỏ qua Gate 0; mặc định Fast lane, lên Full chỉ khi chạm T1–T7', 'Ký Gate 0 một lần; mặc định Fast, Full Delta khi chạm T1–T7 (+ /devops)'],
+      ['Chế độ Git', 'Local-Only (.gitignore) hoặc Stealth (.git/info/exclude)', 'Team (theo dõi đầy đủ) hoặc Hybrid (chia sẻ docs, ẩn .agents/)'],
+      ['Chuẩn Commit', 'fix(invoice): handle null tax id (JIRA-892)', 'feat(auth): implement US-AUTH-01 login flow'],
+    ]
+  : [
+      ['Requirement Source', 'Jira / Linear / GitHub Issue pasted into chat', 'docs/foundation/01..05 (Gate 0) + Hybrid 2D docs/backlog/'],
+      ['Activation Flow', 'Paste ticket → intake-classifier → TDD → /git-push', '/skill-setup → /project-foundation → /generate-backlog → /continue → /push'],
+      ['Ceremony', 'Skip Gate 0; Fast lane default, Full only on T1–T7', 'Sign Gate 0 once; Fast default, Full Delta on T1–T7 (+ optional /devops)'],
+      ['Git Mode', 'Local-Only (.gitignore) or Stealth (.git/info/exclude)', 'Team (full tracking) or Hybrid (docs tracked, .agents/ ignored)'],
+      ['Commit Convention', 'fix(invoice): handle null tax id (JIRA-892)', 'feat(auth): implement US-AUTH-01 login flow'],
+    ];
+
+const evidenceCols = [
+  {
+    eyebrow: isVi ? '01 · KHÓA BẢO VỆ CƠ HỌC (HOOKS)' : '01 · MECHANICAL GUARDRAIL HOOKS',
+    title: isVi ? 'Chặn lệnh Shell & Ghi file nguy hiểm' : 'Shell & Write Interception',
+    accent: '#f87171',
+    code: `$ git push --force origin main
+[BLOCKED] hooks/git-safety: force-push
+          to main is prohibited.
+
+$ edit src/config.ts (sk_live_...)
+[BLOCKED] secret-leak-blocker.js:
+          credential pattern detected.`,
+    foot: isVi
+      ? 'Đồng bộ tự động tới .agents/hooks.json và .claude/settings.json'
+      : 'Synced to .agents/hooks.json and .claude/settings.json',
+  },
+  {
+    eyebrow: isVi ? '02 · KHÔI PHỤC PHIÊN /RESUME (0-LLM)' : '02 · QUOTA-SAFE /RESUME (0-LLM)',
+    title: isVi ? 'Hợp nhất 5 nguồn trạng thái trên đĩa' : '5-Source Disk State Merge',
+    accent: '#34d399',
+    code: `1. .agents/.cache/checkpoint.json
+2. .specify/metrics/active.json
+3. Gate 0/1/2 + features/*/tasks.md
+4. .agents/handoffs/*.md
+5. git status + [/] backlog shards
+
+-> action: "resume_now" (step 4.2)`,
+    foot: isVi
+      ? '0 token LLM khi ghi checkpoint tự động trên PostToolUse và Stop'
+      : 'Zero LLM tokens spent recording checkpoints on PostToolUse/Stop',
+  },
+  {
+    eyebrow: isVi ? '03 · CẬP NHẬT 3-WAY HASH (/UPDATE)' : '03 · 3-WAY HASH /UPDATE',
+    title: isVi ? 'Chính sách Không Xóa Dữ Liệu' : 'Zero Deletion Policy',
+    accent: '#60a5fa',
+    code: `PROTECTED 100% (NEVER OVERWRITTEN):
+  CONTEXT.md, DESIGN.md, adr/,
+  docs/foundation/, docs/backlog/,
+  src/, .env*, custom user skills
+
+SYNC ORDER:
+  core -> SKILLS.md -> harnesses -> hooks`,
+    foot: isVi
+      ? 'Chỉnh sửa cục bộ được giữ nguyên và báo xung đột minh bạch'
+      : 'Local edits to framework files are preserved & reported cleanly',
+  },
+];
 ---
 
 <!doctype html>
@@ -87,454 +159,407 @@ const failures = isVi
     <TopNav lang={lang} />
 
     <main>
-      <section
-        id="hero"
-        class="w-full border-b"
-        style="background-color: var(--bg-canvas); border-color: var(--border-hairline);"
-      >
+      <div class="w-full" style="background-color: var(--bg-canvas);">
         <div
-          class="mx-auto grid max-w-[1440px] grid-cols-1 items-start gap-10 px-5 py-12 md:px-20 md:py-14 lg:grid-cols-12 lg:gap-12"
+          class="mx-auto max-w-[1440px] px-0 md:px-20"
         >
-          <div class="flex flex-col gap-5 lg:col-span-6">
-            <div
-              class="inline-flex w-fit items-center gap-2 rounded-[4px] border px-2.5 py-1"
-              style="background-color: var(--accent-tint); border-color: var(--accent-border);"
+          <div
+            class="w-full border-x"
+            style="background-color: var(--bg-surface); border-color: var(--border-strong);"
+          >
+            <section
+              id="hero"
+              class="grid grid-cols-1 border-b lg:grid-cols-2"
+              style="border-color: var(--border-strong);"
             >
-              <span
-                class="h-1.5 w-1.5 shrink-0 rounded-full"
-                style="background-color: var(--accent-primary);"
-                aria-hidden="true"
-              ></span>
-              <span
-                class="font-mono-code text-[11px] font-medium"
-                style="color: var(--accent-primary);"
+              <div
+                class="flex flex-col justify-between gap-8 border-b px-5 pt-10 md:px-11 md:pt-12 lg:border-r lg:border-b-0"
+                style="border-color: var(--border-strong);"
               >
-                {isVi
-                  ? '01 // CHUẨN MỞ AGENTSKILLS.IO · KHÔNG NPM · KHÔNG MCP SERVER'
-                  : '01 // AGENTSKILLS.IO OPEN STANDARD · ZERO NPM · ZERO MCP SERVER'}
-              </span>
-            </div>
-
-            <h1
-              class="font-display m-0 text-[36px] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-[44px] lg:text-[48px]"
-              style="color: var(--text-primary);"
-            >
-              {isVi
-                ? 'Phát triển phần mềm với AI có kiểm soát từ Phase 0 đến production.'
-                : 'Controlled AI engineering from Phase 0 to production.'}
-            </h1>
-
-            <p
-              class="m-0 max-w-[60ch] text-[15px] leading-[1.6] sm:text-[16px]"
-              style="color: var(--text-secondary);"
-            >
-              {isVi
-                ? 'Universal Agents Workflow (UAW) là bộ khung quy trình Multi-Agent trung lập ngôn ngữ, thuần file-based. Cài trong 1 dòng lệnh, chọn chế độ bảo mật Git phù hợp và vận hành qua 2 làn Fast/Full cùng 5 cổng duyệt trên mọi AI Editor.'
-                : 'Universal Agents Workflow (UAW) is a polyglot, file-based multi-agent workflow engine. Drop it into any repository with one command, choose your Git privacy mode, and ship through Fast/Full lanes and 5 verifiable approval gates across every AI editor.'}
-            </p>
-
-            <div class="flex flex-wrap items-center gap-3">
-              <a
-                href={withBase(`${docsPrefix}/getting-started/quickstart/`)}
-                class="uaw-btn-primary inline-flex items-center gap-2 rounded-[6px] px-5 py-3 text-[14px] font-semibold no-underline"
-              >
-                <span>{isVi ? 'Đọc Hướng dẫn Cài đặt' : 'Read Quickstart Docs'}</span>
-                <span aria-hidden="true">→</span>
-              </a>
-              <a
-                href={withBase(`${docsPrefix}/reference/skills-and-commands/`)}
-                class="uaw-btn-secondary inline-flex items-center gap-2 rounded-[6px] px-5 py-3 text-[14px] font-medium no-underline"
-              >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
-                  <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
-                  <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
-                </svg>
-                <span>{isVi ? 'Khám phá 26 Kỹ năng' : 'Explore 26 Skills'}</span>
-              </a>
-            </div>
-
-            <div
-              class="grid grid-cols-2 overflow-hidden rounded-[6px] border sm:grid-cols-4"
-              style="background-color: var(--bg-surface); border-color: var(--border-hairline);"
-            >
-              {[
-                ['0 deps', isVi ? 'Thuần file-based' : 'Pure file-based'],
-                ['< 600 tok', isVi ? '11 Hot / 15 Cold' : '11 Hot / 15 Cold'],
-                ['5 Gates', isVi ? 'Gate 0 tới Gate 4' : 'Gate 0 to Gate 4'],
-                ['4 Git Modes', 'Local / Stealth / Team'],
-              ].map(([val, desc], i) => (
-                <div
-                  class="flex flex-col gap-0.5 px-3.5 py-3"
-                  style={
-                    i > 0
-                      ? 'border-left: 1px solid var(--border-hairline);'
-                      : undefined
-                  }
-                >
+                <div class="flex flex-col gap-5">
                   <span
-                    class="font-mono-code text-[15px] font-semibold"
+                    class="font-mono-code text-[11px] font-semibold tracking-[0.07em]"
+                    style="color: var(--accent-primary);"
+                  >
+                    {isVi
+                      ? 'CHUẨN MỞ AGENTSKILLS.IO  /  THUẦN FILE  /  KHÔNG NPM · KHÔNG MCP SERVER'
+                      : 'AGENTSKILLS.IO OPEN STANDARD  /  FILE-BASED  /  ZERO NPM · ZERO MCP SERVER'}
+                  </span>
+
+                  <h1
+                    class="font-display m-0 text-[36px] font-semibold leading-[1.06] tracking-[-0.03em] sm:text-[44px] lg:text-[48px]"
                     style="color: var(--text-primary);"
                   >
-                    {val}
-                  </span>
-                  <span class="text-[11px]" style="color: var(--text-muted);">
-                    {desc}
-                  </span>
+                    {isVi
+                      ? 'Phát triển phần mềm với AI có kiểm soát từ Phase 0 đến production.'
+                      : 'Controlled AI engineering from Phase 0 to production.'}
+                  </h1>
+
+                  <p
+                    class="m-0 max-w-[56ch] text-[15px] leading-[1.6] sm:text-[16px]"
+                    style="color: var(--text-secondary);"
+                  >
+                    {isVi
+                      ? 'Bộ khung quy trình Multi-Agent trung lập ngôn ngữ cho dự án thật. Cài bằng 1 dòng lệnh, chọn chế độ bảo mật Git phù hợp và bàn giao qua 2 làn Fast/Full cùng 5 cổng kiểm soát trên mọi AI Editor.'
+                      : 'Polyglot multi-agent workflow engine for real repositories. Install in one command, choose your Git privacy mode, and ship through Fast/Full lanes and 5 verifiable approval gates across every modern AI editor.'}
+                  </p>
+
+                  <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <a
+                      href={withBase(`${docsPrefix}/getting-started/quickstart/`)}
+                      class="uaw-btn-primary inline-flex items-center gap-2 rounded-[2px] px-5 py-2.5 text-[13px] font-semibold no-underline"
+                    >
+                      <span>{isVi ? 'Đọc Hướng dẫn Cài đặt' : 'Read Quickstart Docs'}</span>
+                      <span aria-hidden="true">→</span>
+                    </a>
+                    <a
+                      href={withBase(`${docsPrefix}/reference/skills-and-commands/`)}
+                      class="uaw-btn-secondary inline-flex items-center gap-2 rounded-[2px] px-4 py-2.5 text-[13px] font-medium no-underline"
+                    >
+                      <span>{isVi ? 'Khám phá 26 Kỹ năng' : 'Explore 26 Skills'}</span>
+                    </a>
+                  </div>
                 </div>
-              ))}
-            </div>
-          </div>
 
-          <div class="lg:col-span-6">
-            <HeroConsole lang={lang} />
-          </div>
-        </div>
-      </section>
+                <div
+                  class="font-mono-code flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t py-4 text-[11px] font-medium"
+                  style="border-color: var(--border-hairline); color: var(--text-muted);"
+                >
+                  <span>{isVi ? '0 dependency' : '0 runtime deps'}</span>
+                  <span>&lt; 600 startup tokens</span>
+                  <span>11 Hot / 15 Cold</span>
+                  <span>Gate 0–4</span>
+                  <span>MIT</span>
+                </div>
+              </div>
 
-      <section
-        id="multi-ai-hub"
-        class="w-full border-b"
-        style="background-color: var(--bg-surface); border-color: var(--border-hairline);"
-      >
-        <div class="mx-auto flex max-w-[1440px] flex-col gap-5 px-5 py-9 md:px-20">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span
-              class="font-mono-code text-[11px] font-semibold tracking-[0.09em]"
-              style="color: var(--accent-primary);"
+              <div class="flex flex-col">
+                <HeroConsole lang={lang} />
+              </div>
+            </section>
+
+            <section
+              id="multi-ai-hub"
+              class="grid grid-cols-1 border-b lg:grid-cols-[320px_44px_1fr]"
+              style="border-color: var(--border-strong);"
             >
-              {isVi
-                ? '02 // HUB-AND-SPOKE ĐA NỀN TẢNG AI · AGENTS.MD SINGLE SOURCE OF TRUTH'
-                : '02 // MULTI-AI HUB-AND-SPOKE · AGENTS.MD SINGLE SOURCE OF TRUTH'}
-            </span>
-            <span class="font-mono-code text-[11px]" style="color: var(--text-muted);">
-              {isVi
-                ? 'Tự động đồng bộ qua node .agents/scripts/sync-harnesses.mjs'
-                : 'Auto-synced via node .agents/scripts/sync-harnesses.mjs'}
-            </span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-            {AI_EDITORS.map((ed) => (
               <div
-                class="flex flex-col justify-between gap-1 rounded-[6px] border p-3"
+                class="flex flex-col justify-center gap-2 border-b border-l-[3px] px-6 py-7 lg:border-r lg:border-b-0"
+                style="background-color: var(--accent-tint); border-left-color: var(--accent-primary); border-right-color: var(--accent-primary); border-bottom-color: var(--accent-primary);"
+              >
+                <span
+                  class="font-mono-code text-[10px] font-semibold tracking-[0.08em]"
+                  style="color: var(--accent-primary);"
+                >
+                  {isVi ? 'NGUỒN SỰ THẬT DUY NHẤT' : 'SINGLE SOURCE OF TRUTH'}
+                </span>
+                <span class="font-mono-code text-[17px] font-semibold" style="color: var(--text-primary);">
+                  AGENTS.md + .agents/
+                </span>
+                <p class="m-0 text-[12.5px] leading-[1.5]" style="color: var(--text-secondary);">
+                  {isVi
+                    ? 'Một bộ luật gốc duy nhất tự động đồng bộ qua sync-harnesses.mjs sang 8 AI Editor — không lệch cấu hình.'
+                    : 'One contract fanned out automatically via sync-harnesses.mjs to 8 AI editors — zero manual drift.'}
+                </p>
+              </div>
+
+              <div
+                class="hidden items-center justify-center border-r lg:flex"
+                style="background-color: var(--bg-surface); border-color: var(--border-hairline); color: var(--accent-primary);"
+                aria-hidden="true"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="18" r="3" />
+                  <circle cx="6" cy="6" r="3" />
+                  <circle cx="18" cy="6" r="3" />
+                  <path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9" />
+                  <path d="M12 12v3" />
+                </svg>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+                {AI_EDITORS.map((ed, idx) => (
+                  <div
+                    class="flex flex-col justify-center gap-1 border-b px-4 py-4 sm:border-r"
+                    style={`background-color: var(--bg-surface); border-color: var(--border-hairline); ${
+                      idx >= 4 ? 'xl:border-bottom-width: 0;' : ''
+                    }`}
+                  >
+                    <span class="font-display text-[13.5px] font-semibold" style="color: var(--text-primary);">
+                      {ed.name}
+                    </span>
+                    <span class="font-mono-code break-words text-[10.5px]" style="color: var(--text-muted);">
+                      {ed.bridge}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section
+              id="two-plane-architecture"
+              class="w-full border-b"
+              style="border-color: var(--border-strong);"
+            >
+              <div
+                class="flex flex-wrap items-end justify-between gap-4 border-b px-5 py-9 md:px-11"
                 style="background-color: var(--bg-canvas); border-color: var(--border-hairline);"
               >
-                <span class="font-display text-[13px] font-semibold" style="color: var(--text-primary);">
-                  {ed.name}
-                </span>
-                <span class="font-mono-code break-words text-[10px]" style="color: var(--text-muted);">
-                  {ed.bridge}
+                <h2
+                  class="font-display m-0 text-[24px] font-semibold leading-[1.18] tracking-[-0.02em] md:text-[28px]"
+                  style="color: var(--text-primary);"
+                >
+                  {isVi
+                    ? 'Vì sao các đội ngũ rời bỏ vibe coding để sang Kiến trúc Hai Mặt Phẳng.'
+                    : 'Why teams leave raw vibe coding for a Two-Plane workflow.'}
+                </h2>
+                <span class="font-mono-code text-[11px] font-medium" style="color: var(--text-muted);">
+                  ARCHITECTURE // CONTROL PLANE + DATA PLANE
                 </span>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      <section
-        id="two-plane-architecture"
-        class="w-full border-b"
-        style="background-color: var(--bg-canvas); border-color: var(--border-hairline);"
-      >
-        <div class="mx-auto flex max-w-[1440px] flex-col gap-7 px-5 py-14 md:px-20">
-          <div class="flex flex-col gap-1.5">
-            <span
-              class="font-mono-code text-[11px] font-semibold tracking-[0.09em]"
-              style="color: var(--accent-primary);"
-            >
-              {isVi ? '03 // VÌ SAO CẦN UAW · KIẾN TRÚC HAI MẶT PHẲNG' : '03 // WHY UAW · TWO-PLANE ARCHITECTURE'}
-            </span>
-            <h2
-              class="font-display m-0 text-[26px] font-semibold leading-[1.18] tracking-[-0.02em] md:text-[30px]"
-              style="color: var(--text-primary);"
-            >
-              {isVi
-                ? 'Giải quyết triệt để 4 rủi ro cốt lõi khi lập trình AI ở quy mô dự án thật.'
-                : 'Eliminate the four failure modes of AI coding at project scale.'}
-            </h2>
-          </div>
-
-          <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div
-              class="flex flex-col gap-3.5 rounded-[8px] border p-6 lg:col-span-5"
-              style="background-color: var(--bg-surface); border-color: var(--border-hairline);"
-            >
-              <span class="font-mono-code text-[11px] font-semibold" style="color: var(--status-error);">
-                {isVi ? 'KHÔNG CÓ QUY TRÌNH (VIBE CODING TỰ PHÁT)' : 'WITHOUT STRUCTURE (RAW VIBE CODING)'}
-              </span>
-              {failures.map(([title, desc]) => (
+              <div class="grid grid-cols-1 lg:grid-cols-12">
                 <div
-                  class="flex flex-col gap-1 rounded-[6px] border px-3.5 py-2.5"
-                  style="background-color: var(--bg-canvas); border-color: var(--border-hairline);"
+                  class="flex flex-col border-b lg:col-span-5 lg:border-r lg:border-b-0"
+                  style="border-color: var(--border-strong);"
                 >
-                  <span class="font-display text-[14px] font-semibold" style="color: var(--text-primary);">
-                    {title}
-                  </span>
-                  <p class="m-0 text-[13px] leading-[1.45]" style="color: var(--text-secondary);">
-                    {desc}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <div class="grid grid-cols-1 gap-4 lg:col-span-7">
-              <div
-                class="flex flex-col justify-between gap-3 rounded-[8px] border p-6"
-                style="background-color: var(--bg-surface); border-color: var(--accent-border);"
-              >
-                <div class="flex flex-col gap-3">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="font-mono-code text-[11px] font-semibold" style="color: var(--accent-primary);">
-                      {isVi
-                        ? 'CONTROL PLANE // QUẢN TRỊ VÒNG ĐỜI & CỔNG KIỂM SOÁT'
-                        : 'CONTROL PLANE // LIFECYCLE & GOVERNANCE'}
-                    </span>
-                    <span
-                      class="font-mono-code rounded-[4px] px-2 py-0.5 text-[10px] font-semibold"
-                      style="background-color: var(--accent-tint); color: var(--accent-primary);"
-                    >
-                      GATE 0 → GATE 4
+                  <div
+                    class="border-b px-6 py-3 md:px-8"
+                    style="background-color: var(--bg-canvas); border-color: var(--border-hairline);"
+                  >
+                    <span class="font-mono-code text-[10.5px] font-semibold" style="color: var(--status-error);">
+                      {isVi ? '4 RỦI RO CỐT LÕI Ở QUY MÔ DỰ ÁN THẬT' : 'FOUR FAILURE MODES AT PROJECT SCALE'}
                     </span>
                   </div>
-                  <p class="m-0 text-[14px] leading-[1.6]" style="color: var(--text-secondary);">
-                    {isVi
-                      ? 'Khóa bộ hồ sơ gốc cấp dự án (Gate 0) trước khi chia nhỏ backlog, định tuyến tác vụ thường ngày qua Fast Lane (<= 40k tokens), chỉ mở Full Lane (<= 250k tokens) khi chạm T1–T7, và khóa an toàn Git/file bằng hooks cơ học.'
-                      : 'Enforces Gate 0 project inception before backlog sharding, routes everyday tasks to Fast Lane (<= 40k tokens), escalates risky T1–T7 changes to Full Lane (<= 250k tokens), and locks Git/file safety with mechanical hooks.'}
-                  </p>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                  {['BA Checkpoint', '4-Pass Review A/B/C/D', '0 Critical Gate', 'The Ladder (YAGNI)'].map((p) => (
-                    <span
-                      class="font-mono-code rounded-[4px] border px-2.5 py-1 text-[11px]"
-                      style="background-color: var(--bg-subtle); border-color: var(--border-hairline); color: var(--text-primary);"
+
+                  {failures.map(([num, title, desc], i) => (
+                    <div
+                      class="flex items-start gap-4 px-6 py-4.5 md:px-8"
+                      style={
+                        i < failures.length - 1
+                          ? 'border-bottom: 1px solid var(--border-hairline);'
+                          : undefined
+                      }
                     >
-                      {p}
-                    </span>
+                      <span class="font-mono-code shrink-0 text-[12px] font-semibold" style="color: var(--status-error);">
+                        {num}
+                      </span>
+                      <div class="flex flex-col gap-1">
+                        <span class="font-display text-[15px] font-semibold" style="color: var(--text-primary);">
+                          {title}
+                        </span>
+                        <p class="m-0 text-[13.5px] leading-[1.5]" style="color: var(--text-secondary);">
+                          {desc}
+                        </p>
+                      </div>
+                    </div>
                   ))}
                 </div>
-              </div>
 
-              <div
-                class="flex flex-col justify-between gap-3 rounded-[8px] border p-6"
-                style="background-color: var(--bg-surface); border-color: var(--border-hairline);"
-              >
-                <div class="flex flex-col gap-3">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="font-mono-code text-[11px] font-semibold" style="color: var(--status-success);">
+                <div class="grid grid-cols-1 lg:col-span-7">
+                  <div
+                    class="flex flex-col justify-between gap-3.5 border-b px-6 py-7 md:px-9"
+                    style="border-color: var(--border-strong);"
+                  >
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="font-mono-code text-[11px] font-semibold" style="color: var(--accent-primary);">
+                        {isVi ? 'CONTROL PLANE — QUẢN TRỊ VÒNG ĐỜI & CỔNG' : 'CONTROL PLANE — LIFECYCLE & GATES'}
+                      </span>
+                      <span class="font-mono-code text-[11px] font-semibold" style="color: var(--text-primary);">
+                        GATE 0 → GATE 4
+                      </span>
+                    </div>
+                    <p class="m-0 text-[14px] leading-[1.6]" style="color: var(--text-secondary);">
                       {isVi
-                        ? 'DATA PLANE // NGỮ CẢNH SỐNG & TRUY XUẤT THEO NHU CẦU'
-                        : 'DATA PLANE // LIVING CONTEXT ON DEMAND'}
-                    </span>
-                    <span
-                      class="font-mono-code rounded-[4px] px-2 py-0.5 text-[10px] font-semibold"
-                      style="background-color: var(--status-success-bg); color: var(--status-success);"
-                    >
-                      &lt; 600 STARTUP TOKENS
+                        ? 'Khóa hồ sơ gốc cấp dự án (Gate 0) trước khi chia backlog, xử lý thay đổi rõ ràng trong Fast Lane (<= 40k tokens), chỉ mở Full Lane (<= 250k) khi chạm T1–T7, và ép mã tối giản theo chiếc thang 7 bậc.'
+                        : 'Locks Gate 0 project truth before sharding the backlog, runs everyday changes in Fast Lane (<= 40k tokens), escalates risky T1–T7 work one-way to Full Lane (<= 250k), and enforces minimal code via the 7-rung simplicity ladder.'}
+                    </p>
+                    <span class="font-mono-code text-[11.5px]" style="color: var(--text-primary);">
+                      {isVi
+                        ? 'Cơ chế:  BA Checkpoint  ·  Review 4 Pass (0 Critical)  ·  Khóa bảo vệ Hooks cơ học'
+                        : 'Mechanics:  BA Checkpoint  ·  Dual/4-Pass Adversarial Review (0 Critical)  ·  Mechanical Shell & Write Hooks'}
                     </span>
                   </div>
-                  <p class="m-0 text-[14px] leading-[1.6]" style="color: var(--text-secondary);">
-                    {isVi
-                      ? 'Nguồn sự thật duy nhất (0% trùng lặp) được đọc chọn lọc theo tác vụ: từ điển CONTEXT.md, quyết định kiến trúc bất biến adr/, 5 hồ sơ nền tảng docs/foundation/01..05, Hybrid 2D Sharded Backlog và auto-checkpoint /resume 0-LLM.'
-                      : 'Single Source of Truth artifacts read selectively by task: Ubiquitous Language (CONTEXT.md), immutable adr/, 5-doc Phase 0 foundation (docs/foundation/01..05), Hybrid 2D Sharded Backlog (docs/backlog/), and 0-LLM /resume checkpoints.'}
-                  </p>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                  {['CONTEXT.md', 'adr/', 'docs/foundation/01..05', 'Hybrid 2D Backlog', '11 Hot / 15 Cold'].map((p) => (
-                    <span
-                      class="font-mono-code rounded-[4px] border px-2.5 py-1 text-[11px]"
-                      style="background-color: var(--bg-subtle); border-color: var(--border-hairline); color: var(--text-primary);"
-                    >
-                      {p}
+
+                  <div class="flex flex-col justify-between gap-3.5 px-6 py-7 md:px-9">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="font-mono-code text-[11px] font-semibold" style="color: var(--status-success);">
+                        {isVi ? 'DATA PLANE — NGỮ CẢNH SỐNG THEO NHU CẦU' : 'DATA PLANE — LIVING CONTEXT ON DEMAND'}
+                      </span>
+                      <span class="font-mono-code text-[11px] font-semibold" style="color: var(--status-success);">
+                        &lt; 600 STARTUP TOKENS
+                      </span>
+                    </div>
+                    <p class="m-0 text-[14px] leading-[1.6]" style="color: var(--text-secondary);">
+                      {isVi
+                        ? 'Tài liệu 0% trùng lặp đọc chọn lọc theo tác vụ: từ điển CONTEXT.md, quyết định bất biến adr/, 5 hồ sơ nền tảng docs/foundation/01..05, Backlog 2D (~90 dòng/story) và trạng thái /resume 0-LLM.'
+                        : 'Zero-duplication artifacts read selectively by excerpt: Ubiquitous Language (CONTEXT.md), immutable ADRs (adr/), 5-doc Phase 0 foundation (docs/foundation/01..05), Hybrid 2D Sharded Backlog (~90 lines/story), and 0-LLM /resume state.'}
+                    </p>
+                    <span class="font-mono-code text-[11.5px]" style="color: var(--text-primary);">
+                      {isVi
+                        ? 'Tài liệu:  CONTEXT.md  ·  adr/  ·  docs/foundation/01..05  ·  docs/backlog/  ·  11 Hot / 15 Cold Skills'
+                        : 'Artifacts:  CONTEXT.md  ·  adr/  ·  docs/foundation/01..05  ·  docs/backlog/  ·  11 Hot / 15 Cold Skills'}
                     </span>
-                  ))}
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
-      </section>
+            </section>
 
-      <TwoLaneDiagram lang={lang} />
+            <TwoLaneDiagram lang={lang} />
 
-      <section
-        id="operating-scenarios"
-        class="w-full border-b"
-        style="background-color: var(--bg-canvas); border-color: var(--border-hairline);"
-      >
-        <div class="mx-auto flex max-w-[1440px] flex-col gap-6 px-5 py-14 md:px-20">
-          <div class="flex flex-col gap-1.5">
-            <span
-              class="font-mono-code text-[11px] font-semibold tracking-[0.09em]"
-              style="color: var(--accent-primary);"
-            >
-              {isVi ? '05 // 2 KỊCH BẢN VẬN HÀNH THỰC TẾ' : '05 // OPERATING SCENARIOS'}
-            </span>
-            <h2
-              class="font-display m-0 text-[26px] font-semibold leading-[1.18] tracking-[-0.02em] md:text-[30px]"
-              style="color: var(--text-primary);"
-            >
-              {isVi
-                ? 'Vận hành mượt cho cả dự án doanh nghiệp có sẵn (Brownfield) lẫn sản phẩm mới (Greenfield).'
-                : 'Built for both enterprise brownfield repos and greenfield products.'}
-            </h2>
-          </div>
-
-          <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {[
-              {
-                tag: isVi ? 'DOANH NGHIỆP / DỰ ÁN CÓ SẴN' : 'ENTERPRISE / EXISTING REPO',
-                title: isVi ? 'Luồng Brownfield' : 'Brownfield Workflow',
-                mode: isVi
-                  ? 'Chế độ Git: Local-Only hoặc Stealth (.git/info/exclude)'
-                  : 'Git Mode: Local-Only or Stealth (.git/info/exclude)',
-                flow: isVi
-                  ? 'Paste Ticket từ Jira / Linear / GitHub Issue → BA Checkpoint (intake-classifier) → Mặc định Fast Lane (chỉ lên Full khi chạm T1–T7) → /git-push.'
-                  : 'Paste Jira / Linear / GitHub Issue → BA Checkpoint (intake-classifier) → Fast Lane default (Full on T1–T7) → /git-push.',
-                commit: 'fix(invoice): handle null tax id (JIRA-892)',
-                accent: 'var(--status-warning)',
-              },
-              {
-                tag: isVi ? 'SẢN PHẨM MỚI / TEAM REPO' : 'NEW PRODUCT / TEAM REPO',
-                title: isVi ? 'Luồng Greenfield' : 'Greenfield Workflow',
-                mode: isVi
-                  ? 'Chế độ Git: Team hoặc Hybrid (lưu docs/ & adr/ trên Git)'
-                  : 'Git Mode: Team or Hybrid (tracks docs/ + adr/)',
-                flow: isVi
-                  ? '/skill-setup → /project-foundation (Gate 0) → /generate-backlog (Backlog 2D) → /continue → /git-push (+ tùy chọn /devops).'
-                  : '/skill-setup → /project-foundation (Gate 0) → /generate-backlog (2D Shards) → /continue → /git-push (+ optional /devops).',
-                commit: 'feat(auth): implement US-AUTH-01 login flow',
-                accent: 'var(--accent-primary)',
-              },
-            ].map((sc) => (
+            <section id="operating-scenarios" class="w-full">
               <div
-                class="flex flex-col justify-between gap-4 rounded-[8px] border p-6"
-                style="background-color: var(--bg-surface); border-color: var(--border-hairline);"
+                class="flex flex-wrap items-end justify-between gap-4 border-b px-5 py-9 md:px-11"
+                style="background-color: var(--bg-canvas); border-color: var(--border-hairline);"
               >
-                <div class="flex flex-col gap-3">
-                  <span class="font-mono-code text-[10px] font-semibold" style={`color: ${sc.accent};`}>
-                    {sc.tag}
-                  </span>
-                  <h3 class="font-display m-0 text-[22px] font-semibold" style="color: var(--text-primary);">
-                    {sc.title}
-                  </h3>
-                  <span class="font-mono-code text-[12px] font-medium" style="color: var(--text-secondary);">
-                    {sc.mode}
-                  </span>
-                  <p class="m-0 text-[14px] leading-[1.6]" style="color: var(--text-secondary);">
-                    {sc.flow}
-                  </p>
-                </div>
-                <div
-                  class="font-mono-code overflow-x-auto rounded-[4px] border px-3.5 py-2.5 text-[11px]"
-                  style="background-color: var(--bg-subtle); border-color: var(--border-hairline); color: var(--text-primary);"
+                <h2
+                  class="font-display m-0 text-[24px] font-semibold leading-[1.18] tracking-[-0.02em] md:text-[28px]"
+                  style="color: var(--text-primary);"
                 >
-                  $ git commit -m &quot;{sc.commit}&quot;
-                </div>
+                  {isVi
+                    ? 'Doanh nghiệp (Brownfield) vs. Sản phẩm mới (Greenfield)'
+                    : 'Enterprise Brownfield vs. Greenfield Product'}
+                </h2>
+                <span class="font-mono-code text-[11px] font-medium" style="color: var(--text-muted);">
+                  {isVi ? 'BẢNG ĐỐI CHIẾU // 2 KỊCH BẢN VẬN HÀNH' : 'OPERATING LEDGER // 2 WORKFLOW PROFILES'}
+                </span>
               </div>
-            ))}
+
+              <div class="overflow-x-auto">
+                <table class="w-full min-w-[680px] border-collapse text-left">
+                  <thead>
+                    <tr
+                      class="border-b"
+                      style="background-color: var(--bg-subtle); border-color: var(--border-strong);"
+                    >
+                      <th
+                        class="font-mono-code w-[210px] border-r px-6 py-3 text-[10.5px] font-semibold"
+                        style="border-color: var(--border-hairline); color: var(--text-muted);"
+                      >
+                        {isVi ? 'TIÊU CHÍ' : 'DIMENSION'}
+                      </th>
+                      <th
+                        class="font-mono-code border-r px-6 py-3 text-[10.5px] font-semibold"
+                        style="border-color: var(--border-hairline); color: var(--status-warning);"
+                      >
+                        {isVi ? 'DOANH NGHIỆP / BROWNFIELD (DỰ ÁN SẴN CÓ)' : 'ENTERPRISE BROWNFIELD (EXISTING REPO)'}
+                      </th>
+                      <th
+                        class="font-mono-code px-6 py-3 text-[10.5px] font-semibold"
+                        style="color: var(--accent-primary);"
+                      >
+                        {isVi ? 'SẢN PHẨM MỚI / GREENFIELD' : 'GREENFIELD PRODUCT (NEW REPO)'}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ledgerRows.map(([dim, bf, gf], idx) => (
+                      <tr
+                        class="border-b last:border-b-0"
+                        style={`background-color: ${idx % 2 === 1 ? 'var(--bg-canvas)' : 'var(--bg-surface)'}; border-color: var(--border-hairline);`}
+                      >
+                        <td
+                          class="font-mono-code border-r px-6 py-3.5 text-[12px] font-semibold"
+                          style="border-color: var(--border-hairline); color: var(--text-primary);"
+                        >
+                          {dim}
+                        </td>
+                        <td
+                          class={`border-r px-6 py-3.5 ${idx === 4 ? 'font-mono-code text-[11.5px]' : 'text-[13.5px]'}`}
+                          style="border-color: var(--border-hairline); color: var(--text-secondary);"
+                        >
+                          {bf}
+                        </td>
+                        <td
+                          class={`px-6 py-3.5 ${idx === 4 ? 'font-mono-code text-[11.5px]' : 'text-[13.5px]'}`}
+                          style="color: var(--text-secondary);"
+                        >
+                          {gf}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
           </div>
         </div>
-      </section>
+      </div>
 
       <section
         id="safety-and-continuity"
-        class="w-full border-b"
-        style="background-color: var(--bg-surface); border-color: var(--border-hairline);"
+        class="w-full border-y"
+        style="background-color: #0f172a; border-color: #1e293b;"
       >
-        <div class="mx-auto flex max-w-[1440px] flex-col gap-6 px-5 py-14 md:px-20">
-          <span
-            class="font-mono-code text-[11px] font-semibold tracking-[0.09em]"
-            style="color: var(--accent-primary);"
-          >
-            {isVi ? '06 // BẢO VỆ CƠ HỌC, KHÔI PHỤC PHIÊN & CẬP NHẬT AN TOÀN' : '06 // MECHANICAL SAFETY & CONTINUITY'}
-          </span>
-
-          <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
-            {[
-              {
-                sub: isVi ? 'KHÓA SHELL & FILE-WRITE' : 'SHELL & FILE-WRITE GUARDRAILS',
-                title: isVi ? 'Khóa bảo vệ cơ học (Hooks)' : 'Mechanical Hooks',
-                desc: isVi
-                  ? 'Chặn git push --force, git reset --hard, commit thẳng vào main, rò rỉ private key (secret-leak-blocker.js) và lệnh Prisma reset phá dữ liệu trước khi thực thi.'
-                  : 'Blocks git push --force, git reset --hard, direct commits to main, private-key leaks (secret-leak-blocker.js), and destructive Prisma resets before execution.',
-                icon: 'shield',
-              },
-              {
-                sub: isVi ? 'AUTO-CHECKPOINT 0-LLM' : '0-LLM AUTO-CHECKPOINT',
-                title: isVi ? 'Khôi phục phiên /resume' : 'Quota-Safe /resume',
-                desc: isVi
-                  ? 'checkpoint-recorder.js tự ghi trạng thái đã lọc secret trên PostToolUse và Stop. Khi hết quota hoặc crash, /resume hợp nhất 5 nguồn đĩa để tiếp tục ngay.'
-                  : 'checkpoint-recorder.js writes secret-filtered state on PostToolUse and Stop. On crash or quota exhaustion, /resume merges 5 disk sources and continues immediately.',
-                icon: 'rotate',
-              },
-              {
-                sub: isVi ? 'CHÍNH SÁCH KHÔNG XÓA DỮ LIỆU' : 'ZERO DELETION POLICY',
-                title: isVi ? 'Cập nhật 3-Way Hash' : '3-Way Hash Updates',
-                desc: isVi
-                  ? '/update đối chiếu 3-way hash nên CONTEXT.md, DESIGN.md, adr/, docs/foundation/, docs/backlog/, src/ và mọi skill tùy chỉnh của bạn tuyệt đối không bị ghi đè hay tự xóa.'
-                  : '/update compares 3-way hashes so CONTEXT.md, DESIGN.md, adr/, docs/foundation/, docs/backlog/, src/, and custom user skills are never overwritten or deleted.',
-                icon: 'compare',
-              },
-            ].map((card) => (
-              <div
-                class="flex flex-col gap-3 rounded-[8px] border p-6"
-                style="background-color: var(--bg-canvas); border-color: var(--border-hairline);"
-              >
-                <div class="flex items-center gap-2.5">
-                  <span
-                    class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border"
-                    style="background-color: var(--accent-tint); border-color: var(--accent-border); color: var(--accent-primary);"
-                    aria-hidden="true"
-                  >
-                    {card.icon === 'shield' && (
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-                        <path d="m9 12 2 2 4-4" />
-                      </svg>
-                    )}
-                    {card.icon === 'rotate' && (
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                        <path d="M3 3v5h5" />
-                      </svg>
-                    )}
-                    {card.icon === 'compare' && (
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="18" cy="18" r="3" />
-                        <circle cx="6" cy="6" r="3" />
-                        <path d="M13 6h3a2 2 0 0 1 2 2v7" />
-                        <path d="M11 18H8a2 2 0 0 1-2-2V9" />
-                      </svg>
-                    )}
-                  </span>
-                  <span class="font-mono-code text-[10px] font-semibold" style="color: var(--text-muted);">
-                    {card.sub}
-                  </span>
-                </div>
-                <h3 class="font-display m-0 text-[19px] font-semibold" style="color: var(--text-primary);">
-                  {card.title}
-                </h3>
-                <p class="m-0 text-[14px] leading-[1.6]" style="color: var(--text-secondary);">
-                  {card.desc}
-                </p>
+        <div class="mx-auto max-w-[1440px] px-0 md:px-20">
+          <div class="border-x" style="border-color: #1e293b;">
+            <div
+              class="flex flex-wrap items-end justify-between gap-4 border-b px-5 py-9 md:px-11"
+              style="border-color: #1e293b;"
+            >
+              <div class="flex flex-col gap-1.5">
+                <span class="font-mono-code text-[11px] font-semibold tracking-[0.07em]" style="color: #60a5fa;">
+                  {isVi
+                    ? 'BẰNG CHỨNG THỰC THI // HOOKS CƠ HỌC · /RESUME 0-LLM · CẬP NHẬT 3-WAY HASH'
+                    : 'RUNTIME PROOF // MECHANICAL HOOKS · 0-LLM /RESUME · 3-WAY HASH UPDATES'}
+                </span>
+                <h2
+                  class="font-display m-0 text-[24px] font-semibold leading-[1.18] tracking-[-0.02em] md:text-[28px]"
+                  style="color: #f8fafc;"
+                >
+                  {isVi
+                    ? 'Thực thi bằng script trên đĩa, không trông chờ lời hứa trong prompt.'
+                    : 'Enforced by scripts on disk, not hopeful system prompts.'}
+                </h2>
               </div>
-            ))}
+              <span class="font-mono-code text-[11px] font-semibold" style="color: #34d399;">
+                {isVi ? '0 THƯ VIỆN NGOÀI' : 'ZERO EXTERNAL DEPENDENCIES'}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3">
+              {evidenceCols.map((col, idx) => (
+                <div
+                  class="flex flex-col justify-between gap-4 border-b px-6 py-7 lg:border-b-0 md:px-8"
+                  style={
+                    idx < 2
+                      ? 'border-color: #1e293b; border-right: 1px solid #1e293b;'
+                      : 'border-color: #1e293b;'
+                  }
+                >
+                  <div class="flex flex-col gap-3">
+                    <span class="font-mono-code text-[10.5px] font-semibold" style={`color: ${col.accent};`}>
+                      {col.eyebrow}
+                    </span>
+                    <h3 class="font-display m-0 text-[18px] font-semibold" style="color: #f8fafc;">
+                      {col.title}
+                    </h3>
+                    <pre
+                      class="font-mono-code m-0 overflow-x-auto border px-4 py-3.5 text-[11px] leading-[1.6]"
+                      style="background-color: #07090d; border-color: #1e293b; color: #e2e8f0;"
+                    ><code>{col.code}</code></pre>
+                  </div>
+                  <p class="m-0 text-[12.5px] leading-[1.5]" style="color: #94a3b8;">
+                    {col.foot}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
     </main>
 
-    <footer class="w-full" style="background-color: var(--bg-canvas);">
-      <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-5 py-9 md:px-20">
-        <div class="flex flex-col gap-1">
-          <span class="font-display text-[15px] font-semibold" style="color: var(--text-primary);">
+    <footer class="w-full" style="background-color: var(--bg-surface);">
+      <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-5 py-8 md:px-20">
+        <div class="flex flex-col gap-0.5">
+          <span class="font-display text-[14px] font-semibold" style="color: var(--text-primary);">
             Universal Agents Workflow (UAW) · {UAW_VERSION}
           </span>
           <span class="font-mono-code text-[11px]" style="color: var(--text-muted);">
             {isVi
               ? 'Chuẩn mở theo agentskills.io · Giấy phép MIT · ahauy/universal-agents-workflow'
-              : 'Open standard aligned with agentskills.io · MIT License · ahauy/universal-agents-workflow'}
+              : 'agentskills.io open standard · MIT License · ahauy/universal-agents-workflow'}
           </span>
         </div>
 
