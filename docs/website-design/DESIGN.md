@@ -1,6 +1,6 @@
 ---
 project: "Universal Agents Workflow (UAW) — Showcase & Docs Website"
-status: "SIGNED-OFF v1.0"
+status: "SIGNED-OFF v1.1"
 updated: "2026-12-30"
 version_ref: "v1.3.0"
 pencil_file: "docs/website-design/uaw-website.pen"
@@ -79,8 +79,8 @@ All three font families ship with full Latin and Vietnamese diacritic sets.
 
 ## 5. Motion, Spacing & Anti-Slop Invariants
 
-- **Grid & Radius:** `1440px` desktop artboard, `1200px` centered content rail (Landing), `1440px` full-bleed 3-column shell (Docs: `260px` left sidebar / fluid center / `220px` right TOC). Sharp technical corners: `4px` badges/inputs, `6px` buttons/cards, `8px` interactive console frames.
-- **Hairline Separation:** Sections separated by full-width `1px solid var(--border-hairline)` rules with subtle Swiss blueprint index labels (`01 // INSTALL`, `02 // ARCHITECTURE`, `03 // TWO-LANE ENGINE`).
+- **Grid & Radius:** `1440px` desktop artboard with a continuous `1280px` ruled drafting sheet (`border-x: 1px solid var(--border-strong)`). Sharp Swiss Blueprint corners: `0px` on all structural regions, panels, tables, and grid cells; `2px` max on interactive buttons and active inputs. Zero nested floating rounded cards.
+- **Hairline Separation & Contrast Break:** Sections separated by flush `1px` structural grid rules (no repetitive eyebrow pills or stock icons), broken intentionally by a full-width `#0F172A` Dark Technical Evidence Band showcasing real hook interception, 5-source `/resume` disk state, and 3-Way Hash protection.
 - **Stable Outer Anchor:** Never attach `:hover` to elements translating on Y. Keep buttons/cards stationary; use crisp border-color transitions (`140ms cubic-bezier(0.2, 0, 0, 1)`) and background tint shifts.
 - **Reduced Motion:** `prefers-reduced-motion: reduce` disables all transitions except instant opacity/color swaps.
 - **Anti-Slop Exclusions:** Zero multi-color purple/cyan gradients, zero glassmorphism blur cards, zero floating neon orbs, zero fabricated star counts/testimonials/pricing tiers, zero generic 3-equal-icon marketing cards.
