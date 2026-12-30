@@ -55,5 +55,5 @@ Use when the question is about **layout, structure, or feel**.
 ## When NOT to use
 
 - The decision is already settled → just implement.
-- The question is "does the user want X" → use `to-questionnaire` instead.
+- The question is "does the user want X" → use `grilling` (Async Questionnaire Mode) instead.
 - It would take real effort to build → prototype the *shape*, not the *whole*.

@@ -91,7 +91,7 @@ Every decision ticket falls into one of two operational modes:
 | **`grilling`**      | **HITL** (Human in the loop) | Resolving product preferences, business rules, or user experience trade-offs with the user. | `grilling`, `wait-what`       |
 | **`prototype`**     | **AFK** / **HITL**           | Building a throwaway spike or UI variant to see and feel the decision before committing.    | `prototype`                   |
 | **`research`**      | **AFK** (Autonomous)         | Inspecting libraries, benchmarks, API limits, or legacy code.                               | `codebase-design`, web search |
-| **`questionnaire`** | **Async**                    | Drafting a markdown questionnaire for external teams or stakeholders.                       | `to-questionnaire`            |
+| **`questionnaire`** | **Async**                    | Drafting a markdown questionnaire for external teams or stakeholders.                       | `grilling` (Async mode)       |
 
 ---
 
@@ -107,4 +107,4 @@ Every decision ticket falls into one of two operational modes:
    - Close the ticket.
    - Move it to "Decisions Made So Far" on the Map.
    - Check if downstream tickets in "Fog of War" are now unblocked; promote them to the Frontier.
-5. **Handoff**: When the Frontier is empty and the path to Destination is 100% clear, close the map and hand off to `intake-classifier` for the BA checkpoint and lane decision. Only Full with a signed-off baseline proceeds to `technical-spec`; a clear map alone grants no gate approval.
+5. **Handoff**: When the Frontier is empty and the path to Destination is 100% clear, close the map and hand off to `intake-classifier` for the BA checkpoint and lane decision. Only Full with a signed-off baseline proceeds to `technical-planning`; a clear map alone grants no gate approval.

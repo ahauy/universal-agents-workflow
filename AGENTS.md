@@ -31,11 +31,11 @@ Deep detail lives in `.agents/docs/` and is read on demand, not at session start
 | # | Step | Entry skill | Exit gate |
 | --- | --- | --- | --- |
 | 1 | BA checkpoint → pick lane | `intake-classifier` | Fast (default) or Full (trigger) |
-| 2 | Domain baseline — **Full lane only** | `elicitation-interview` → `domain-modeling` → `risk-contradiction-scanner` → `spec-writer` → `spec-validator` → `handover` | **Gate 1**: baseline SIGNED-OFF |
-| 3 | Technical plan — **Full lane only** | `technical-spec` → `implementation-plan` → `task-breakdown` → `technical-consistency-review` | **Gate 2**: plan + tasks approved |
-| 3.5 | Scaffold — Full lane, greenfield only | `scaffold-architecture` | blueprint ADR |
-| 4 | TDD implementation | Fast: one context. Full: `implementation-orchestrator` + scoped slices | tests green |
-| 5 | Review | Fast: self-check. Full: `code-reviewer` (+ `ui-ux-reviewer` if UI changed) | **Gate 3**: zero Critical |
+| 2 | Domain baseline — **Full lane only** | `domain-baseline` | **Gate 1**: baseline SIGNED-OFF |
+| 3 | Technical plan — **Full lane only** | `technical-planning` | **Gate 2**: plan + tasks approved |
+| 3.5 | Scaffold — Full lane, greenfield only | `technical-planning` (blueprint scaffold) | blueprint ADR |
+| 4 | TDD implementation | Fast: one context. Full: `implementation-orchestrator` + `slice-implementer` | tests green |
+| 5 | Review | Fast: self-check. Full: `code-reviewer` (includes UI pass if UI changed) | **Gate 3**: zero Critical |
 | 6 | Docs — **Full lane only** | `technical-documentation` | feature README indexed |
 | 7 | Code delivery (user-triggered) | `/command-git-push` | commits pushed; no deployment claim |
 
@@ -55,9 +55,9 @@ Two names that are easy to confuse:
   Audience documents (BRD / PRD / SRS / user stories) are **rendered** from it only
   when a real external audience exists — never authored separately.
 - `spec.md` — **how** (DTOs, contracts, schema). Written in Step 3 by
-  `technical-spec`. Never write it from Step 2.
+  `technical-planning`. Never write it from Step 2.
 
-Note: `handover` (BA exit gate) ≠ `handoff` (session compaction).
+Note: `handover` (BA exit gate in `domain-baseline`) ≠ `handoff` (session compaction).
 
 ---
 
@@ -139,13 +139,11 @@ This is the highest-leverage rule in the framework. Context is the scarce resour
 
 Reference index (consult by situation, not by reading all of it):
 
-- Skill catalog → `.agents/SKILLS.md`
-- Skill → path lookup: `.agents/docs/skill-matrix.md`
-- Token cost of context, skills, MCP, hooks: `.agents/docs/token-budget.md`
-- "Which skill do I need?" symptom index: `.agents/docs/failure-modes.md`
-- Large file → which section to jump to: `.agents/docs/reading-map.md`
-- Using this template in another agent/IDE: `.agents/docs/harness-compatibility.md`
-- Step-by-step walkthrough: `.agents/docs/workflow-step-by-step.md`
+- Skill catalog & symptom routing → `.agents/SKILLS.md`
+- Step-by-step pipeline & gates → `.agents/docs/pipeline-detail.md`
+- Selected release & production boundaries → `.agents/docs/production-lifecycle.md`
+- Safe 3-Way Hash updates & preservation → `.agents/docs/smart-update-guide.md`
+- Harness adapters, token budget & hook latency → `.agents/docs/harness-compatibility.md`
 
 ---
 
@@ -229,5 +227,5 @@ hairline borders, explicit type hierarchy, stable outer anchor for hover physics
 
 Distribution uses `install.sh` or `install.ps1` to download local framework files.
 Read and edit artifacts directly, following their immutability and sign-off rules.
-Use the `spec-validator` skill from `.agents/SKILLS.md` for evidence-based review;
+Use the `domain-baseline` skill from `.agents/SKILLS.md` for evidence-based review;
 it is an agent workflow, not an executable compliance certification.

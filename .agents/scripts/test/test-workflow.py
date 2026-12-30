@@ -6,7 +6,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
 LIBRARY = ROOT / ".agents/skill-library/engineering"
-NATIVE = ("technical-spec", "implementation-plan", "task-breakdown", "technical-consistency-review")
+NATIVE = ("domain-baseline", "technical-planning")
 LEGACY = ("specify", "plan", "tasks", "analyze", "clarify", "checklist", "implement", "converge", "constitution", "taskstoissues")
 RETIRED = tuple('speckit-' + name for name in LEGACY) + (
     'ponytail-gain', 'ponytail-help', 'ponytail-audit', 'route', 'frontend-design', 'ui-taste-pro', 'setup-workspace',
@@ -14,7 +14,12 @@ RETIRED = tuple('speckit-' + name for name in LEGACY) + (
     'command-user-guide', 'git-workflow', 'docker-patterns', 'api-design', 'frontend-a11y',
     'e2e-testing', 'postgres-patterns', 'gap-analysis', 'improve-codebase-architecture',
     'wizard', 'retro',
-    'liquid-glass-design', 'react-rules', 'frontend-patterns', 'prisma-patterns', 'nestjs-patterns')
+    'liquid-glass-design', 'react-rules', 'frontend-patterns', 'prisma-patterns', 'nestjs-patterns',
+    'elicitation-interview', 'domain-modeling', 'risk-contradiction-scanner', 'spec-writer',
+    'spec-validator', 'handover', 'technical-spec', 'implementation-plan', 'task-breakdown',
+    'technical-consistency-review', 'scaffold-architecture', 'design-taste-frontend',
+    'design-taste-product', 'motion-design', 'ui-design-review', 'to-questionnaire',
+    'setup-deep-modules', 'user-guide', 'setup-subagents')
 
 
 class WorkflowStructure(unittest.TestCase):
@@ -24,20 +29,23 @@ class WorkflowStructure(unittest.TestCase):
             self.assertTrue(p.is_file(), str(p))
             self.assertRegex(p.read_text(), rf"(?m)^name:\s*[\"']?{re.escape(name)}[\"']?\s*$")
         names = []
-        for parent in (ROOT / ".agents/skills", ROOT / ".agents/skill-library"):
-            for p in parent.glob("*/*/SKILL.md"):
-                match = re.search(r"(?m)^name:\s*[\"']?([^\"'\n]+?)[\"']?\s*$", p.read_text())
-                self.assertIsNotNone(match, str(p))
-                names.append(match.group(1))
+        skill_files = list((ROOT / ".agents/skills").glob("*/SKILL.md")) + list((ROOT / ".agents/skill-library").glob("*/*/SKILL.md"))
+        for p in skill_files:
+            match = re.search(r"(?m)^name:\s*[\"']?([^\"'\n]+?)[\"']?\s*$", p.read_text())
+            self.assertIsNotNone(match, str(p))
+            names.append(match.group(1))
         self.assertEqual(len(names), len(set(names)), "Duplicate discoverable skill identities")
-        self.assertEqual(len(names), 39)
+        self.assertEqual(len(names), 23)
         self.assertIn('wait-what', names)
-        self.assertIn('user-guide', names)
+        self.assertIn('technical-documentation', names)
         self.assertFalse(set(names).intersection(RETIRED))
-        hot_count = len(list((ROOT / ".agents/skills").glob("*/*/SKILL.md")))
+        hot_count = len(list((ROOT / ".agents/skills").glob("*/SKILL.md")))
         cold_count = len(list((ROOT / ".agents/skill-library").glob("*/*/SKILL.md")))
         self.assertEqual(hot_count, 8)
-        self.assertEqual(cold_count, 31)
+        self.assertEqual(cold_count, 15)
+        agents = sorted(p.name for p in (ROOT / ".agents/agents").glob("*.md"))
+        self.assertEqual(agents, ["code-explorer.md", "code-reviewer.md", "slice-implementer.md"])
+        self.assertFalse((ROOT / ".agents/agents/openai.yaml").exists())
 
     def test_planning_has_no_upstream_execution_dependency(self):
         forbidden = re.compile(r"\.specify/scripts/(?:powershell|bash|python)/|specify preset resolve|__SPECKIT_COMMAND_|command:\s*speckit\.")
@@ -50,15 +58,17 @@ class WorkflowStructure(unittest.TestCase):
                 self.assertIsNone(forbidden.search(p.read_text()), str(p.relative_to(ROOT)))
 
     def test_retired_skills_have_no_source_or_catalog_activation(self):
+        self.assertFalse((ROOT / '.agents/skills/engineering').exists())
         for name in RETIRED:
-            self.assertFalse((ROOT / '.agents/skills/engineering' / name).exists(), name)
+            self.assertFalse((ROOT / '.agents/skills' / name).exists(), name)
             for category in ('engineering', 'productivity'):
                 self.assertFalse((LIBRARY.parent / category / name).exists(), name)
             self.assertFalse((ROOT / 'optional-stack-skills/frameworks' / name).exists(), name)
         catalog = json.loads((ROOT / 'optional-stack-skills/catalog.json').read_text())
         self.assertFalse({item['id'] for item in catalog['items']}.intersection(RETIRED))
-        registry = json.loads((ROOT / ".specify/workflows/workflow-registry.json").read_text())
-        self.assertNotIn("speckit", registry.get("workflows", {}))
+        for removed in ('.specify/workflows', '.agents/rules/common', '.agents/models',
+                        '.agents/scripts/detect-models.mjs'):
+            self.assertFalse((ROOT / removed).exists(), removed)
 
 
 if __name__ == "__main__":

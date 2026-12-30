@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "budgets": {
     "maxHotSkills": 12,
-    "expectedTotalSkills": 39,
+    "expectedTotalSkills": 23,
     "expectedHotSkills": 8,
-    "expectedColdSkills": 31,
+    "expectedColdSkills": 15,
     "maxHotFrontmatterTokens": 600,
     "maxAgentsMdTokens": 3200,
     "trimSkillLinesThreshold": 320,
@@ -32,7 +32,26 @@
     "react-rules",
     "frontend-patterns",
     "prisma-patterns",
-    "nestjs-patterns"
+    "nestjs-patterns",
+    "elicitation-interview",
+    "domain-modeling",
+    "risk-contradiction-scanner",
+    "spec-writer",
+    "spec-validator",
+    "handover",
+    "technical-spec",
+    "implementation-plan",
+    "task-breakdown",
+    "technical-consistency-review",
+    "scaffold-architecture",
+    "design-taste-frontend",
+    "design-taste-product",
+    "motion-design",
+    "ui-design-review",
+    "to-questionnaire",
+    "setup-deep-modules",
+    "user-guide",
+    "setup-subagents"
   ],
   "laneScenarios": [
     {
@@ -349,80 +368,80 @@
     },
     {
       "id": "ROUTE-02",
-      "symptom": "Scope is vague with hidden design branches that must be resolved before coding",
+      "symptom": "Scope is vague with hidden design branches or needs an async Markdown questionnaire for a stakeholder",
       "expectedSkill": "grilling",
       "expectedTier": "cold"
     },
     {
       "id": "ROUTE-03",
-      "symptom": "Need AS-IS and TO-BE domain artifacts including RBAC matrix, entity state machine, and ERD",
-      "expectedSkill": "domain-modeling",
+      "symptom": "Run Full-lane Gate 1 elicitation, AS-IS/TO-BE domain modeling, RBAC, state machine, requirements.md, IEEE 29148 validation, and signed-off baseline handover",
+      "expectedSkill": "domain-baseline",
       "expectedTier": "cold"
     },
     {
       "id": "ROUTE-04",
-      "symptom": "Turn completed business analysis into consolidated requirements.md with REQ and US IDs",
-      "expectedSkill": "spec-writer",
+      "symptom": "Design technical spec.md, implementation plan.md, ordered tasks.md, pre-Gate-2 consistency review, and greenfield architecture scaffold",
+      "expectedSkill": "technical-planning",
       "expectedTier": "cold"
     },
     {
       "id": "ROUTE-05",
-      "symptom": "Requirements need an ISO/IEC/IEEE 29148 quality check and traceability matrix",
-      "expectedSkill": "spec-validator",
+      "symptom": "Design deep module boundaries, service interfaces, clean seams, and wire automated boundary linters",
+      "expectedSkill": "codebase-design",
       "expectedTier": "cold"
     },
     {
       "id": "ROUTE-06",
-      "symptom": "Design technical spec.md for a signed-off Full feature with DTOs and contracts",
-      "expectedSkill": "technical-spec",
-      "expectedTier": "cold"
-    },
-    {
-      "id": "ROUTE-07",
-      "symptom": "Turn a technical spec into a scoped implementation plan with files, dependencies, and risks",
-      "expectedSkill": "implementation-plan",
-      "expectedTier": "cold"
-    },
-    {
-      "id": "ROUTE-08",
-      "symptom": "Break an implementation plan into dependency-ordered tasks.md with parallel boundaries",
-      "expectedSkill": "task-breakdown",
-      "expectedTier": "cold"
-    },
-    {
-      "id": "ROUTE-09",
-      "symptom": "Check existing requirements, spec, plan, and tasks for traceability and contradictions before Gate 2",
-      "expectedSkill": "technical-consistency-review",
-      "expectedTier": "cold"
-    },
-    {
-      "id": "ROUTE-10",
-      "symptom": "Implement an approved Full feature by decomposing into vertical slices and delegating review",
+      "symptom": "Implement an approved Full feature by decomposing into vertical slices and delegating independent review",
       "expectedSkill": "implementation-orchestrator",
       "expectedTier": "cold"
     },
     {
-      "id": "ROUTE-11",
-      "symptom": "Bug reproduced locally but root cause unknown; need structured hypothesis and instrumentation",
+      "id": "ROUTE-07",
+      "symptom": "Bug reproduced locally with unknown root cause; run gated hypothesis, instrumentation, and regression test diagnosis",
       "expectedSkill": "diagnosing-bugs",
       "expectedTier": "cold"
     },
     {
-      "id": "ROUTE-12",
-      "symptom": "Over-engineered diff and bloated repo; identify speculative abstractions to delete",
+      "id": "ROUTE-08",
+      "symptom": "Resolve an in-progress git merge or rebase conflict hunk-by-hunk traced to each side's commit intent",
+      "expectedSkill": "resolving-merge-conflicts",
+      "expectedTier": "cold"
+    },
+    {
+      "id": "ROUTE-09",
+      "symptom": "Build or review anti-slop frontend or product UI with 4 UX states, typography, motion physics, and WCAG accessibility",
+      "expectedSkill": "design-taste",
+      "expectedTier": "cold"
+    },
+    {
+      "id": "ROUTE-10",
+      "symptom": "Over-engineered diff and bloated repo; identify speculative abstractions and dead flexibility to delete",
       "expectedSkill": "ponytail-review",
       "expectedTier": "cold"
     },
     {
-      "id": "ROUTE-13",
-      "symptom": "Need an architecture doc or sequence diagram following Diataxis technical documentation standards",
+      "id": "ROUTE-11",
+      "symptom": "Write or update architecture docs, sequence diagrams, API references, or concise plain-language end-user guides",
       "expectedSkill": "technical-documentation",
       "expectedTier": "cold"
     },
     {
+      "id": "ROUTE-12",
+      "symptom": "Verify completion against Fast or Full lane acceptance criteria, automated checks, and zero Critical findings before merge",
+      "expectedSkill": "verification-before-completion",
+      "expectedTier": "cold"
+    },
+    {
+      "id": "ROUTE-13",
+      "symptom": "Plan a large ambiguous multi-session effort as a shared map of decision tickets on an issue tracker",
+      "expectedSkill": "wayfinder",
+      "expectedTier": "cold"
+    },
+    {
       "id": "ROUTE-14",
-      "symptom": "Need a concise plain-language user guide for end users from confirmed behavior",
-      "expectedSkill": "user-guide",
+      "symptom": "Wrap up and compact current session context, in-flight work, decisions, and next actions into a handoff document",
+      "expectedSkill": "handoff",
       "expectedTier": "cold"
     },
     {

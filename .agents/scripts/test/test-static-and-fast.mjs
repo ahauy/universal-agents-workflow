@@ -37,7 +37,7 @@ function createValidFrameworkFixture(t) {
       {
         id: "demo-skill",
         target_type: "skill",
-        source_path: ".agents/skills/engineering/demo",
+        source_path: ".agents/skills/demo",
       },
       {
         id: "demo-mcp",
@@ -61,8 +61,12 @@ function createValidFrameworkFixture(t) {
   );
   writeFixtureFile(dir, ".agents/scripts/hooks/ok.js", "module.exports = {};\n");
   writeFixtureFile(dir, ".agents/scripts/sample.py", "def ok():\n    return 1\n");
-  writeFixtureFile(dir, ".agents/skills/engineering/demo/SKILL.md", "# Demo\nSee `[ignored](missing.md)`.\n");
-  writeFixtureFile(dir, ".agents/SKILLS.md", "| `demo` | `.agents/skills/engineering/demo/SKILL.md` |\n");
+  writeFixtureFile(
+    dir,
+    ".agents/skills/demo/SKILL.md",
+    "---\nname: demo\ndescription: \"Demo hot skill for check-framework fixture.\"\n---\n# Demo\nSee `[ignored](missing.md)`.\n",
+  );
+  writeFixtureFile(dir, ".agents/SKILLS.md", "| `demo` | `.agents/skills/demo/SKILL.md` |\n");
   writeFixtureFile(dir, "AGENTS.md", "See [skills](.agents/SKILLS.md).\n");
   writeFixtureFile(dir, "install.sh", "#!/usr/bin/env bash\necho ok\n");
   return dir;
@@ -155,6 +159,53 @@ test("check-framework.mjs detects catalog byte mismatch", (t) => {
   const { status, report } = runCheck(dir);
   assert.equal(status, 1);
   assert.ok(report.violations.some((v) => v.check === "catalog"));
+});
+
+test("check-framework.mjs detects nested hot category dir in skill-discovery", (t) => {
+  const dir = createValidFrameworkFixture(t);
+  writeFixtureFile(
+    dir,
+    ".agents/skills/engineering/nested/SKILL.md",
+    "---\nname: nested\ndescription: \"Nested skill.\"\n---\n# Nested\n",
+  );
+  const { status, report } = runCheck(dir);
+  assert.equal(status, 1);
+  assert.ok(report.violations.some((v) => v.check === "skill-discovery" && v.message.includes("not discoverable")));
+});
+
+test("check-framework.mjs detects non-standard frontmatter key in skill-discovery", (t) => {
+  const dir = createValidFrameworkFixture(t);
+  writeFixtureFile(
+    dir,
+    ".agents/skills/demo/SKILL.md",
+    "---\nname: demo\ndescription: \"Demo.\"\ntriggers:\n  - \"/demo\"\n---\n# Demo\n",
+  );
+  const { status, report } = runCheck(dir);
+  assert.equal(status, 1);
+  assert.ok(report.violations.some((v) => v.check === "skill-discovery" && v.message.includes("triggers")));
+});
+
+test("check-framework.mjs detects write hook matcher missing write_file or edit_file", (t) => {
+  const dir = createValidFrameworkFixture(t);
+  writeFixtureFile(dir, ".agents/scripts/hooks/secret-leak-blocker.js", "module.exports = {};\n");
+  writeFixtureFile(
+    dir,
+    ".agents/hooks.json",
+    JSON.stringify({
+      "secret-leak-blocker": {
+        PreToolUse: [
+          {
+            matcher: "write_to_file|replace_file_content",
+            hooks: [{ type: "command", command: "node scripts/hooks/secret-leak-blocker.js" }],
+          },
+        ],
+      },
+    }),
+  );
+  const { status, report } = runCheck(dir);
+  assert.equal(status, 1);
+  assert.ok(report.violations.some((v) => v.check === "hook-matchers" && v.message.includes("write_file")));
+  assert.ok(report.violations.some((v) => v.check === "hook-matchers" && v.message.includes("edit_file")));
 });
 
 test("run-command-dispatcher.js blocks unsafe commands across Antigravity and Claude Code", (t) => {

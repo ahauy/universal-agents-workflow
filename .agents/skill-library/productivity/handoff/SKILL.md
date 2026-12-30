@@ -18,7 +18,7 @@ metadata:
 > **NOT to be confused with `handover`:**
 >
 > - `handoff` (this skill) = **Data Plane** session compactor for transferring state and immediate next steps to another agent context.
-> - `handover` = **Control Plane** (Stage 8 of BA Pipeline) formal sign-off gate for the Domain Decision Baseline before coding begins.
+> - Gate 1 handover (`domain-baseline` Stage 6) = **Control Plane** formal sign-off gate for the Domain Decision Baseline before coding begins.
 
 ---
 

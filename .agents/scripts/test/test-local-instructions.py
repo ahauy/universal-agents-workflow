@@ -7,8 +7,8 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
-SETUP = ROOT / '.agents/skills/engineering/command-skill-setup/SKILL.md'
-WORKSPACE = ROOT / '.agents/skills/engineering/command-skill-setup/references/onboarding.md'
+SETUP = ROOT / '.agents/skills/command-skill-setup/SKILL.md'
+WORKSPACE = ROOT / '.agents/skills/command-skill-setup/references/onboarding.md'
 VERIFY = ROOT / '.agents/skill-library/engineering/verification-before-completion/SKILL.md'
 
 
@@ -40,8 +40,15 @@ class LocalInstructionsTests(unittest.TestCase):
         self.assertNotIn('Before running any test suite', text)
 
     def test_instruction_relative_links_resolve_in_source(self):
-        paths = [SETUP, WORKSPACE, ROOT / '.agents/docs/harness-compatibility.md',
-                 ROOT / '.agents/docs/token-budget.md']
+        paths = [
+            SETUP,
+            WORKSPACE,
+            VERIFY,
+            ROOT / '.agents/docs/harness-compatibility.md',
+            ROOT / '.agents/docs/pipeline-detail.md',
+            ROOT / '.agents/docs/production-lifecycle.md',
+            ROOT / '.agents/docs/smart-update-guide.md',
+        ]
         for path in paths:
             self.assert_links(path)
 

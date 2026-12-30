@@ -2,7 +2,7 @@
 /**
  * PostToolUse Hook - Immediate Code & Design Quality Checker
  *
- * Runs after file modification tools (`write_to_file`, `replace_file_content`, `multi_replace_file_content`).
+ * Runs after file modification tools (`write_file`, `edit_file`, `write_to_file`, `replace_file_content`, `multi_replace_file_content`).
  * Immediately analyzes the newly edited file for:
  * 1. Monorepo & AGENTS.md architectural rules (File < 800 lines, immutable patterns).
  * 2. TypeScript anti-patterns (`any` usage, ts-ignore, unhandled promise rejections).
@@ -38,6 +38,8 @@ function extractTargetFilePath(input) {
   const toolCall = input.toolCall || {};
   const args = toolCall.args || {};
   return (
+    args.Path ||
+    args.AbsolutePath ||
     args.TargetFile ||
     args.target_file ||
     args.FilePath ||

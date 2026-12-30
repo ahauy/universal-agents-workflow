@@ -2,18 +2,15 @@
 invocation: user
 name: implementation-orchestrator
 description: >
-  Use once handover has signed off a feature's baseline and spec
-  (Phase 3 complete) and it's time to write the actual code. Reads the
-  signed-off spec, decomposes it into independent vertical slices, delegates
-  each slice to a scoped subagent (or an isolated session when subagents
-  aren't available), and routes review to a separate context with no
-  visibility into the implementer's own reasoning. Trigger this whenever the
-  user says "let's implement this", "start coding the feature", "build what
-  we speced", or once baseline.md shows Status: SIGNED-OFF. Do not implement
-  directly from the full spec inside one continuous context — decompose and
-  delegate, or context bloats exactly the way splitting BA from code was
-  meant to prevent. Do not begin implementation at all if the baseline is
-  still DRAFT — that's handover's gate, not this skill's to override.
+  Use once `domain-baseline` has signed off a feature's baseline (Gate 1) and
+  `technical-planning` has approved `plan.md` + `tasks.md` (Gate 2) and it's time
+  to write the actual code. Reads the signed-off spec, decomposes it into
+  independent vertical slices, delegates each slice to `slice-implementer`
+  (or an isolated session when subagents aren't available), and routes review to
+  a separate `code-reviewer` context with no visibility into the implementer's
+  own reasoning. Trigger whenever the user says "let's implement this", "start
+  coding the feature", or once `baseline.md` shows `Status: SIGNED-OFF` and Gate 2
+  is approved. Do not begin implementation if `baseline.md` is still DRAFT.
 ---
 
 # Implementation Orchestrator
@@ -36,7 +33,7 @@ conventions it reuses.
 
 ## 1. Confirm the requirements baseline (Lane-Aware Gate)
 
-- **Full lane (this skill's only entry)**: Read `baseline.md`. If `Status` is not `SIGNED-OFF`, stop and send the user back to `handover`.
+- **Full lane (this skill's only entry)**: Read `baseline.md`. If `Status` is not `SIGNED-OFF`, stop and send the user back to `domain-baseline` (Gate 1).
 - Verify `plan.md` and `tasks.md` have explicit user approval (Gate 2), with technical consistency reviewed after all artifacts exist.
 - **Fast lane**: this skill does not run. Return control — the current context establishes the BA checkpoint, then implements confirmed AC and `test-plan.md` (if any). Slicing a Fast-lane task is a process bug.
 
@@ -110,14 +107,14 @@ It must **not** receive the implementer's reasoning, chat history, or
 "deviations" explanations — reviewing with that context present just
 reproduces the implementer's own blind spots. Prompt the reviewer to be
 adversarial: assume something is wrong and look for it, the same posture
-`spec-validator` takes toward the spec itself. Enforce the 4 stopping rules:
+`domain-baseline` Stage 5 takes toward the spec itself. Enforce the 4 stopping rules:
 
 1. **Round Cap**: Track review iteration count (`Round 1`, `Round 2`, `Round 3`).
 2. **Incremental Scope (Rounds 2+)**: Inspect only the newly touched diff — never re-audit untouched code.
-3. **Grouped Findings**: Categorize by Security, Spec Fidelity, Reliability, Architecture, and Lean.
+3. **Grouped Findings**: Categorize by Security, Spec Fidelity, Reliability, Architecture, Lean, and UI Design.
 4. **Resolution Tracking**: Deduplicate and classify previous items as `[RESOLVED]`, `[STILL OPEN]`, `[NEW]`, or `[ACCEPTED]`. Never re-report closed bugs.
 
-- **UI-layer slices**: invoke `ui-design-review` to audit rendered visual hierarchy, UX states (empty/loading/error), a11y, i18n resilience, and anti-slop rules, recording into `implementation/ui-review-report.md` (a FAIL here blocks overall slice approval).
+- **UI-layer slices**: `code-reviewer` runs Pass D using `design-taste` (`references/motion-and-review.md`) to audit visual hierarchy, 4 UX states (empty/loading/error/success), WCAG AA a11y, i18n resilience, motion physics, and anti-slop rules (a FAIL here blocks overall slice approval).
 
 Record in `implementation/review-report.md`:
 

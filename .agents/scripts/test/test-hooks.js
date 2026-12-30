@@ -114,6 +114,36 @@ console.log("\n# secret-leak-blocker.js");
       code_content: clean,
     }).denied,
   );
+  const dynamicSecret = `const k = '${"AKIA" + "B".repeat(16)}';\n`;
+  check(
+    "antigravity write_file (Path/Content) blocks hardcoded secret",
+    runAntigravity("secret-leak-blocker.js", "write_file", {
+      Path: "src/config.js",
+      Content: dynamicSecret,
+    }).denied,
+  );
+  check(
+    "antigravity edit_file (Edits[].Replacement) blocks hardcoded secret",
+    runAntigravity("secret-leak-blocker.js", "edit_file", {
+      Path: "src/config.js",
+      Edits: [{ Target: "old", Replacement: dynamicSecret }],
+    }).denied,
+  );
+  check(
+    "antigravity edit_file (Replacement) blocks hardcoded secret",
+    runAntigravity("secret-leak-blocker.js", "edit_file", {
+      Path: "src/config.js",
+      Target: "old",
+      Replacement: dynamicSecret,
+    }).denied,
+  );
+  check(
+    "antigravity write_file allows clean content",
+    !runAntigravity("secret-leak-blocker.js", "write_file", {
+      Path: "src/config.js",
+      Content: clean,
+    }).denied,
+  );
 }
 
 console.log("\n# block-no-verify.js");
@@ -166,6 +196,24 @@ console.log("\n# config-protection.js");
       "config-protection.js",
       "write_to_file",
       { target_file: "biome.json", code_content: '{"rules":"off"}' },
+      SANDBOX,
+    ).denied,
+  );
+  check(
+    "antigravity write_file (Path) blocks protected config",
+    runAntigravity(
+      "config-protection.js",
+      "write_file",
+      { Path: "biome.json", Content: '{"rules":"off"}' },
+      SANDBOX,
+    ).denied,
+  );
+  check(
+    "antigravity edit_file (Path) blocks protected config",
+    runAntigravity(
+      "config-protection.js",
+      "edit_file",
+      { Path: "biome.json", Target: "{}", Replacement: '{"rules":"off"}' },
       SANDBOX,
     ).denied,
   );

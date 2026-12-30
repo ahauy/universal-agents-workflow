@@ -290,6 +290,87 @@ function checkSkillOrphans(root) {
   return violations;
 }
 
+const SKILL_FRONTMATTER_KEYS = new Set(["name", "description", "license", "compatibility", "metadata", "allowed-tools"]);
+const SKILL_NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function readSkillFrontmatter(file) {
+  const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(fs.readFileSync(file, "utf8"));
+  if (!match) return null;
+  const lines = match[1].split(/\r?\n/);
+  const keys = lines.map((l) => /^([A-Za-z0-9_-]+):/.exec(l)).filter(Boolean).map((m) => m[1]);
+  const field = (key) => {
+    const start = lines.findIndex((l) => l.startsWith(`${key}:`));
+    if (start === -1) return "";
+    const parts = [lines[start].slice(key.length + 1)];
+    for (let i = start + 1; i < lines.length && !/^[A-Za-z0-9_-]+:/.test(lines[i]); i += 1) parts.push(lines[i]);
+    return parts.join(" ").replace(/\s+/g, " ").trim().replace(/^[>|]-?\s*/, "").replace(/^"(.*)"$/, "$1").replace(/^'(.*)'$/, "$1");
+  };
+  return { keys, name: field("name"), description: field("description") };
+}
+
+/** Harnesses (Antigravity, Codex, Gemini CLI, Claude Code) only scan `.agents/skills/<name>/SKILL.md`. */
+function checkSkillDiscovery(root) {
+  const violations = [];
+  const base = path.join(root, ".agents", "skills");
+  if (!fs.existsSync(base)) return violations;
+  for (const entry of fs.readdirSync(base, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const rel = `.agents/skills/${entry.name}`;
+    const file = path.join(base, entry.name, "SKILL.md");
+    if (!fs.existsSync(file)) {
+      violations.push(`not discoverable (nested/category dir without SKILL.md): ${rel}`);
+      continue;
+    }
+    const fm = readSkillFrontmatter(file);
+    if (!fm) {
+      violations.push(`${rel}/SKILL.md has no YAML frontmatter`);
+      continue;
+    }
+    if (fm.name !== entry.name) violations.push(`${rel}: name "${fm.name}" must equal directory name`);
+    if (!SKILL_NAME_RE.test(fm.name) || fm.name.length > 64) violations.push(`${rel}: invalid skill name "${fm.name}"`);
+    if (!fm.description || fm.description.length > 1024) violations.push(`${rel}: description must be 1..1024 chars (got ${fm.description.length})`);
+    for (const key of fm.keys) {
+      if (!SKILL_FRONTMATTER_KEYS.has(key)) violations.push(`${rel}: frontmatter key "${key}" is not in the Agent Skills standard (move it under metadata)`);
+    }
+  }
+  return violations;
+}
+
+const WRITE_HOOK_RE = /secret-leak-blocker|config-protection|auto-format-on-edit|post-edit-quality-check|prisma-safety-guard/;
+
+/** Write-side guards must match the current Antigravity edit tools, not only legacy names. */
+function checkHookMatchers(root) {
+  const violations = [];
+  const hooksPath = path.join(root, ".agents", "hooks.json");
+  if (!fs.existsSync(hooksPath)) return violations;
+  let config;
+  try {
+    config = readJsonFile(hooksPath);
+  } catch {
+    return violations; // checkHooks reports invalid JSON
+  }
+  for (const [hookName, spec] of Object.entries(config)) {
+    if (!isPlainObject(spec)) continue;
+    for (const event of ["PreToolUse", "PostToolUse"]) {
+      for (const group of Array.isArray(spec[event]) ? spec[event] : []) {
+        const commands = extractEntryCommands(group).join(" ");
+        if (!WRITE_HOOK_RE.test(commands) || group.matcher === undefined) continue;
+        let re;
+        try {
+          re = new RegExp(`^(?:${group.matcher})$`);
+        } catch {
+          violations.push(`${hookName}.${event}: matcher is not a valid regex`);
+          continue;
+        }
+        for (const tool of ["write_file", "edit_file"]) {
+          if (!re.test(tool)) violations.push(`${hookName}.${event}: matcher "${group.matcher}" does not match ${tool}`);
+        }
+      }
+    }
+  }
+  return violations;
+}
+
 function checkJsSyntax(root, scriptsDir) {
   const violations = [];
   const jsFiles = walkFiles(scriptsDir, (full) => JS_EXTS.has(path.extname(full)));
@@ -339,6 +420,8 @@ export function runFrameworkChecks(rootInput = process.cwd()) {
     { name: "hooks", violations: checkHooks(root) },
     { name: "markdown-links", violations: checkMarkdownLinks(root) },
     { name: "skill-orphans", violations: checkSkillOrphans(root) },
+    { name: "skill-discovery", violations: checkSkillDiscovery(root) },
+    { name: "hook-matchers", violations: checkHookMatchers(root) },
     { name: "syntax", violations: checkSyntax(root) },
   ];
   const allViolations = checks.flatMap((c) =>

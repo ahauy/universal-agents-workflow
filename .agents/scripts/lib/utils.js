@@ -207,6 +207,8 @@ function extractTargetFilePath(input) {
   const toolCall = input?.toolCall || {};
   const args = toolCall.args || {};
   return (
+    args.Path ||
+    args.AbsolutePath ||
     args.TargetFile ||
     args.target_file ||
     args.FilePath ||
@@ -227,13 +229,23 @@ function extractCommandLine(input) {
 
 /**
  * Extract content payload from write/replace tool calls.
- * Handles Antigravity field names plus Claude Code (content / new_string).
+ * Handles current Antigravity (`write_file`, `edit_file`), legacy Antigravity,
+ * and Claude Code (`content`, `new_string`, `edits`) field names.
  */
 function extractToolContent(input) {
   const toolCall = input?.toolCall || {};
   const args = toolCall.args || {};
   let content = "";
 
+  // Current Antigravity: write_file -> Content, edit_file -> Replacement / Edits[].Replacement
+  if (args.Content) content += args.Content + "\n";
+  if (args.Replacement) content += args.Replacement + "\n";
+  if (Array.isArray(args.Edits)) {
+    for (const chunk of args.Edits) {
+      if (chunk && chunk.Replacement) content += chunk.Replacement + "\n";
+    }
+  }
+  // Legacy Antigravity
   if (args.CodeContent) content += args.CodeContent + "\n";
   if (args.ReplacementContent) content += args.ReplacementContent + "\n";
   if (Array.isArray(args.ReplacementChunks)) {

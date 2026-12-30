@@ -17,7 +17,13 @@ test('retired tools and utilities have no selectable catalog owner',()=>{
    'frontend-a11y','e2e-testing','postgres-patterns','gap-analysis',
    'improve-codebase-architecture','wizard','retro',
    'liquid-glass-design','react-rules','frontend-patterns',
-   'prisma-patterns','nestjs-patterns']);
+   'prisma-patterns','nestjs-patterns',
+   'elicitation-interview','domain-modeling','risk-contradiction-scanner',
+   'spec-writer','spec-validator','handover','technical-spec',
+   'implementation-plan','task-breakdown','technical-consistency-review',
+   'scaffold-architecture','design-taste-frontend','design-taste-product',
+   'motion-design','ui-design-review','to-questionnaire',
+   'setup-deep-modules','user-guide','setup-subagents']);
  assert.equal(items.some(item=>retired.has(item.id)||item.id.startsWith('speckit-')),false);
 });
 test('catalog maintenance command detects stale mirror and regenerates exact bytes',t=>{

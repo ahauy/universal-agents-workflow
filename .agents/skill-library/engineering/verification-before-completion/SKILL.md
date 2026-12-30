@@ -78,8 +78,8 @@ justify them.
   `docs/features/README.md` (Gate 4).
 - Update affected architecture/algorithm documents only when those behaviors
   changed; preserve accepted ADRs and signed requirements.
-- For UI, reuse existing authorization and confirmed screen evidence. If a guide
-  is required by the approved scope, invoke the text-only `user-guide` through
+- For UI, reuse existing authorization and confirmed screen evidence. If an end-user guide
+  is required by the approved scope, invoke `technical-documentation` (text-only end-user guide section) through
   `.agents/SKILLS.md`; guide production requires no browser capture or app startup. Ask only for a still-missing material
   decision or required authorization; do not repeat an answered confirmation.
 - Append completion evidence to the feature `CHANGELOG.md`; update the requested

@@ -2,7 +2,7 @@
 /**
  * PreToolUse Hook - Config Protection
  *
- * Runs before `write_to_file`, `replace_file_content`, `multi_replace_file_content` in Antigravity.
+ * Runs before `write_file`, `edit_file`, `write_to_file`, `replace_file_content`, `multi_replace_file_content` in Antigravity.
  * Blocks modifications to existing linter, formatter, compiler, and workspace config files.
  * Ensures the agent fixes code defects rather than weakening project configs.
  */
@@ -51,6 +51,8 @@ const PROTECTED_FILES = new Set([
 function extractTargetFilePath(toolCall) {
   const args = toolCall.args || {};
   return (
+    args.Path ||
+    args.AbsolutePath ||
     args.TargetFile ||
     args.target_file ||
     args.FilePath ||

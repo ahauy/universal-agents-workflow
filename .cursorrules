@@ -3,11 +3,13 @@
 
 Before taking action, modifying code, or creating features, read and follow:
 - AGENTS.md
-- GEMINI.md
 - CONTEXT.md
 
+On-demand references:
+- `.agents/SKILLS.md` (skill catalog — read one matching `SKILL.md` on demand)
+- `.agents/docs/pipeline-detail.md` (step-by-step pipeline detail)
+
 Invariants:
-1. Follow the BA checkpoint and Fast/Full lane contract in AGENTS.md §§0–2; Fast runs in one context, Full uses signed-off gates.
-2. For language-specific files (Swift, Go, Rust, Python, TS), utilize specialized rules in .agents/rules/ and, in the Full lane, subagents in .agents/agents/.
-3. Zero AI-slop: clean document canvas, 1px borders, no unrequested gradients.
-4. Never commit or push to git autonomously without explicit user command.
+1. Follow the BA checkpoint and Fast/Full lane contract in AGENTS.md §§0–2; Fast runs in one context, Full uses signed-off gates and the 3 core subagents in `.agents/agents/` (`code-explorer`, `slice-implementer`, `code-reviewer`).
+2. Zero AI-slop: clean document canvas, 1px hairline borders, no unrequested gradients.
+3. Never commit or push to git autonomously without explicit user command.
