@@ -129,13 +129,13 @@ export const GIT_MODES: GitModeSpec[] = [
 ];
 
 export const AI_EDITORS = [
-  { name: 'Antigravity', bridge: 'Native .agents/' },
+  { name: 'Antigravity', bridge: 'Native .agents/ + GEMINI.md' },
   { name: 'Claude Code', bridge: 'CLAUDE.md + .claude/' },
   { name: 'Codex CLI', bridge: 'Native .agents/skills/' },
   { name: 'Cursor IDE', bridge: '.cursor/rules/00-uaw.mdc' },
-  { name: 'Windsurf', bridge: '.windsurf/rules/uaw.md' },
+  { name: 'Windsurf IDE', bridge: '.windsurf/rules/uaw.md' },
   { name: 'GitHub Copilot', bridge: '.github/copilot-instructions.md' },
-  { name: 'Gemini CLI', bridge: 'GEMINI.md + .gemini/' },
+  { name: 'Gemini CLI', bridge: 'GEMINI.md + .gemini/commands/' },
   { name: 'OpenCode', bridge: 'Native AGENTS.md' },
 ];
 
@@ -163,7 +163,7 @@ export const TRIGGERS: TriggerSpec[] = [
       'Large multi-file diffs degrade single-context accuracy. UAW switches to Full Lane, slices work into dependency-ordered vertical tasks, and enables Pass C (Lean / Anti-Overengineering) review.',
     detailVi:
       'Thay đổi lớn dễ làm loãng ngữ cảnh nếu chạy 1 phiên. UAW chuyển lên Full Lane, chia nhỏ theo lát cắt dọc và bật thêm Pass C (rà soát tối giản) tại Gate 3.',
-    entryArtifact: '.specify/features/<slug>/plan.md\nVertical slice tasks.md',
+    entryArtifact: '.specify/features/<slug>/\nplan.md + vertical tasks.md',
     contextPack: 'context-pack.md (<= 150 lines)\nScoped files per slice',
     gateCheck: 'code-reviewer Pass A + B + C\nZero unresolved Critical bugs',
   },
@@ -177,7 +177,7 @@ export const TRIGGERS: TriggerSpec[] = [
       'Requires explicit domain-data modeling, migration rollback steps, and prisma-safety-guard hook enforcement before any schema edit executes.',
     detailVi:
       'Bắt buộc khóa đặc tả dữ liệu, kế hoạch rollback migration và bật khóa bảo vệ prisma-safety-guard trước khi sửa schema.',
-    entryArtifact: 'docs/foundation/02-domain-and-data.md\n+ Feature Delta spec.md',
+    entryArtifact: 'docs/foundation/\n02-domain-and-data.md + delta',
     contextPack: 'ERD delta + rollback plan\nLocked before Layer 1',
     gateCheck: 'Gate 2 Schema approval +\nRollback verification pass',
   },
@@ -191,7 +191,7 @@ export const TRIGGERS: TriggerSpec[] = [
       'When a task touches authentication, authorization matrices, payments, or PII, UAW blocks premature code generation. It creates .specify/features/<slug>/, inherits Gate 0 foundation facts, and locks only the new delta at Gate 1 before technical planning.',
     detailVi:
       'Khi chạm xác thực, ma trận phân quyền, thanh toán hoặc dữ liệu PII, UAW chặn viết code sớm. Hệ thống tạo .specify/features/<slug>/, kế thừa Gate 0 và chốt phần Delta tại Gate 1 trước khi lập kế hoạch kỹ thuật.',
-    entryArtifact: '.specify/features/<slug>/baseline.md\nStatus: SIGNED-OFF v1.0',
+    entryArtifact: '.specify/features/<slug>/\nbaseline.md (SIGNED-OFF v1.0)',
     contextPack: 'context-pack.md (<= 150 lines)\nPassed to slice-implementer',
     gateCheck: 'code-reviewer Pass A (Security)\nZero unresolved Critical bugs',
   },
@@ -219,7 +219,7 @@ export const TRIGGERS: TriggerSpec[] = [
       'A blocked marker [!] indicates unresolved architectural dependencies or open BA questions. UAW resolves and records decisions as ASM-/ADR artifacts before coding.',
     detailVi:
       'Cờ [!] báo hiệu còn phụ thuộc kỹ thuật hoặc câu hỏi nghiệp vụ chưa chốt. UAW gỡ nút thắt và ghi nhận quyết định thành ASM-/ADR trước khi lập trình.',
-    entryArtifact: 'docs/backlog/epics/.../US-*.md\nBlocker resolved & logged',
+    entryArtifact: 'docs/backlog/epics/...\nUS-*.md blocker resolved',
     contextPack: 'Unblocked story shard (~90 LOC)\nLinked ADR / ASM decisions',
     gateCheck: 'Gate 1 Blocker cleared +\nGate 3 Acceptance verified',
   },

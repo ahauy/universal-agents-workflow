@@ -12,23 +12,23 @@ const defaultMode = GIT_MODES[0];
 
 <div
   id="hero-console"
-  class="w-full overflow-hidden rounded-[8px] border"
-  style="background-color: var(--bg-surface); border-color: var(--border-strong);"
+  class="flex h-full w-full flex-col"
+  style="background-color: var(--bg-surface);"
   data-hero-console
   data-lang={lang}
 >
   <div
-    class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"
-    style="background-color: var(--bg-subtle); border-color: var(--border-hairline);"
+    class="flex flex-wrap items-center justify-between gap-2 border-b px-5 md:px-6"
+    style="background-color: var(--bg-canvas); border-color: var(--border-hairline);"
   >
-    <div class="flex items-center gap-1.5" role="tablist" aria-label="Operating System">
+    <div class="flex items-center gap-5" role="tablist" aria-label="Operating System">
       <button
         type="button"
         role="tab"
         aria-selected="true"
         data-os-tab="unix"
-        class="font-mono-code cursor-pointer rounded-[4px] border px-2.5 py-1 text-[11px] font-semibold"
-        style="background-color: var(--bg-surface); border-color: var(--accent-primary); color: var(--accent-primary);"
+        class="font-mono-code -mb-px cursor-pointer border-0 border-b-2 bg-transparent py-3.5 text-[12px] font-semibold"
+        style="border-bottom-color: var(--accent-primary); color: var(--accent-primary);"
       >
         {INSTALL_COMMANDS.unix.label}
       </button>
@@ -37,26 +37,29 @@ const defaultMode = GIT_MODES[0];
         role="tab"
         aria-selected="false"
         data-os-tab="windows"
-        class="font-mono-code cursor-pointer rounded-[4px] border border-transparent px-2.5 py-1 text-[11px] font-medium"
+        class="font-mono-code -mb-px cursor-pointer border-0 border-b-2 border-transparent bg-transparent py-3.5 text-[12px] font-medium"
         style="color: var(--text-muted);"
       >
         {INSTALL_COMMANDS.windows.label}
       </button>
     </div>
-    <span class="font-mono-code text-[10px] font-semibold tracking-wider" style="color: var(--text-muted);">
-      {isVi ? 'CÀI ĐẶT 1 DÒNG' : '1-LINE INSTALLER'}
+    <span class="font-mono-code text-[10px] font-semibold tracking-wider" style="color: var(--text-muted);" data-os-file>
+      INSTALL.SH
     </span>
   </div>
 
-  <div class="flex flex-col gap-2.5 px-4 py-4" style="background-color: var(--bg-terminal);">
+  <div
+    class="flex flex-col gap-2.5 border-b px-5 py-5 md:px-6"
+    style="background-color: var(--bg-terminal); border-color: #1e293b;"
+  >
     <div class="flex items-center justify-between gap-3">
-      <span class="font-mono-code text-[11px]" style="color: #64748b;" data-os-comment>
+      <span class="font-mono-code text-[11px]" style="color: #94a3b8;" data-os-comment>
         {isVi ? INSTALL_COMMANDS.unix.commentVi : INSTALL_COMMANDS.unix.commentEn}
       </span>
       <button
         type="button"
         data-copy-install
-        class="font-mono-code inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[4px] border px-2.5 py-1 text-[11px]"
+        class="font-mono-code inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[2px] border px-2.5 py-1 text-[11px]"
         style="background-color: #1e293b; border-color: #334155; color: #f8fafc;"
       >
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -67,107 +70,93 @@ const defaultMode = GIT_MODES[0];
       </button>
     </div>
 
-    <div class="flex items-start gap-2">
-      <span class="font-mono-code select-none text-[12px] font-semibold" style="color: #60a5fa;" data-os-prompt>$</span>
-      <code
-        class="font-mono-code break-all text-[12px] leading-[1.55]"
-        style="color: #f8fafc;"
-        data-os-command
-      >
-        {INSTALL_COMMANDS.unix.cmd}
-      </code>
+    <div class="overflow-x-auto pb-0.5">
+      <div class="flex items-start gap-2">
+        <span class="font-mono-code select-none text-[12px] font-semibold" style="color: #60a5fa;" data-os-prompt>$</span>
+        <code
+          class="font-mono-code whitespace-pre text-[10.5px] leading-[1.6]"
+          style="color: #f8fafc;"
+          data-os-command
+        >{INSTALL_COMMANDS.unix.cmd.replace(' | ', ' \\\n  | ')}</code>
+      </div>
     </div>
   </div>
 
-  <div class="flex flex-col gap-3.5 p-4" style="background-color: var(--bg-surface);">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <span
-        class="font-mono-code text-[10px] font-semibold tracking-[0.08em]"
-        style="color: var(--text-muted);"
+  <div
+    class="grid grid-cols-2 border-b sm:grid-cols-4"
+    style="background-color: var(--bg-canvas); border-color: var(--border-hairline);"
+    role="tablist"
+    aria-label="Git Modes"
+  >
+    {GIT_MODES.map((m, idx) => (
+      <button
+        type="button"
+        role="tab"
+        aria-selected={idx === 0 ? 'true' : 'false'}
+        data-gm-tab={m.id}
+        class="font-mono-code -mb-px cursor-pointer border-0 border-r border-b-2 px-2.5 py-3 text-center text-[11px] last:border-r-0"
+        style={
+          idx === 0
+            ? 'background-color: var(--bg-surface); border-right-color: var(--border-hairline); border-bottom-color: var(--accent-primary); color: var(--accent-primary); font-weight: 600;'
+            : 'background-color: var(--bg-canvas); border-right-color: var(--border-hairline); border-bottom-color: transparent; color: var(--text-secondary); font-weight: 500;'
+        }
       >
-        {isVi ? 'TƯƠNG TÁC // CHỌN CHẾ ĐỘ QUẢN LÝ GIT' : 'INTERACTIVE // CHOOSE GIT MANAGEMENT MODE'}
-      </span>
+        {`0${idx + 1} ${m.label}`}
+      </button>
+    ))}
+  </div>
+
+  <div
+    class="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4 md:px-6"
+    style="border-color: var(--border-hairline);"
+  >
+    <p class="m-0 max-w-[48ch] text-[12.5px] leading-[1.55]" style="color: var(--text-secondary);" data-gm-summary>
+      {isVi ? defaultMode.summaryVi : defaultMode.summaryEn}
+    </p>
+    <span
+      data-gm-badge
+      class="font-mono-code shrink-0 text-[10px] font-semibold tracking-wider"
+      style="color: var(--status-success);"
+    >
+      {isVi ? defaultMode.badgeVi : defaultMode.badgeEn}
+    </span>
+  </div>
+
+  <div class="grid flex-1 grid-cols-1 sm:grid-cols-2">
+    <div
+      class="flex flex-col gap-1.5 border-b px-5 py-4 sm:border-r sm:border-b-0 md:px-6"
+      style="border-color: var(--border-hairline);"
+    >
       <span
-        data-gm-badge
-        class="font-mono-code rounded-[4px] border px-2 py-0.5 text-[10px] font-semibold"
-        style="background-color: var(--status-success-bg); border-color: var(--status-success-border); color: var(--status-success);"
+        class="font-mono-code text-[10px] font-semibold"
+        style="color: var(--status-warning);"
+        data-gm-ignored-title
       >
-        {isVi ? defaultMode.badgeVi : defaultMode.badgeEn}
+        {isVi ? defaultMode.ignoredTitleVi : defaultMode.ignoredTitleEn}
       </span>
+      <div
+        class="font-mono-code flex flex-wrap gap-x-3 gap-y-1 text-[11px] leading-[1.65]"
+        style="color: var(--text-primary);"
+        data-gm-ignored-list
+      >
+        {defaultMode.ignoredPaths.map((p) => <span>{p}</span>)}
+      </div>
     </div>
 
-    <div
-      class="grid grid-cols-2 gap-1 rounded-[6px] border p-1 sm:grid-cols-4"
-      style="background-color: var(--bg-subtle); border-color: var(--border-hairline);"
-      role="tablist"
-      aria-label="Git Modes"
-    >
-      {GIT_MODES.map((m, idx) => (
-        <button
-          type="button"
-          role="tab"
-          aria-selected={idx === 0 ? 'true' : 'false'}
-          data-gm-tab={m.id}
-          class="font-mono-code cursor-pointer rounded-[4px] border px-2 py-1.5 text-center text-[11px] transition-colors"
-          style={
-            idx === 0
-              ? 'background-color: var(--bg-surface); border-color: var(--accent-primary); color: var(--accent-primary); font-weight: 600;'
-              : 'background-color: transparent; border-color: transparent; color: var(--text-secondary); font-weight: 500;'
-          }
-        >
-          {m.label}
-        </button>
-      ))}
-    </div>
-
-    <div
-      class="flex flex-col gap-3 rounded-[6px] border p-3.5"
-      style="background-color: var(--bg-canvas); border-color: var(--border-hairline);"
-    >
-      <p class="m-0 text-[12px] leading-[1.55]" style="color: var(--text-secondary);" data-gm-summary>
-        {isVi ? defaultMode.summaryVi : defaultMode.summaryEn}
-      </p>
-
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div
-          class="flex flex-col gap-1.5 rounded-[4px] border p-2.5"
-          style="background-color: var(--bg-surface); border-color: var(--border-hairline);"
-        >
-          <span
-            class="font-mono-code text-[10px] font-semibold"
-            style="color: var(--status-warning);"
-            data-gm-ignored-title
-          >
-            {isVi ? defaultMode.ignoredTitleVi : defaultMode.ignoredTitleEn}
-          </span>
-          <div
-            class="font-mono-code flex flex-wrap gap-x-2.5 gap-y-1 text-[11px] leading-[1.5]"
-            style="color: var(--text-secondary);"
-            data-gm-ignored-list
-          >
-            {defaultMode.ignoredPaths.map((p) => <span>{p}</span>)}
-          </div>
-        </div>
-
-        <div
-          class="flex flex-col gap-1.5 rounded-[4px] border p-2.5"
-          style="background-color: var(--bg-surface); border-color: var(--border-hairline);"
-        >
-          <span
-            class="font-mono-code text-[10px] font-semibold"
-            style="color: var(--status-success);"
-            data-gm-tracked-title
-          >
-            {isVi ? defaultMode.trackedTitleVi : defaultMode.trackedTitleEn}
-          </span>
-          <div
-            class="font-mono-code flex flex-wrap gap-x-2.5 gap-y-1 text-[11px] leading-[1.5]"
-            style="color: var(--text-secondary);"
-            data-gm-tracked-list
-          >
-            {defaultMode.trackedPaths.map((p) => <span>{p}</span>)}
-          </div>
-        </div>
+    <div class="flex flex-col gap-1.5 px-5 py-4 md:px-6">
+      <span
+        class="font-mono-code text-[10px] font-semibold"
+        style="color: var(--status-success);"
+        data-gm-tracked-title
+      >
+        {isVi ? defaultMode.trackedTitleVi : defaultMode.trackedTitleEn}
+      </span>
+      <div
+        class="font-mono-code flex flex-wrap gap-x-3 gap-y-1 text-[11px] leading-[1.65]"
+        style="color: var(--text-primary);"
+        data-gm-tracked-list
+      >
+        {defaultMode.trackedPaths.map((p) => <span>{p}</span>)}
       </div>
     </div>
   </div>
@@ -180,6 +169,7 @@ const defaultMode = GIT_MODES[0];
     const isVi = root.getAttribute('data-lang') === 'vi';
 
     const osTabs = root.querySelectorAll('[data-os-tab]');
+    const osFile = root.querySelector('[data-os-file]');
     const osComment = root.querySelector('[data-os-comment]');
     const osPrompt = root.querySelector('[data-os-prompt]');
     const osCmd = root.querySelector('[data-os-command]');
@@ -194,14 +184,14 @@ const defaultMode = GIT_MODES[0];
         const spec = INSTALL_COMMANDS[key];
         if (!spec) return;
         currentCmd = spec.cmd;
+        if (osFile) osFile.textContent = key === 'windows' ? 'INSTALL.PS1' : 'INSTALL.SH';
         if (osComment) osComment.textContent = isVi ? spec.commentVi : spec.commentEn;
         if (osPrompt) osPrompt.textContent = key === 'windows' ? 'PS>' : '$';
-        if (osCmd) osCmd.textContent = spec.cmd;
+        if (osCmd) osCmd.textContent = spec.cmd.replace(' | ', key === 'windows' ? ' |\n  ' : ' \\\n  | ');
         osTabs.forEach((t) => {
           const active = t === btn;
           t.setAttribute('aria-selected', String(active));
-          t.style.backgroundColor = active ? 'var(--bg-surface)' : 'transparent';
-          t.style.borderColor = active ? 'var(--accent-primary)' : 'transparent';
+          t.style.borderBottomColor = active ? 'var(--accent-primary)' : 'transparent';
           t.style.color = active ? 'var(--accent-primary)' : 'var(--text-muted)';
           t.style.fontWeight = active ? '600' : '500';
         });
@@ -228,10 +218,10 @@ const defaultMode = GIT_MODES[0];
     const gmTrTitle = root.querySelector('[data-gm-tracked-title]');
     const gmTrList = root.querySelector('[data-gm-tracked-list]');
 
-    const toneMap = {
-      success: ['var(--status-success-bg)', 'var(--status-success-border)', 'var(--status-success)'],
-      warning: ['var(--status-warning-bg)', 'var(--status-warning-border)', 'var(--status-warning)'],
-      accent: ['var(--accent-tint)', 'var(--accent-border)', 'var(--accent-primary)'],
+    const toneColor = {
+      success: 'var(--status-success)',
+      warning: 'var(--status-warning)',
+      accent: 'var(--accent-primary)',
     };
 
     gmTabs.forEach((btn) => {
@@ -243,18 +233,15 @@ const defaultMode = GIT_MODES[0];
         gmTabs.forEach((t) => {
           const active = t === btn;
           t.setAttribute('aria-selected', String(active));
-          t.style.backgroundColor = active ? 'var(--bg-surface)' : 'transparent';
-          t.style.borderColor = active ? 'var(--accent-primary)' : 'transparent';
+          t.style.backgroundColor = active ? 'var(--bg-surface)' : 'var(--bg-canvas)';
+          t.style.borderBottomColor = active ? 'var(--accent-primary)' : 'transparent';
           t.style.color = active ? 'var(--accent-primary)' : 'var(--text-secondary)';
           t.style.fontWeight = active ? '600' : '500';
         });
 
-        const [bg, bd, fg] = toneMap[mode.tone] || toneMap.accent;
         if (gmBadge) {
           gmBadge.textContent = isVi ? mode.badgeVi : mode.badgeEn;
-          gmBadge.style.backgroundColor = bg;
-          gmBadge.style.borderColor = bd;
-          gmBadge.style.color = fg;
+          gmBadge.style.color = toneColor[mode.tone] || 'var(--accent-primary)';
         }
         if (gmSummary) gmSummary.textContent = isVi ? mode.summaryVi : mode.summaryEn;
         if (gmIgTitle) gmIgTitle.textContent = isVi ? mode.ignoredTitleVi : mode.ignoredTitleEn;
