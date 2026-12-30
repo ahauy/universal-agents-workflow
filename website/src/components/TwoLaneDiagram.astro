@@ -36,26 +36,90 @@ const docsHref = withBase(`${isVi ? '/vi' : ''}/lifecycle/lanes-and-gates/`);
   </div>
 
   <div
-    class="border-b px-5 py-8 md:px-11"
+    class="uaw-blueprint-grid border-b px-5 py-7 md:px-11"
     style="background-color: var(--bg-surface); border-color: var(--border-strong);"
   >
-    <div class="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-[1fr_auto_1fr_auto_1fr] lg:gap-0">
+    <div
+      class="mb-5 flex flex-wrap items-center justify-between gap-3 border px-4 py-3"
+      style="background-color: var(--bg-canvas); border-color: var(--border-strong);"
+    >
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 pr-2">
+          <span class="uaw-live-dot h-1.5 w-1.5 rounded-full" style="background-color: var(--accent-primary);" data-sim-dot aria-hidden="true"></span>
+          <span class="font-mono-code text-[10px] font-semibold tracking-wider" style="color: var(--accent-primary);">
+            {isVi ? 'MÔ PHỎNG TRỰC TIẾP' : 'LIVE SIMULATOR'}
+          </span>
+        </span>
+
+        <button
+          type="button"
+          data-sim-scenario="fast"
+          aria-pressed="false"
+          class="font-mono-code cursor-pointer rounded-[2px] border px-3 py-1.5 text-[11px] font-medium transition-colors"
+          style="background-color: var(--bg-surface); border-color: var(--border-hairline); color: var(--text-secondary);"
+        >
+          {isVi ? 'Task A: Sửa null tax ID → Fast (14k)' : 'Task A: Fix null tax ID → Fast (14k)'}
+        </button>
+
+        <button
+          type="button"
+          data-sim-scenario="full"
+          aria-pressed="true"
+          class="font-mono-code cursor-pointer rounded-[2px] border px-3 py-1.5 text-[11px] font-semibold transition-colors"
+          style="background-color: var(--accent-tint); border-color: var(--accent-primary); color: var(--accent-primary);"
+        >
+          {isVi ? 'Task B: Thêm RBAC + Billing → T3 Full (168k)' : 'Task B: Add RBAC + Billing → T3 Full (168k)'}
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2">
+          <span class="font-mono-code text-[11px] font-semibold" style="color: var(--accent-primary);" data-sim-meter-text>
+            168k / 250k tok
+          </span>
+          <div class="h-1.5 w-[110px] overflow-hidden" style="background-color: var(--border-hairline);">
+            <div
+              class="uaw-meter-fill h-full w-full"
+              style="background-color: var(--accent-primary); transform: scaleX(0.67);"
+              data-sim-meter-fill
+            ></div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          data-sim-toggle
+          class="font-mono-code inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border px-2.5 py-1 text-[10.5px] font-semibold"
+          style="background-color: var(--bg-surface); border-color: var(--border-strong); color: var(--text-primary);"
+        >
+          <span data-sim-toggle-label>{isVi ? 'Tạm dừng' : 'Pause'}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-[1fr_40px_1fr_40px_1fr] lg:gap-0">
       <div
-        class="flex flex-col gap-1 border px-4 py-3.5"
+        class="flex flex-col gap-1 border px-4 py-3.5 transition-colors"
         style="background-color: var(--bg-canvas); border-color: var(--border-strong);"
+        data-pipe-node="setup"
       >
         <span class="font-mono-code text-[10px] font-semibold" style="color: var(--text-muted);">SETUP</span>
         <span class="font-display text-[14px] font-semibold" style="color: var(--text-primary);">/skill-setup</span>
         <span class="font-mono-code text-[11px]" style="color: var(--text-secondary);">CONTEXT.md · adr/ · Git mode</span>
       </div>
 
-      <div class="font-mono-code hidden items-center justify-center px-2.5 text-[12px] font-semibold lg:flex" style="color: var(--accent-primary);" aria-hidden="true">
-        ──→
+      <div class="hidden items-center justify-center lg:flex" aria-hidden="true">
+        <svg width="40" height="20" viewBox="0 0 40 20" fill="none">
+          <path d="M0 10 H36" stroke="var(--border-strong)" stroke-width="1.5" />
+          <path d="M0 10 H36" stroke="var(--accent-primary)" stroke-width="1.5" class="uaw-svg-pulse" />
+          <path d="M32 6 L37 10 L32 14" stroke="var(--accent-primary)" stroke-width="1.5" fill="none" />
+        </svg>
       </div>
 
       <div
-        class="flex flex-col gap-1 border px-4 py-3.5"
+        class="flex flex-col gap-1 border px-4 py-3.5 transition-colors"
         style="background-color: var(--accent-tint); border-color: var(--accent-primary);"
+        data-pipe-node="gate0"
       >
         <span class="font-mono-code text-[10px] font-semibold" style="color: var(--accent-primary);">GATE 0</span>
         <span class="font-display text-[14px] font-semibold" style="color: var(--text-primary);">
@@ -66,17 +130,31 @@ const docsHref = withBase(`${isVi ? '/vi' : ''}/lifecycle/lanes-and-gates/`);
         </span>
       </div>
 
-      <div class="font-mono-code hidden items-center justify-center px-2.5 text-[12px] font-semibold lg:flex" style="color: var(--accent-primary);" aria-hidden="true">
-        ──→
+      <div class="hidden items-center justify-center lg:flex" aria-hidden="true">
+        <svg width="40" height="20" viewBox="0 0 40 20" fill="none">
+          <path d="M0 10 H36" stroke="var(--border-strong)" stroke-width="1.5" />
+          <path d="M0 10 H36" stroke="var(--accent-primary)" stroke-width="1.5" class="uaw-svg-pulse" />
+          <path d="M32 6 L37 10 L32 14" stroke="var(--accent-primary)" stroke-width="1.5" fill="none" />
+        </svg>
       </div>
 
       <div
-        class="flex flex-col gap-1 border px-4 py-3.5"
-        style="background-color: var(--bg-canvas); border-color: var(--border-strong);"
+        class="flex flex-col gap-1 border px-4 py-3.5 transition-colors"
+        style="background-color: var(--status-warning-bg); border-color: var(--status-warning);"
+        data-pipe-node="decision"
       >
-        <span class="font-mono-code text-[10px] font-semibold" style="color: var(--text-muted);">
-          {isVi ? 'BƯỚC 1 · ĐỊNH TUYẾN' : 'STEP 1 · DECISION'}
-        </span>
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-mono-code text-[10px] font-semibold" style="color: var(--text-muted);">
+            {isVi ? 'BƯỚC 1 · ĐỊNH TUYẾN' : 'STEP 1 · DECISION'}
+          </span>
+          <span
+            class="font-mono-code text-[9.5px] font-bold"
+            style="color: var(--status-warning);"
+            data-decision-status
+          >
+            T3 FIRED
+          </span>
+        </div>
         <span class="font-display text-[14px] font-semibold" style="color: var(--text-primary);">
           BA Checkpoint (intake-classifier)
         </span>
@@ -86,15 +164,23 @@ const docsHref = withBase(`${isVi ? '/vi' : ''}/lifecycle/lanes-and-gates/`);
       </div>
     </div>
 
-    <div class="relative hidden h-7 w-full lg:block" aria-hidden="true">
-      <div class="absolute top-0 right-[16%] h-3.5 w-px" style="background-color: var(--accent-primary);"></div>
-      <div class="absolute top-3.5 left-6 right-[16%] h-px" style="background-color: var(--accent-primary);"></div>
-      <div class="absolute top-3.5 left-6 h-3.5 w-px" style="background-color: var(--status-success);"></div>
+    <div class="hidden h-7 w-full lg:block" aria-hidden="true">
+      <svg class="h-full w-full" viewBox="0 0 1180 28" preserveAspectRatio="none" fill="none">
+        <path d="M 990 0 L 990 14 L 24 14 L 24 28" stroke="var(--border-strong)" stroke-width="1.5" />
+        <path
+          d="M 990 0 L 990 14 L 24 14 L 24 28"
+          stroke="var(--accent-primary)"
+          stroke-width="2"
+          class="uaw-svg-pulse-slow"
+          data-branch-svg-path
+        />
+      </svg>
     </div>
 
     <div
-      class="mt-3 flex flex-col gap-2.5 border border-l-[3px] px-5 py-4 lg:mt-0"
-      style="background-color: var(--bg-canvas); border-color: var(--status-success);"
+      class="mt-3 flex flex-col gap-2.5 border border-l-[3px] px-5 py-4 transition-opacity lg:mt-0"
+      style="background-color: var(--bg-canvas); border-color: var(--status-success); opacity: 0.58;"
+      data-lane-track="fast"
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="font-mono-code text-[11px] font-semibold" style="color: var(--status-success);">
@@ -107,25 +193,28 @@ const docsHref = withBase(`${isVi ? '/vi' : ''}/lifecycle/lanes-and-gates/`);
         </span>
       </div>
       <div class="font-mono-code flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] font-medium" style="color: var(--text-primary);">
-        <span>01 {isVi ? 'Đọc trích đoạn Gate 0' : 'Read Gate 0 excerpt'}</span>
+        <span data-fast-step="0">01 {isVi ? 'Đọc trích đoạn Gate 0' : 'Read Gate 0 excerpt'}</span>
         <span style="color: var(--status-success);" aria-hidden="true">──→</span>
-        <span>02 {isVi ? 'Kế hoạch 5 dòng' : '5-Line Plan'}</span>
+        <span data-fast-step="1">02 {isVi ? 'Kế hoạch 5 dòng' : '5-Line Plan'}</span>
         <span style="color: var(--status-success);" aria-hidden="true">──→</span>
-        <span>03 Red → Green TDD</span>
+        <span data-fast-step="2">03 Red → Green TDD</span>
         <span style="color: var(--status-success);" aria-hidden="true">──→</span>
-        <span>04 {isVi ? 'Tự rà soát' : 'Self-Check Clean'}</span>
+        <span data-fast-step="3">04 {isVi ? 'Tự rà soát' : 'Self-Check Clean'}</span>
         <span style="color: var(--status-success);" aria-hidden="true">──→</span>
-        <span>05 /git-push</span>
+        <span data-fast-step="4">05 /git-push</span>
       </div>
     </div>
 
-    <div class="relative hidden h-3.5 w-full lg:block" aria-hidden="true">
-      <div class="absolute top-0 left-6 h-3.5 w-px" style="background-color: var(--accent-primary);"></div>
+    <div class="hidden h-3.5 w-full lg:block" aria-hidden="true">
+      <svg class="h-full w-full" viewBox="0 0 1180 14" preserveAspectRatio="none" fill="none">
+        <path d="M 24 0 L 24 14" stroke="var(--accent-primary)" stroke-width="1.5" />
+      </svg>
     </div>
 
     <div
-      class="mt-3 flex flex-col gap-3 border border-l-[3px] px-5 py-4 lg:mt-0"
-      style="background-color: var(--accent-tint); border-color: var(--accent-primary);"
+      class="mt-3 flex flex-col gap-3 border border-l-[3px] px-5 py-4 transition-opacity lg:mt-0"
+      style="background-color: var(--accent-tint); border-color: var(--accent-primary); opacity: 1;"
+      data-lane-track="full"
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="font-mono-code text-[11px] font-semibold" style="color: var(--accent-primary);">
@@ -138,38 +227,41 @@ const docsHref = withBase(`${isVi ? '/vi' : ''}/lifecycle/lanes-and-gates/`);
         </span>
       </div>
 
-      <div class="grid grid-cols-1 items-stretch gap-2 lg:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr_auto_1fr] lg:gap-0">
+      <div class="grid grid-cols-1 items-stretch gap-2 lg:grid-cols-[1fr_22px_1fr_22px_1fr_22px_1fr_22px_1fr] lg:gap-0">
         {[
-          ['GATE 1', isVi ? 'Domain Baseline (Delta)' : 'Domain Baseline (Delta)', true],
-          ['GATE 2', 'Spec / Plan / Tasks', false],
-          ['STEP 4', isVi ? 'Lập trình TDD lát cắt' : 'Sliced TDD Impl', false],
-          ['GATE 3', isVi ? 'Review 4 Pass (0 Crit)' : '4-Pass Review (0 Crit)', false],
-          ['GATE 4', isVi ? 'Tài liệu + /push' : 'Feature Docs + /push', false],
-        ].map(([code, name, active], i) => (
+          ['GATE 1', isVi ? 'Domain Baseline (Delta)' : 'Domain Baseline (Delta)'],
+          ['GATE 2', 'Spec / Plan / Tasks'],
+          ['STEP 4', isVi ? 'Lập trình TDD lát cắt' : 'Sliced TDD Impl'],
+          ['GATE 3', isVi ? 'Review 4 Pass (0 Crit)' : '4-Pass Review (0 Crit)'],
+          ['GATE 4', isVi ? 'Tài liệu + /push' : 'Feature Docs + /push'],
+        ].map(([code, name], i) => (
           <>
             <div
-              class="flex flex-col gap-0.5 border px-3 py-2.5"
+              data-full-step={i}
+              class="flex flex-col gap-0.5 border px-3 py-2.5 transition-colors"
               style={
-                active
+                i === 0
                   ? 'background-color: var(--accent-primary); border-color: var(--accent-primary);'
                   : 'background-color: var(--bg-surface); border-color: var(--accent-border);'
               }
             >
               <span
+                data-full-code
                 class="font-mono-code text-[10px] font-semibold"
-                style={`color: ${active ? '#bfdbfe' : 'var(--accent-primary)'};`}
+                style={`color: ${i === 0 ? '#bfdbfe' : 'var(--accent-primary)'};`}
               >
                 {code}
               </span>
               <span
+                data-full-name
                 class="text-[12px] font-semibold"
-                style={`color: ${active ? '#ffffff' : 'var(--text-primary)'};`}
+                style={`color: ${i === 0 ? '#ffffff' : 'var(--text-primary)'};`}
               >
                 {name}
               </span>
             </div>
             {i < 4 && (
-              <div class="font-mono-code hidden items-center justify-center px-1.5 text-[12px] font-semibold lg:flex" style="color: var(--accent-primary);" aria-hidden="true">
+              <div class="font-mono-code hidden items-center justify-center text-[12px] font-semibold lg:flex" style="color: var(--accent-primary);" aria-hidden="true">
                 →
               </div>
             )}
@@ -333,6 +425,7 @@ const docsHref = withBase(`${isVi ? '/vi' : ''}/lifecycle/lanes-and-gates/`);
     const root = document.querySelector('[data-two-lane-section]');
     if (!root) return;
     const isVi = root.getAttribute('data-lang') === 'vi';
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const btns = root.querySelectorAll('[data-trigger-btn]');
     const eyebrow = root.querySelector('[data-insp-eyebrow]');
@@ -342,33 +435,149 @@ const docsHref = withBase(`${isVi ? '/vi' : ''}/lifecycle/lanes-and-gates/`);
     const pack = root.querySelector('[data-insp-pack]');
     const gate = root.querySelector('[data-insp-gate]');
 
+    const simScenarioBtns = root.querySelectorAll('[data-sim-scenario]');
+    const simToggle = root.querySelector('[data-sim-toggle]');
+    const simToggleLabel = root.querySelector('[data-sim-toggle-label]');
+    const meterText = root.querySelector('[data-sim-meter-text]');
+    const meterFill = root.querySelector('[data-sim-meter-fill]');
+    const decisionNode = root.querySelector('[data-pipe-node="decision"]');
+    const decisionStatus = root.querySelector('[data-decision-status]');
+    const branchPath = root.querySelector('[data-branch-svg-path]');
+    const fastTrack = root.querySelector('[data-lane-track="fast"]');
+    const fullTrack = root.querySelector('[data-lane-track="full"]');
+    const fastSteps = root.querySelectorAll('[data-fast-step]');
+    const fullSteps = root.querySelectorAll('[data-full-step]');
+
+    const selectTrigger = (code) => {
+      const tr = TRIGGERS.find((t) => t.code === code);
+      if (!tr) return;
+      btns.forEach((b) => {
+        const active = b.getAttribute('data-trigger-btn') === code;
+        b.setAttribute('aria-selected', String(active));
+        b.style.backgroundColor = active ? 'var(--status-warning-bg)' : 'var(--bg-surface)';
+        b.style.borderLeftColor = active ? 'var(--status-warning)' : 'transparent';
+        const codeEl = b.querySelector('[data-tr-code]');
+        const labelEl = b.querySelector('[data-tr-label]');
+        if (codeEl) codeEl.style.color = active ? 'var(--status-warning)' : 'var(--text-muted)';
+        if (labelEl) labelEl.style.fontWeight = active ? '600' : '400';
+      });
+      if (eyebrow) {
+        eyebrow.textContent = isVi
+          ? `TRIGGER ĐANG CHỌN // ${tr.code} → FULL LANE (MỘT CHIỀU)`
+          : `SELECTED TRIGGER // ${tr.code} → FULL LANE (ONE-WAY)`;
+      }
+      if (title) title.textContent = isVi ? tr.titleVi : tr.titleEn;
+      if (body) body.textContent = isVi ? tr.detailVi : tr.detailEn;
+      if (entry) entry.textContent = tr.entryArtifact;
+      if (pack) pack.textContent = tr.contextPack;
+      if (gate) gate.textContent = tr.gateCheck;
+    };
+
+    let mode = 'full';
+    let stepIdx = 0;
+    let playing = !reduced;
+
+    const renderSimFrame = () => {
+      simScenarioBtns.forEach((b) => {
+        const active = b.getAttribute('data-sim-scenario') === mode;
+        b.setAttribute('aria-pressed', String(active));
+        if (active) {
+          const isFast = mode === 'fast';
+          b.style.backgroundColor = isFast ? 'var(--status-success-bg)' : 'var(--accent-tint)';
+          b.style.borderColor = isFast ? 'var(--status-success)' : 'var(--accent-primary)';
+          b.style.color = isFast ? 'var(--status-success)' : 'var(--accent-primary)';
+          b.style.fontWeight = '600';
+        } else {
+          b.style.backgroundColor = 'var(--bg-surface)';
+          b.style.borderColor = 'var(--border-hairline)';
+          b.style.color = 'var(--text-secondary)';
+          b.style.fontWeight = '500';
+        }
+      });
+
+      const isFast = mode === 'fast';
+      if (fastTrack) fastTrack.style.opacity = isFast ? '1' : '0.52';
+      if (fullTrack) fullTrack.style.opacity = isFast ? '0.52' : '1';
+      if (branchPath) {
+        branchPath.setAttribute('stroke', isFast ? 'var(--status-success)' : 'var(--accent-primary)');
+      }
+      if (decisionNode && decisionStatus) {
+        decisionNode.style.backgroundColor = isFast ? 'var(--status-success-bg)' : 'var(--status-warning-bg)';
+        decisionNode.style.borderColor = isFast ? 'var(--status-success)' : 'var(--status-warning)';
+        decisionStatus.style.color = isFast ? 'var(--status-success)' : 'var(--status-warning)';
+        decisionStatus.textContent = isFast ? (isVi ? '0 TRIGGER' : 'NO TRIGGER') : 'T3 FIRED';
+      }
+
+      const fastTokens = [4, 7, 11, 13, 14];
+      const fullTokens = [42, 86, 134, 156, 168];
+      const currentTok = isFast ? fastTokens[stepIdx] : fullTokens[stepIdx];
+      const maxTok = isFast ? 40 : 250;
+
+      if (meterText) {
+        meterText.textContent = `${currentTok}k / ${maxTok}k tok`;
+        meterText.style.color = isFast ? 'var(--status-success)' : 'var(--accent-primary)';
+      }
+      if (meterFill) {
+        meterFill.style.backgroundColor = isFast ? 'var(--status-success)' : 'var(--accent-primary)';
+        meterFill.style.transform = `scaleX(${Math.min(1, currentTok / maxTok).toFixed(3)})`;
+      }
+
+      fastSteps.forEach((el, i) => {
+        el.style.color = isFast && i === stepIdx ? 'var(--status-success)' : 'var(--text-primary)';
+        el.style.fontWeight = isFast && i === stepIdx ? '700' : '500';
+      });
+
+      fullSteps.forEach((el, i) => {
+        const active = !isFast && i === stepIdx;
+        el.style.backgroundColor = active ? 'var(--accent-primary)' : 'var(--bg-surface)';
+        el.style.borderColor = active ? 'var(--accent-primary)' : 'var(--accent-border)';
+        const cEl = el.querySelector('[data-full-code]');
+        const nEl = el.querySelector('[data-full-name]');
+        if (cEl) cEl.style.color = active ? '#bfdbfe' : 'var(--accent-primary)';
+        if (nEl) nEl.style.color = active ? '#ffffff' : 'var(--text-primary)';
+      });
+    };
+
+    const setPlaying = (next) => {
+      playing = next;
+      if (simToggleLabel) {
+        simToggleLabel.textContent = playing ? (isVi ? 'Tạm dừng' : 'Pause') : (isVi ? 'Chạy tự động' : 'Play');
+      }
+    };
+
+    renderSimFrame();
+    setPlaying(playing);
+
+    setInterval(() => {
+      if (!playing) return;
+      stepIdx++;
+      if (stepIdx >= 5) {
+        stepIdx = 0;
+        mode = mode === 'full' ? 'fast' : 'full';
+      }
+      renderSimFrame();
+    }, 1300);
+
+    simScenarioBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        mode = b.getAttribute('data-sim-scenario') === 'fast' ? 'fast' : 'full';
+        stepIdx = mode === 'fast' ? 4 : 0;
+        setPlaying(false);
+        if (mode === 'full') selectTrigger('T3');
+        renderSimFrame();
+      });
+    });
+
+    simToggle?.addEventListener('click', () => setPlaying(!playing));
+
     btns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const code = btn.getAttribute('data-trigger-btn');
-        const tr = TRIGGERS.find((t) => t.code === code);
-        if (!tr) return;
-
-        btns.forEach((b) => {
-          const active = b === btn;
-          b.setAttribute('aria-selected', String(active));
-          b.style.backgroundColor = active ? 'var(--status-warning-bg)' : 'var(--bg-surface)';
-          b.style.borderLeftColor = active ? 'var(--status-warning)' : 'transparent';
-          const codeEl = b.querySelector('[data-tr-code]');
-          const labelEl = b.querySelector('[data-tr-label]');
-          if (codeEl) codeEl.style.color = active ? 'var(--status-warning)' : 'var(--text-muted)';
-          if (labelEl) labelEl.style.fontWeight = active ? '600' : '400';
-        });
-
-        if (eyebrow) {
-          eyebrow.textContent = isVi
-            ? `TRIGGER ĐANG CHỌN // ${tr.code} → FULL LANE (MỘT CHIỀU)`
-            : `SELECTED TRIGGER // ${tr.code} → FULL LANE (ONE-WAY)`;
-        }
-        if (title) title.textContent = isVi ? tr.titleVi : tr.titleEn;
-        if (body) body.textContent = isVi ? tr.detailVi : tr.detailEn;
-        if (entry) entry.textContent = tr.entryArtifact;
-        if (pack) pack.textContent = tr.contextPack;
-        if (gate) gate.textContent = tr.gateCheck;
+        mode = 'full';
+        stepIdx = 0;
+        setPlaying(false);
+        selectTrigger(code);
+        renderSimFrame();
       });
     });
   })();

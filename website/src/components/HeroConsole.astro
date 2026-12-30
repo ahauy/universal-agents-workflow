@@ -49,7 +49,7 @@ const defaultMode = GIT_MODES[0];
   </div>
 
   <div
-    class="flex flex-col gap-2.5 border-b px-5 py-5 md:px-6"
+    class="flex flex-col gap-3 border-b px-5 py-4 md:px-6"
     style="background-color: var(--bg-terminal); border-color: #1e293b;"
   >
     <div class="flex items-center justify-between gap-3">
@@ -80,25 +80,76 @@ const defaultMode = GIT_MODES[0];
         >{INSTALL_COMMANDS.unix.cmd.replace(' | ', ' \\\n  | ')}</code>
       </div>
     </div>
+
+    <div
+      class="flex flex-col gap-1.5 border px-3 py-2.5"
+      style="background-color: #07090d; border-color: #1e293b;"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="uaw-live-dot h-1.5 w-1.5 rounded-full" style="background-color: #34d399;" aria-hidden="true"></span>
+          <span class="font-mono-code text-[9.5px] font-semibold tracking-wider" style="color: #34d399;">
+            {isVi ? 'LUỒNG CÀI ĐẶT TỰ ĐỘNG' : 'AUTOMATED SETUP STREAM'}
+          </span>
+        </span>
+        <div class="flex items-center gap-3">
+          <span class="font-mono-code text-[9.5px]" style="color: #94a3b8;">1.4s · 0 npm deps</span>
+          <button
+            type="button"
+            data-replay-install
+            class="font-mono-code cursor-pointer border-0 bg-transparent p-0 text-[9.5px] font-semibold"
+            style="color: #60a5fa;"
+          >
+            {isVi ? 'Chạy lại' : 'Replay'}
+          </button>
+        </div>
+      </div>
+
+      <div class="font-mono-code flex flex-col gap-0.5 text-[10.5px] leading-[1.55]" style="color: #cbd5e1;" data-stream-container>
+        <div class="uaw-stream-line flex justify-between gap-2" data-stream-step="0">
+          <span>[1/4] 3-Way Hash core verified &amp; synced</span>
+          <span style="color: #34d399;">OK</span>
+        </div>
+        <div class="uaw-stream-line flex justify-between gap-2" data-stream-step="1">
+          <span>[2/4] sync-harnesses.mjs → 8 AI editors</span>
+          <span style="color: #34d399;">OK</span>
+        </div>
+        <div class="uaw-stream-line flex justify-between gap-2" data-stream-step="2">
+          <span>[3/4] install-hooks.js → Git &amp; secret guards</span>
+          <span style="color: #60a5fa;">ARMED</span>
+        </div>
+        <div class="uaw-stream-line flex justify-between gap-2" data-stream-step="3">
+          <span data-stream-mode-line>[4/4] Git Mode: Local-Only (.gitignore updated)</span>
+          <span style="color: #34d399;">READY</span>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div
-    class="grid grid-cols-2 border-b sm:grid-cols-4"
+    class="relative grid grid-cols-2 border-b sm:grid-cols-4"
     style="background-color: var(--bg-canvas); border-color: var(--border-hairline);"
     role="tablist"
     aria-label="Git Modes"
   >
+    <div
+      data-gm-slider
+      class="pointer-events-none absolute bottom-0 left-0 hidden h-[2px] w-1/4 sm:block"
+      style="background-color: var(--accent-primary); transition: transform 220ms cubic-bezier(0.2, 0, 0, 1);"
+      aria-hidden="true"
+    ></div>
     {GIT_MODES.map((m, idx) => (
       <button
         type="button"
         role="tab"
         aria-selected={idx === 0 ? 'true' : 'false'}
         data-gm-tab={m.id}
-        class="font-mono-code -mb-px cursor-pointer border-0 border-r border-b-2 px-2.5 py-3 text-center text-[11px] last:border-r-0"
+        data-gm-idx={idx}
+        class="font-mono-code cursor-pointer border-0 border-r px-2.5 py-3 text-center text-[11px] last:border-r-0"
         style={
           idx === 0
-            ? 'background-color: var(--bg-surface); border-right-color: var(--border-hairline); border-bottom-color: var(--accent-primary); color: var(--accent-primary); font-weight: 600;'
-            : 'background-color: var(--bg-canvas); border-right-color: var(--border-hairline); border-bottom-color: transparent; color: var(--text-secondary); font-weight: 500;'
+            ? 'background-color: var(--bg-surface); border-right-color: var(--border-hairline); color: var(--accent-primary); font-weight: 600;'
+            : 'background-color: var(--bg-canvas); border-right-color: var(--border-hairline); color: var(--text-secondary); font-weight: 500;'
         }
       >
         {`0${idx + 1} ${m.label}`}
@@ -107,10 +158,10 @@ const defaultMode = GIT_MODES[0];
   </div>
 
   <div
-    class="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4 md:px-6"
+    class="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3.5 md:px-6"
     style="border-color: var(--border-hairline);"
   >
-    <p class="m-0 max-w-[48ch] text-[12.5px] leading-[1.55]" style="color: var(--text-secondary);" data-gm-summary>
+    <p class="m-0 max-w-[48ch] text-[12.5px] leading-[1.5]" style="color: var(--text-secondary);" data-gm-summary>
       {isVi ? defaultMode.summaryVi : defaultMode.summaryEn}
     </p>
     <span
@@ -122,7 +173,7 @@ const defaultMode = GIT_MODES[0];
     </span>
   </div>
 
-  <div class="grid flex-1 grid-cols-1 sm:grid-cols-2">
+  <div class="grid flex-1 grid-cols-1 sm:grid-cols-2" data-gm-ledger>
     <div
       class="flex flex-col gap-1.5 border-b px-5 py-4 sm:border-r sm:border-b-0 md:px-6"
       style="border-color: var(--border-hairline);"
@@ -167,6 +218,7 @@ const defaultMode = GIT_MODES[0];
     const root = document.querySelector('[data-hero-console]');
     if (!root) return;
     const isVi = root.getAttribute('data-lang') === 'vi';
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const osTabs = root.querySelectorAll('[data-os-tab]');
     const osFile = root.querySelector('[data-os-file]');
@@ -175,8 +227,31 @@ const defaultMode = GIT_MODES[0];
     const osCmd = root.querySelector('[data-os-command]');
     const copyBtn = root.querySelector('[data-copy-install]');
     const copyLabel = root.querySelector('[data-copy-label]');
+    const streamSteps = root.querySelectorAll('[data-stream-step]');
+    const streamModeLine = root.querySelector('[data-stream-mode-line]');
+    const replayBtn = root.querySelector('[data-replay-install]');
 
     let currentCmd = INSTALL_COMMANDS.unix.cmd;
+    let streamTimers = [];
+
+    const runStream = () => {
+      streamTimers.forEach((t) => clearTimeout(t));
+      streamTimers = [];
+      if (reduced) {
+        streamSteps.forEach((el) => el.classList.remove('uaw-stream-pending'));
+        return;
+      }
+      streamSteps.forEach((el) => el.classList.add('uaw-stream-pending'));
+      streamSteps.forEach((el, idx) => {
+        const id = setTimeout(() => {
+          el.classList.remove('uaw-stream-pending');
+        }, 180 + idx * 340);
+        streamTimers.push(id);
+      });
+    };
+
+    runStream();
+    replayBtn?.addEventListener('click', runStream);
 
     osTabs.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -195,6 +270,7 @@ const defaultMode = GIT_MODES[0];
           t.style.color = active ? 'var(--accent-primary)' : 'var(--text-muted)';
           t.style.fontWeight = active ? '600' : '500';
         });
+        runStream();
       });
     });
 
@@ -211,6 +287,7 @@ const defaultMode = GIT_MODES[0];
     });
 
     const gmTabs = root.querySelectorAll('[data-gm-tab]');
+    const gmSlider = root.querySelector('[data-gm-slider]');
     const gmBadge = root.querySelector('[data-gm-badge]');
     const gmSummary = root.querySelector('[data-gm-summary]');
     const gmIgTitle = root.querySelector('[data-gm-ignored-title]');
@@ -224,17 +301,28 @@ const defaultMode = GIT_MODES[0];
       accent: 'var(--accent-primary)',
     };
 
+    const modeNotes = {
+      local: 'Local-Only (.gitignore updated)',
+      stealth: 'Stealth (.git/info/exclude updated)',
+      team: 'Team (tracked on Git)',
+      hybrid: 'Hybrid (docs tracked, .agents/ ignored)',
+    };
+
     gmTabs.forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-gm-tab');
+        const idx = Number(btn.getAttribute('data-gm-idx') || 0);
         const mode = GIT_MODES.find((m) => m.id === id);
         if (!mode) return;
+
+        if (gmSlider) {
+          gmSlider.style.transform = `translateX(${idx * 100}%)`;
+        }
 
         gmTabs.forEach((t) => {
           const active = t === btn;
           t.setAttribute('aria-selected', String(active));
           t.style.backgroundColor = active ? 'var(--bg-surface)' : 'var(--bg-canvas)';
-          t.style.borderBottomColor = active ? 'var(--accent-primary)' : 'transparent';
           t.style.color = active ? 'var(--accent-primary)' : 'var(--text-secondary)';
           t.style.fontWeight = active ? '600' : '500';
         });
@@ -246,6 +334,14 @@ const defaultMode = GIT_MODES[0];
         if (gmSummary) gmSummary.textContent = isVi ? mode.summaryVi : mode.summaryEn;
         if (gmIgTitle) gmIgTitle.textContent = isVi ? mode.ignoredTitleVi : mode.ignoredTitleEn;
         if (gmTrTitle) gmTrTitle.textContent = isVi ? mode.trackedTitleVi : mode.trackedTitleEn;
+        if (streamModeLine) {
+          streamModeLine.textContent = `[4/4] Git Mode: ${modeNotes[id] || mode.label}`;
+          const lastStep = streamSteps[3];
+          if (lastStep && !reduced) {
+            lastStep.classList.add('uaw-stream-pending');
+            setTimeout(() => lastStep.classList.remove('uaw-stream-pending'), 90);
+          }
+        }
 
         if (gmIgList) {
           gmIgList.innerHTML = '';

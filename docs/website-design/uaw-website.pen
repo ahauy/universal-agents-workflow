@@ -4225,7 +4225,8 @@
           "name": "Live · Landing (Desktop)",
           "width": 1440,
           "height": 2000,
-          "url": "http://127.0.0.1:4321/"
+          "url": "http://127.0.0.1:4321/",
+          "scrollY": 206
         },
         {
           "type": "browser",
@@ -4607,7 +4608,7 @@
                       "id": "H6j0I",
                       "name": "Section 01 — Ruled Hero Split",
                       "width": "fill_container",
-                      "height": 469,
+                      "height": 484,
                       "stroke": "$border-strong",
                       "strokeWidth": {
                         "bottom": 1
@@ -4659,10 +4660,10 @@
                                   "width": "fill_container",
                                   "fill": "$text-primary",
                                   "fontFamily": "$font-display",
-                                  "fontSize": 48,
+                                  "fontSize": 54,
                                   "fontWeight": "600",
-                                  "letterSpacing": -1.4,
-                                  "lineHeight": 1.06,
+                                  "letterSpacing": -1.8,
+                                  "lineHeight": 1.04,
                                   "content": "Controlled AI engineering from Phase 0 to production.",
                                   "textGrowth": "fixed-width"
                                 },
@@ -5020,6 +5021,83 @@
                                       "textGrowth": "fixed-width"
                                     }
                                   ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "nuqOd",
+                                  "name": "Live Installer Stream Output",
+                                  "width": "fill_container",
+                                  "stroke": "#1E293B",
+                                  "strokeWidth": 1,
+                                  "fill": "#07090D",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "padding": [
+                                    10,
+                                    12
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "WZFKf",
+                                      "name": "Stream Head",
+                                      "width": "fill_container",
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "okSpF",
+                                          "name": "Stream Live Tag",
+                                          "gap": 6,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "bDxdI",
+                                              "name": "Live Pulse Dot",
+                                              "width": 6,
+                                              "height": 6,
+                                              "fill": "#34D399"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "SvQTo",
+                                              "name": "Live Stream Label",
+                                              "fill": "#34D399",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 9.5,
+                                              "fontWeight": "600",
+                                              "content": "AUTOMATED SETUP STREAM"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "hPFR5",
+                                          "name": "Stream Duration",
+                                          "fill": "#94A3B8",
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 9.5,
+                                          "fontWeight": "normal",
+                                          "content": "1.4s · 0 npm deps"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "LYV1L",
+                                      "name": "Stream Lines",
+                                      "width": "fill_container",
+                                      "fill": "#CBD5E1",
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 10.5,
+                                      "fontWeight": "normal",
+                                      "lineHeight": 1.55,
+                                      "content": "[1/4] 3-Way Hash core verified & synced .......... OK\n[2/4] sync-harnesses.mjs -> 8 AI editors ......... OK\n[3/4] install-hooks.js -> Git & secret guards .... ARMED\n[4/4] Git Mode: Local-Only (.gitignore updated) .. READY",
+                                      "textGrowth": "fixed-width"
+                                    }
+                                  ]
                                 }
                               ]
                             },
@@ -5356,25 +5434,53 @@
                           "type": "frame",
                           "id": "mOkVl",
                           "name": "Hub Connector Stem",
-                          "width": 44,
+                          "width": 64,
                           "height": "fill_container",
                           "stroke": "$border-hairline",
                           "strokeWidth": {
                             "right": 1
                           },
-                          "fill": "$bg-surface",
-                          "justifyContent": "center",
-                          "alignItems": "center",
+                          "fill": "$bg-canvas",
+                          "layout": "none",
                           "children": [
                             {
-                              "type": "icon",
-                              "id": "KUZvR",
-                              "name": "Hub Arrow",
-                              "width": 16,
-                              "height": 16,
-                              "library": "lucide",
-                              "icon": "git-fork",
-                              "fill": "$accent-primary"
+                              "type": "path",
+                              "id": "hW4kf",
+                              "x": 0,
+                              "y": 0,
+                              "name": "SVG Hub Signal Traces",
+                              "width": 64,
+                              "height": 156,
+                              "stroke": "#1D4ED8",
+                              "strokeWidth": 1.5,
+                              "fill": "#00000000",
+                              "geometry": "M0 78l28 0m0-39l0 78m0-78l36 0m-36 78l36 0",
+                              "viewBox": [
+                                0,
+                                0,
+                                64,
+                                156
+                              ]
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "KoyKn",
+                              "x": 24,
+                              "y": 74,
+                              "name": "Signal Pulse Node 1",
+                              "width": 8,
+                              "height": 8,
+                              "fill": "#1D4ED8"
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "RmoA1",
+                              "x": 52,
+                              "y": 36,
+                              "name": "Signal Pulse Node 2",
+                              "width": 6,
+                              "height": 6,
+                              "fill": "#3B82F6"
                             }
                           ]
                         },
@@ -6282,6 +6388,208 @@
                             44
                           ],
                           "children": [
+                            {
+                              "type": "frame",
+                              "id": "edf0T",
+                              "name": "Live Routing Simulator Control Bar",
+                              "width": "fill_container",
+                              "stroke": "$border-strong",
+                              "strokeWidth": 1,
+                              "fill": "$bg-canvas",
+                              "padding": [
+                                12,
+                                16
+                              ],
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "G1sF4",
+                                  "name": "Sim Scenario Tabs",
+                                  "gap": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "o0IwCg",
+                                      "name": "Sim Live Dot Group",
+                                      "gap": 6,
+                                      "padding": [
+                                        0,
+                                        8,
+                                        0,
+                                        0
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "zafv4",
+                                          "name": "Sim Dot",
+                                          "width": 6,
+                                          "height": 6,
+                                          "fill": "$accent-primary"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "V4LZ58",
+                                          "name": "Sim Label",
+                                          "fill": "$accent-primary",
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 10,
+                                          "fontWeight": "600",
+                                          "content": "LIVE SIMULATOR"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "nj57G",
+                                      "name": "Scenario Fast Pill",
+                                      "stroke": "$border-hairline",
+                                      "strokeWidth": 1,
+                                      "fill": "$bg-surface",
+                                      "cornerRadius": 2,
+                                      "padding": [
+                                        6,
+                                        12
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "VvSjh",
+                                          "name": "ScA Txt",
+                                          "fill": "$text-secondary",
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 11,
+                                          "fontWeight": "normal",
+                                          "content": "Task A: Fix null tax ID  →  Fast (14k)"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "wCs6i",
+                                      "name": "Scenario Full Pill",
+                                      "stroke": "$accent-primary",
+                                      "strokeWidth": 1,
+                                      "fill": "$accent-tint",
+                                      "cornerRadius": 2,
+                                      "padding": [
+                                        6,
+                                        12
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "bIOrU",
+                                          "name": "ScB Txt",
+                                          "fill": "$accent-primary",
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 11,
+                                          "fontWeight": "600",
+                                          "content": "Task B: Add RBAC + Billing  →  T3 Full (168k)"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "u2wq1Y",
+                                  "name": "Live Token Budget Meter",
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "qlYcG",
+                                      "name": "Meter Bar Group",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "it0wQ",
+                                          "name": "Meter Text",
+                                          "fill": "$accent-primary",
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 11,
+                                          "fontWeight": "600",
+                                          "content": "168k / 250k tok"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "C7o99a",
+                                          "name": "Meter Track",
+                                          "width": 120,
+                                          "height": 6,
+                                          "fill": "$border-hairline",
+                                          "layout": "none",
+                                          "children": [
+                                            {
+                                              "type": "rectangle",
+                                              "id": "s5VJMk",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Meter Fill",
+                                              "width": 80,
+                                              "height": 6,
+                                              "fill": "$accent-primary"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "GaErO",
+                                      "name": "Pause Sim Button",
+                                      "stroke": "$border-strong",
+                                      "strokeWidth": 1,
+                                      "fill": "$bg-surface",
+                                      "cornerRadius": 2,
+                                      "gap": 5,
+                                      "padding": [
+                                        5,
+                                        10
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "cWBsy",
+                                          "name": "Pause Icon",
+                                          "width": 11,
+                                          "height": 11,
+                                          "library": "lucide",
+                                          "icon": "pause",
+                                          "fill": "$text-primary"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "GVyVi",
+                                          "name": "Pause Txt",
+                                          "fill": "$text-primary",
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 10.5,
+                                          "fontWeight": "600",
+                                          "content": "Auto"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "UmJmN",
+                              "name": "Sim Spacer",
+                              "width": "fill_container",
+                              "height": 18
+                            },
                             {
                               "type": "frame",
                               "id": "o0IApQ",
@@ -8156,14 +8464,60 @@
                           ]
                         },
                         {
-                          "type": "text",
-                          "id": "nskkN",
-                          "name": "Dark Status",
-                          "fill": "#34D399",
-                          "fontFamily": "$font-mono",
-                          "fontSize": 11,
-                          "fontWeight": "600",
-                          "content": "ZERO EXTERNAL DEPENDENCIES"
+                          "type": "frame",
+                          "id": "bhjTY",
+                          "name": "Dark Replay Controls",
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "K4Y8z",
+                              "name": "Dark Zero Deps",
+                              "fill": "#34D399",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 10.5,
+                              "fontWeight": "600",
+                              "content": "0 EXTERNAL DEPS"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "JF2GK",
+                              "name": "Replay Trace Btn",
+                              "stroke": "#334155",
+                              "strokeWidth": 1,
+                              "fill": "#1E293B",
+                              "cornerRadius": 2,
+                              "gap": 6,
+                              "padding": [
+                                6,
+                                12
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "BoYch",
+                                  "name": "Replay Icon",
+                                  "width": 12,
+                                  "height": 12,
+                                  "library": "lucide",
+                                  "icon": "rotate-ccw",
+                                  "fill": "#60A5FA"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "b6R3f",
+                                  "name": "Replay Label",
+                                  "fill": "#F8FAFC",
+                                  "fontFamily": "$font-mono",
+                                  "fontSize": 11,
+                                  "fontWeight": "500",
+                                  "content": "Replay Execution"
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     },
