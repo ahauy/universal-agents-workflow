@@ -87,13 +87,12 @@ const evidenceCols = [
     eyebrow: isVi ? '01 · KHÓA BẢO VỆ CƠ HỌC (HOOKS)' : '01 · MECHANICAL GUARDRAIL HOOKS',
     title: isVi ? 'Chặn lệnh Shell & Ghi file nguy hiểm' : 'Shell & Write Interception',
     accent: '#f87171',
-    code: `$ git push --force origin main
-[BLOCKED] hooks/git-safety: force-push
-          to main is prohibited.
-
-$ edit src/config.ts (sk_live_...)
-[BLOCKED] secret-leak-blocker.js:
-          credential pattern detected.`,
+    lines: [
+      { text: '$ git push --force origin main', tone: '#e2e8f0' },
+      { text: '[BLOCKED] hooks/git-safety: force-push to main prohibited', tone: '#f87171' },
+      { text: '$ edit src/config.ts (sk_live_...)', tone: '#e2e8f0' },
+      { text: '[BLOCKED] secret-leak-blocker.js: credential detected', tone: '#f87171' },
+    ],
     foot: isVi
       ? 'Đồng bộ tự động tới .agents/hooks.json và .claude/settings.json'
       : 'Synced to .agents/hooks.json and .claude/settings.json',
@@ -102,13 +101,13 @@ $ edit src/config.ts (sk_live_...)
     eyebrow: isVi ? '02 · KHÔI PHỤC PHIÊN /RESUME (0-LLM)' : '02 · QUOTA-SAFE /RESUME (0-LLM)',
     title: isVi ? 'Hợp nhất 5 nguồn trạng thái trên đĩa' : '5-Source Disk State Merge',
     accent: '#34d399',
-    code: `1. .agents/.cache/checkpoint.json
-2. .specify/metrics/active.json
-3. Gate 0/1/2 + features/*/tasks.md
-4. .agents/handoffs/*.md
-5. git status + [/] backlog shards
-
--> action: "resume_now" (step 4.2)`,
+    lines: [
+      { text: '[✓] 1. .agents/.cache/checkpoint.json', tone: '#cbd5e1' },
+      { text: '[✓] 2. .specify/metrics/active.json', tone: '#cbd5e1' },
+      { text: '[✓] 3. Gate 0/1/2 + features/*/tasks.md', tone: '#cbd5e1' },
+      { text: '[✓] 4. .agents/handoffs/*.md + git status [/]', tone: '#cbd5e1' },
+      { text: '-> action: "resume_now" (step 4.2 · 0 LLM tokens)', tone: '#34d399' },
+    ],
     foot: isVi
       ? '0 token LLM khi ghi checkpoint tự động trên PostToolUse và Stop'
       : 'Zero LLM tokens spent recording checkpoints on PostToolUse/Stop',
@@ -117,13 +116,12 @@ $ edit src/config.ts (sk_live_...)
     eyebrow: isVi ? '03 · CẬP NHẬT 3-WAY HASH (/UPDATE)' : '03 · 3-WAY HASH /UPDATE',
     title: isVi ? 'Chính sách Không Xóa Dữ Liệu' : 'Zero Deletion Policy',
     accent: '#60a5fa',
-    code: `PROTECTED 100% (NEVER OVERWRITTEN):
-  CONTEXT.md, DESIGN.md, adr/,
-  docs/foundation/, docs/backlog/,
-  src/, .env*, custom user skills
-
-SYNC ORDER:
-  core -> SKILLS.md -> harnesses -> hooks`,
+    lines: [
+      { text: 'PROTECTED 100% (NEVER OVERWRITTEN):', tone: '#60a5fa' },
+      { text: '  CONTEXT.md, DESIGN.md, adr/, docs/foundation/', tone: '#e2e8f0' },
+      { text: '  docs/backlog/, src/, .env*, custom user skills', tone: '#e2e8f0' },
+      { text: 'SYNC: core -> SKILLS.md -> harnesses -> hooks [LOCKED]', tone: '#34d399' },
+    ],
     foot: isVi
       ? 'Chỉnh sửa cục bộ được giữ nguyên và báo xung đột minh bạch'
       : 'Local edits to framework files are preserved & reported cleanly',
@@ -160,20 +158,21 @@ SYNC ORDER:
 
     <main>
       <div class="w-full" style="background-color: var(--bg-canvas);">
-        <div
-          class="mx-auto max-w-[1440px] px-0 md:px-20"
-        >
+        <div class="mx-auto max-w-[1440px] px-0 md:px-20">
           <div
-            class="w-full border-x"
+            class="relative w-full border-x"
             style="background-color: var(--bg-surface); border-color: var(--border-strong);"
           >
             <section
               id="hero"
-              class="grid grid-cols-1 border-b lg:grid-cols-2"
+              class="relative grid grid-cols-1 border-b lg:grid-cols-2"
               style="border-color: var(--border-strong);"
             >
+              <span class="font-mono-code pointer-events-none absolute -top-2.5 -left-2 hidden select-none text-[12px] md:block" style="color: var(--accent-primary);" aria-hidden="true">+</span>
+              <span class="font-mono-code pointer-events-none absolute -top-2.5 -right-2 hidden select-none text-[12px] md:block" style="color: var(--accent-primary);" aria-hidden="true">+</span>
+
               <div
-                class="flex flex-col justify-between gap-8 border-b px-5 pt-10 md:px-11 md:pt-12 lg:border-r lg:border-b-0"
+                class="uaw-blueprint-grid flex flex-col justify-between gap-8 border-b px-5 pt-10 md:px-11 md:pt-12 lg:border-r lg:border-b-0"
                 style="border-color: var(--border-strong);"
               >
                 <div class="flex flex-col gap-5">
@@ -187,7 +186,7 @@ SYNC ORDER:
                   </span>
 
                   <h1
-                    class="font-display m-0 text-[36px] font-semibold leading-[1.06] tracking-[-0.03em] sm:text-[44px] lg:text-[48px]"
+                    class="font-display m-0 text-[38px] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-[48px] lg:text-[54px]"
                     style="color: var(--text-primary);"
                   >
                     {isVi
@@ -196,7 +195,7 @@ SYNC ORDER:
                   </h1>
 
                   <p
-                    class="m-0 max-w-[56ch] text-[15px] leading-[1.6] sm:text-[16px]"
+                    class="m-0 max-w-[54ch] text-[15px] leading-[1.6] sm:text-[16px]"
                     style="color: var(--text-secondary);"
                   >
                     {isVi
@@ -240,19 +239,23 @@ SYNC ORDER:
 
             <section
               id="multi-ai-hub"
-              class="grid grid-cols-1 border-b lg:grid-cols-[320px_44px_1fr]"
+              class="grid grid-cols-1 border-b lg:grid-cols-[320px_64px_1fr]"
               style="border-color: var(--border-strong);"
+              data-hub-section
             >
               <div
                 class="flex flex-col justify-center gap-2 border-b border-l-[3px] px-6 py-7 lg:border-r lg:border-b-0"
                 style="background-color: var(--accent-tint); border-left-color: var(--accent-primary); border-right-color: var(--accent-primary); border-bottom-color: var(--accent-primary);"
               >
-                <span
-                  class="font-mono-code text-[10px] font-semibold tracking-[0.08em]"
-                  style="color: var(--accent-primary);"
-                >
-                  {isVi ? 'NGUỒN SỰ THẬT DUY NHẤT' : 'SINGLE SOURCE OF TRUTH'}
-                </span>
+                <div class="flex items-center gap-2">
+                  <span class="uaw-live-dot h-1.5 w-1.5 rounded-full" style="background-color: var(--accent-primary);" aria-hidden="true"></span>
+                  <span
+                    class="font-mono-code text-[10px] font-semibold tracking-[0.08em]"
+                    style="color: var(--accent-primary);"
+                  >
+                    {isVi ? 'NGUỒN SỰ THẬT DUY NHẤT' : 'SINGLE SOURCE OF TRUTH'}
+                  </span>
+                </div>
                 <span class="font-mono-code text-[17px] font-semibold" style="color: var(--text-primary);">
                   AGENTS.md + .agents/
                 </span>
@@ -265,25 +268,23 @@ SYNC ORDER:
 
               <div
                 class="hidden items-center justify-center border-r lg:flex"
-                style="background-color: var(--bg-surface); border-color: var(--border-hairline); color: var(--accent-primary);"
+                style="background-color: var(--bg-canvas); border-color: var(--border-hairline);"
                 aria-hidden="true"
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="18" r="3" />
-                  <circle cx="6" cy="6" r="3" />
-                  <circle cx="18" cy="6" r="3" />
-                  <path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9" />
-                  <path d="M12 12v3" />
+                <svg class="h-full w-full" viewBox="0 0 64 160" preserveAspectRatio="none" fill="none">
+                  <path d="M 0 80 H 28 V 40 H 64 M 28 80 V 120 H 64" stroke="var(--border-strong)" stroke-width="1.5" />
+                  <path d="M 0 80 H 28 V 40 H 64" stroke="var(--accent-primary)" stroke-width="2" class="uaw-svg-pulse" />
+                  <path d="M 0 80 H 28 V 120 H 64" stroke="var(--accent-primary)" stroke-width="2" class="uaw-svg-pulse-slow" />
+                  <circle cx="28" cy="80" r="3.5" fill="var(--accent-primary)" />
                 </svg>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
                 {AI_EDITORS.map((ed, idx) => (
                   <div
-                    class="flex flex-col justify-center gap-1 border-b px-4 py-4 sm:border-r"
-                    style={`background-color: var(--bg-surface); border-color: var(--border-hairline); ${
-                      idx >= 4 ? 'xl:border-bottom-width: 0;' : ''
-                    }`}
+                    data-spoke-cell={idx}
+                    class="uaw-spoke-cell flex flex-col justify-center gap-1 border-b px-4 py-4 sm:border-r"
+                    style={`background-color: var(--bg-surface); border-color: var(--border-hairline);`}
                   >
                     <span class="font-display text-[13.5px] font-semibold" style="color: var(--text-primary);">
                       {ed.name}
@@ -300,10 +301,11 @@ SYNC ORDER:
               id="two-plane-architecture"
               class="w-full border-b"
               style="border-color: var(--border-strong);"
+              data-reveal-group
             >
               <div
-                class="flex flex-wrap items-end justify-between gap-4 border-b px-5 py-9 md:px-11"
-                style="background-color: var(--bg-canvas); border-color: var(--border-hairline);"
+                class="uaw-reveal flex flex-wrap items-end justify-between gap-4 border-b px-5 py-9 md:px-11"
+                style="background-color: var(--bg-canvas); border-color: var(--border-hairline); --uaw-delay: 0ms;"
               >
                 <h2
                   class="font-display m-0 text-[24px] font-semibold leading-[1.18] tracking-[-0.02em] md:text-[28px]"
@@ -334,12 +336,10 @@ SYNC ORDER:
 
                   {failures.map(([num, title, desc], i) => (
                     <div
-                      class="flex items-start gap-4 px-6 py-4.5 md:px-8"
-                      style={
-                        i < failures.length - 1
-                          ? 'border-bottom: 1px solid var(--border-hairline);'
-                          : undefined
-                      }
+                      class="uaw-reveal flex items-start gap-4 px-6 py-4.5 md:px-8"
+                      style={`--uaw-delay: ${(i + 1) * 60}ms; ${
+                        i < failures.length - 1 ? 'border-bottom: 1px solid var(--border-hairline);' : ''
+                      }`}
                     >
                       <span class="font-mono-code shrink-0 text-[12px] font-semibold" style="color: var(--status-error);">
                         {num}
@@ -358,8 +358,8 @@ SYNC ORDER:
 
                 <div class="grid grid-cols-1 lg:col-span-7">
                   <div
-                    class="flex flex-col justify-between gap-3.5 border-b px-6 py-7 md:px-9"
-                    style="border-color: var(--border-strong);"
+                    class="uaw-reveal flex flex-col justify-between gap-3.5 border-b px-6 py-7 md:px-9"
+                    style="border-color: var(--border-strong); --uaw-delay: 80ms;"
                   >
                     <div class="flex flex-wrap items-center justify-between gap-2">
                       <span class="font-mono-code text-[11px] font-semibold" style="color: var(--accent-primary);">
@@ -381,7 +381,10 @@ SYNC ORDER:
                     </span>
                   </div>
 
-                  <div class="flex flex-col justify-between gap-3.5 px-6 py-7 md:px-9">
+                  <div
+                    class="uaw-reveal flex flex-col justify-between gap-3.5 px-6 py-7 md:px-9"
+                    style="--uaw-delay: 140ms;"
+                  >
                     <div class="flex flex-wrap items-center justify-between gap-2">
                       <span class="font-mono-code text-[11px] font-semibold" style="color: var(--status-success);">
                         {isVi ? 'DATA PLANE — NGỮ CẢNH SỐNG THEO NHU CẦU' : 'DATA PLANE — LIVING CONTEXT ON DEMAND'}
@@ -407,10 +410,10 @@ SYNC ORDER:
 
             <TwoLaneDiagram lang={lang} />
 
-            <section id="operating-scenarios" class="w-full">
+            <section id="operating-scenarios" class="w-full" data-reveal-group>
               <div
-                class="flex flex-wrap items-end justify-between gap-4 border-b px-5 py-9 md:px-11"
-                style="background-color: var(--bg-canvas); border-color: var(--border-hairline);"
+                class="uaw-reveal flex flex-wrap items-end justify-between gap-4 border-b px-5 py-9 md:px-11"
+                style="background-color: var(--bg-canvas); border-color: var(--border-hairline); --uaw-delay: 0ms;"
               >
                 <h2
                   class="font-display m-0 text-[24px] font-semibold leading-[1.18] tracking-[-0.02em] md:text-[28px]"
@@ -425,7 +428,7 @@ SYNC ORDER:
                 </span>
               </div>
 
-              <div class="overflow-x-auto">
+              <div class="uaw-reveal overflow-x-auto" style="--uaw-delay: 70ms;">
                 <table class="w-full min-w-[680px] border-collapse text-left">
                   <thead>
                     <tr
@@ -489,7 +492,8 @@ SYNC ORDER:
       <section
         id="safety-and-continuity"
         class="w-full border-y"
-        style="background-color: #0f172a; border-color: #1e293b;"
+        style="background-color: #090d16; border-color: #1e293b;"
+        data-dark-proof
       >
         <div class="mx-auto max-w-[1440px] px-0 md:px-20">
           <div class="border-x" style="border-color: #1e293b;">
@@ -512,9 +516,24 @@ SYNC ORDER:
                     : 'Enforced by scripts on disk, not hopeful system prompts.'}
                 </h2>
               </div>
-              <span class="font-mono-code text-[11px] font-semibold" style="color: #34d399;">
-                {isVi ? '0 THƯ VIỆN NGOÀI' : 'ZERO EXTERNAL DEPENDENCIES'}
-              </span>
+
+              <div class="flex items-center gap-3">
+                <span class="font-mono-code text-[10.5px] font-semibold" style="color: #34d399;">
+                  {isVi ? '0 THƯ VIỆN NGOÀI' : '0 EXTERNAL DEPS'}
+                </span>
+                <button
+                  type="button"
+                  data-replay-proof
+                  class="font-mono-code inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border px-3 py-1.5 text-[11px] font-medium"
+                  style="background-color: #1e293b; border-color: #334155; color: #f8fafc;"
+                >
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                    <path d="M3 3v5h5" />
+                  </svg>
+                  <span>{isVi ? 'Phát lại kiểm định' : 'Replay Execution'}</span>
+                </button>
+              </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3">
@@ -534,10 +553,20 @@ SYNC ORDER:
                     <h3 class="font-display m-0 text-[18px] font-semibold" style="color: #f8fafc;">
                       {col.title}
                     </h3>
-                    <pre
-                      class="font-mono-code m-0 overflow-x-auto border px-4 py-3.5 text-[11px] leading-[1.6]"
-                      style="background-color: #07090d; border-color: #1e293b; color: #e2e8f0;"
-                    ><code>{col.code}</code></pre>
+                    <div
+                      class="font-mono-code flex flex-col gap-1 overflow-x-auto border px-4 py-3.5 text-[11px] leading-[1.6]"
+                      style="background-color: #05070c; border-color: #1e293b;"
+                    >
+                      {col.lines.map((ln, lIdx) => (
+                        <div
+                          class="uaw-stream-line whitespace-pre"
+                          style={`color: ${ln.tone};`}
+                          data-proof-line={idx * 5 + lIdx}
+                        >
+                          {ln.text}
+                        </div>
+                      ))}
+                    </div>
                   </div>
                   <p class="m-0 text-[12.5px] leading-[1.5]" style="color: #94a3b8;">
                     {col.foot}
@@ -591,5 +620,95 @@ SYNC ORDER:
         </div>
       </div>
     </footer>
+
+    <script is:inline>
+      (() => {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // 1. Hub-and-Spoke sequential pulse (pauses on hover)
+        const spokeCells = document.querySelectorAll('[data-spoke-cell]');
+        if (spokeCells.length && !reduced) {
+          let activeIdx = 0;
+          let hovered = false;
+          const setActive = (idx) => {
+            spokeCells.forEach((c, i) => c.classList.toggle('uaw-spoke-active', i === idx));
+          };
+          setActive(0);
+          setInterval(() => {
+            if (hovered) return;
+            activeIdx = (activeIdx + 1) % spokeCells.length;
+            setActive(activeIdx);
+          }, 950);
+          spokeCells.forEach((c, i) => {
+            c.addEventListener('mouseenter', () => {
+              hovered = true;
+              setActive(i);
+            });
+            c.addEventListener('mouseleave', () => {
+              hovered = false;
+            });
+          });
+        }
+
+        // 2. Dark Runtime Proof playback (plays once on viewport enter + manual replay)
+        const proofSection = document.querySelector('[data-dark-proof]');
+        const proofLines = document.querySelectorAll('[data-proof-line]');
+        const replayProofBtn = document.querySelector('[data-replay-proof]');
+        let proofTimers = [];
+        const playProof = () => {
+          proofTimers.forEach((t) => clearTimeout(t));
+          proofTimers = [];
+          if (reduced) {
+            proofLines.forEach((l) => l.classList.remove('uaw-stream-pending'));
+            return;
+          }
+          proofLines.forEach((l) => l.classList.add('uaw-stream-pending'));
+          proofLines.forEach((l, i) => {
+            const colStep = i % 5;
+            const colOffset = Math.floor(i / 5) * 260;
+            const id = setTimeout(() => l.classList.remove('uaw-stream-pending'), 120 + colOffset + colStep * 170);
+            proofTimers.push(id);
+          });
+        };
+        replayProofBtn?.addEventListener('click', playProof);
+
+        // 3. Opt-in stacked scroll reveals (always readable if reduced motion or no JS)
+        if (!reduced && 'IntersectionObserver' in window) {
+          document.documentElement.classList.add('uaw-motion-ready');
+          const revealGroups = document.querySelectorAll('[data-reveal-group]');
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                entry.target.querySelectorAll('.uaw-reveal').forEach((el) => el.classList.add('uaw-revealed'));
+                io.unobserve(entry.target);
+              });
+            },
+            { threshold: 0.08 },
+          );
+          revealGroups.forEach((g) => {
+            const rect = g.getBoundingClientRect();
+            if (rect.top < window.innerHeight * 0.95) {
+              g.querySelectorAll('.uaw-reveal').forEach((el) => el.classList.add('uaw-revealed'));
+            } else {
+              io.observe(g);
+            }
+          });
+
+          if (proofSection) {
+            const pio = new IntersectionObserver(
+              (entries) => {
+                if (entries.some((e) => e.isIntersecting)) {
+                  playProof();
+                  pio.disconnect();
+                }
+              },
+              { threshold: 0.15 },
+            );
+            pio.observe(proofSection);
+          }
+        }
+      })();
+    </script>
   </body>
 </html>
