@@ -6,7 +6,7 @@
 
 | Tier | Location | Cost | Contents |
 | --- | --- | --- | --- |
-| Hot | `.agents/skills/` | name + description on every request | 9 entry points and slash commands |
+| Hot | `.agents/skills/` | name + description on every request | 10 entry points and slash commands |
 | Cold | `.agents/skill-library/` | zero until read | 15 on-demand skills |
 
 Regenerate with `node .agents/scripts/build-skill-index.mjs`; verify with `--check`.
@@ -16,6 +16,7 @@ Regenerate with `node .agents/scripts/build-skill-index.mjs`; verify with `--che
 | Symptom | Skill |
 | --- | --- |
 | New request, unclear size or scope | `intake-classifier` |
+| Run Phase 0 Gate 0 project inception to author docs/foundation/ suite before backlog sharding | `command-project-foundation` |
 | Scope is vague, hidden design branches, or need async questionnaire | `grilling` |
 | Full-lane elicitation, domain model, requirements.md, IEEE 29148 validation, Gate 1 handover | `domain-baseline` |
 | Multi-session roadmap of decision tickets on an issue tracker | `wayfinder` |
@@ -32,13 +33,14 @@ Regenerate with `node .agents/scripts/build-skill-index.mjs`; verify with `--che
 | Resume interrupted or quota-exhausted session work from auto-checkpoint | `command-resume` |
 | Unsure which skill or phase applies | `skills-index` |
 
-## Hot set — already in the system prompt (9)
+## Hot set — already in the system prompt (10)
 
 | Skill | When | Path |
 | --- | --- | --- |
-| `command-continue-project` | Continue the roadmap in the Fast lane by default; escalate to the Full lane only on a hard trigger. | `.agents/skills/command-continue-project/SKILL.md` |
-| `command-generate-backlog` | Interview the user and render docs/PRODUCT_BACKLOG_ROADMAP.md: MoSCoW, RICE, dependency chain, effort, context budget,… | `.agents/skills/command-generate-backlog/SKILL.md` |
+| `command-continue-project` | Continue docs/backlog/ (or legacy PRODUCT_BACKLOG_ROADMAP.md) in Fast lane by default, escalating to Full on T1-T7;… | `.agents/skills/command-continue-project/SKILL.md` |
+| `command-generate-backlog` | Compile sharded docs/backlog/ (platform layers, epics/stories, layer tasks, MoSCoW, RICE, DAG) from Gate 0 foundation… | `.agents/skills/command-generate-backlog/SKILL.md` |
 | `command-git-push` | Inspect changes, write Conventional Commits by layer, push the branch, and emit an English PR brief. | `.agents/skills/command-git-push/SKILL.md` |
+| `command-project-foundation` | Run Phase 0 Gate 0 project inception via BA skills to author docs/foundation/01..05 (+ DESIGN.md & optional BRD/PRD… | `.agents/skills/command-project-foundation/SKILL.md` |
 | `command-resume` | Resume interrupted or quota-exhausted work from the auto-checkpoint, active feature tasks, metrics, handoffs, and git… | `.agents/skills/command-resume/SKILL.md` |
 | `command-skill-setup` | Inspect and onboard a project: detect stack, prepare CONTEXT.md and adr/ safely, and configure Git tracking mode. | `.agents/skills/command-skill-setup/SKILL.md` |
 | `command-update` | Update the framework through the 3-Way Hash engine; protects project data and user-added skills (Zero Deletion Policy). | `.agents/skills/command-update/SKILL.md` |

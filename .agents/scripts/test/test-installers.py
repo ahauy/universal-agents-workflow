@@ -142,6 +142,11 @@ class FullSourceInstaller(unittest.TestCase):
                        '--mode', 'team', '--yes']
             for stage in ('fresh', 'reinstall'):
                 with self.subTest(stage=stage):
+                    if stage == 'reinstall':
+                        (target / 'DESIGN.md').write_text('custom design\n')
+                        foundation_doc = target / 'docs/foundation/01-product-foundation.md'
+                        foundation_doc.parent.mkdir(parents=True, exist_ok=True)
+                        foundation_doc.write_text('custom product foundation\n')
                     result = subprocess.run(command, capture_output=True, text=True, timeout=120)
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                     data = json.loads((target / '.agents/workflow-source.json').read_text())
@@ -149,10 +154,15 @@ class FullSourceInstaller(unittest.TestCase):
                     self.assertEqual(data['lastSync']['files']['unavailable'], [])
                     self.assertEqual((target / 'CONTEXT.md').read_text(), 'custom domain\n')
                     self.assertTrue((target / '.agents/skills/command-resume/SKILL.md').is_file())
+                    self.assertTrue((target / '.agents/skills/command-project-foundation/SKILL.md').is_file())
                     self.assertTrue((target / '.agents/skill-library/engineering/codebase-design/assets/depguard.yaml').is_file())
-                    self.assertIn('command-resume', (target / '.agents/SKILLS.md').read_text())
+                    skills_index = (target / '.agents/SKILLS.md').read_text()
+                    self.assertIn('command-resume', skills_index)
+                    self.assertIn('command-project-foundation', skills_index)
                     self.assertTrue((target / '.claude/skills').is_dir())
                     self.assertTrue((target / '.claude/commands/resume.md').is_file())
+                    self.assertTrue((target / '.claude/commands/project-foundation.md').is_file())
+                    self.assertTrue((target / '.claude/commands/foundation.md').is_file())
                     self.assertTrue((target / '.claude/agents/code-reviewer.md').is_file())
                     self.assertFalse((target / '.agents/catalog.json').exists())
                     skills = (
@@ -160,6 +170,7 @@ class FullSourceInstaller(unittest.TestCase):
                         | {p.parent.name for p in (target / '.agents/skill-library').glob('*/*/SKILL.md')}
                     )
                     self.assertIn('command-resume', skills)
+                    self.assertIn('command-project-foundation', skills)
                     self.assertIn('wait-what', skills)
                     self.assertFalse(any(name.startswith('speckit-') for name in skills))
                     self.assertFalse(skills.intersection({'route', 'frontend-design', 'ui-taste-pro',
@@ -168,10 +179,24 @@ class FullSourceInstaller(unittest.TestCase):
                                                          'user-guide-with-screenshots'}))
                     self.assertIn('technical-documentation', skills)
                     self.assertIn('domain-baseline', skills)
-                    for template in ('operations-template.md', 'release-template.md'):
+                    for template in (
+                        'operations-template.md',
+                        'release-template.md',
+                        'foundation/01-product-foundation-template.md',
+                        'backlog/story-template.md',
+                    ):
                         self.assertTrue((target / '.specify/templates' / template).is_file())
                     self.assertFalse((target / 'docs/OPERATIONS.md').exists())
                     self.assertFalse((target / 'docs/releases').exists())
+                    if stage == 'fresh':
+                        self.assertFalse((target / 'docs/foundation').exists())
+                        self.assertFalse((target / 'docs/backlog').exists())
+                    else:
+                        self.assertEqual((target / 'DESIGN.md').read_text(), 'custom design\n')
+                        self.assertEqual(
+                            (target / 'docs/foundation/01-product-foundation.md').read_text(),
+                            'custom product foundation\n',
+                        )
 
 
 if __name__ == "__main__":

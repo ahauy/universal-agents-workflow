@@ -85,3 +85,73 @@ test("checkpoint.mjs returns resume_now with next task when baseline is signed o
   assert.match(textRes.stdout, /UAW Resume Status: resume_now/);
   assert.match(textRes.stdout, /T-02 Finish parser/);
 });
+
+test("checkpoint.mjs returns await_gate_0 when docs/foundation/05-quality-and-gate0.md is DRAFT, and proceeds when SIGNED-OFF", (t) => {
+  const dir = makeWorkspace(t);
+  put(
+    dir,
+    "docs/foundation/05-quality-and-gate0.md",
+    "# Quality Strategy & Gate 0\n\nGate 0 Status: DRAFT\n",
+  );
+  const draftRes = runCheckpoint(dir, ["status", "--json"]);
+  assert.equal(draftRes.status, 0, draftRes.stderr);
+  const draftData = JSON.parse(draftRes.stdout);
+  assert.equal(draftData.recommendedAction, "await_gate_0");
+  assert.equal(draftData.foundationGate0.exists, true);
+  assert.equal(draftData.foundationGate0.signedOff, false);
+
+  put(
+    dir,
+    "docs/foundation/05-quality-and-gate0.md",
+    "# Quality Strategy & Gate 0\n\nGate 0 Status: SIGNED-OFF v1.0\n",
+  );
+  const signedRes = runCheckpoint(dir, ["status", "--json"]);
+  assert.equal(signedRes.status, 0, signedRes.stderr);
+  const signedData = JSON.parse(signedRes.stdout);
+  assert.equal(signedData.foundationGate0.exists, true);
+  assert.equal(signedData.foundationGate0.signedOff, true);
+  assert.equal(signedData.recommendedAction, "idle");
+});
+
+test("checkpoint.mjs detects in-progress item in sharded docs/backlog/ and falls back to docs/PRODUCT_BACKLOG_ROADMAP.md", (t) => {
+  const dirIndex = makeWorkspace(t);
+  put(
+    dirIndex,
+    "docs/backlog/README.md",
+    "# Backlog\n- [x] L1 Data Core\n- [/] US-AUTH-01 User Login\n- [ ] US-AUTH-02 Logout\n",
+  );
+  const indexRes = runCheckpoint(dirIndex, ["status", "--json"]);
+  assert.equal(indexRes.status, 0, indexRes.stderr);
+  const indexData = JSON.parse(indexRes.stdout);
+  assert.equal(indexData.recommendedAction, "resume_now");
+  assert.match(indexData.git.inProgressStory, /US-AUTH-01/);
+
+  const dirShard = makeWorkspace(t);
+  put(
+    dirShard,
+    "docs/backlog/README.md",
+    "# Backlog\n- [ ] US-01 Login\n",
+  );
+  put(
+    dirShard,
+    "docs/backlog/epics/EPIC-01-demo/US-01-login.md",
+    "---\nid: US-01\nepic: EPIC-01\nstatus: in_progress\n---\n# US-01 Login\n",
+  );
+  const shardRes = runCheckpoint(dirShard, ["status", "--json"]);
+  assert.equal(shardRes.status, 0, shardRes.stderr);
+  const shardData = JSON.parse(shardRes.stdout);
+  assert.equal(shardData.recommendedAction, "resume_now");
+  assert.match(shardData.git.inProgressStory, /US-01/);
+
+  const dirLegacy = makeWorkspace(t);
+  put(
+    dirLegacy,
+    "docs/PRODUCT_BACKLOG_ROADMAP.md",
+    "# Product Backlog\n- [x] US-00 Setup\n- [/] US-09 Legacy Story\n",
+  );
+  const legacyRes = runCheckpoint(dirLegacy, ["status", "--json"]);
+  assert.equal(legacyRes.status, 0, legacyRes.stderr);
+  const legacyData = JSON.parse(legacyRes.stdout);
+  assert.equal(legacyData.recommendedAction, "resume_now");
+  assert.match(legacyData.git.inProgressStory, /US-09 Legacy Story/);
+});

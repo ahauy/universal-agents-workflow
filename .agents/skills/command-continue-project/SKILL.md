@@ -1,6 +1,6 @@
 ---
 name: command-continue-project
-description: "Continue the roadmap in the Fast lane by default; escalate to the Full lane only on a hard trigger. Scans PRODUCT_BACKLOG_ROADMAP.md, unblocks [!] stories, then implements the next story. Use when the user types /command-continue-project, /continue or /next, or asks to work on the next user story."
+description: "Continue docs/backlog/ (or legacy PRODUCT_BACKLOG_ROADMAP.md) in Fast lane by default, escalating to Full on T1-T7; unblocks [!] and builds the next layer/story. Use on /command-continue-project, /continue or /next."
 metadata:
   invocation: user
   aliases: "/continue /next /auto-continue-project"
@@ -8,57 +8,52 @@ metadata:
 
 # Command: Continue Project Workflow (/command-continue-project)
 
-Picks the next story from `docs/PRODUCT_BACKLOG_ROADMAP.md`
-(created using the [roadmap template](../../../.specify/templates/PRODUCT_BACKLOG_ROADMAP-template.md))
-and runs it through the **Fast lane** unless a hard trigger says otherwise.
-Lane rules are owned by [AGENTS.md](../../../AGENTS.md) §2 — this file only executes them.
+Picks the next platform layer or story from the **sharded backlog** (`docs/backlog/README.md`, schema `2.0`, templates in [backlog README](../../../.specify/templates/backlog/README-template.md)) — or falls back to legacy `docs/PRODUCT_BACKLOG_ROADMAP.md` (schema `1.1`/`1.2`, [roadmap template](../../../.specify/templates/PRODUCT_BACKLOG_ROADMAP-template.md)) — and runs it in the **Fast lane** unless a hard trigger fires. Lane rules live in [AGENTS.md](../../../AGENTS.md) §2.
 
-**Requires:** `docs/PRODUCT_BACKLOG_ROADMAP.md` with schema-version `1.1` or `1.2`.
-If the file is missing or older, stop and ask the user to run `/generate-backlog`.
+**Requires:** `docs/backlog/README.md` (`schema-version: "2.0"`) **or** legacy `docs/PRODUCT_BACKLOG_ROADMAP.md` (`1.1`/`1.2`). If neither exists, ask the user to run `/command-project-foundation` (greenfield) or `/command-generate-backlog`.
 
 ---
 
 ## Step 0 — Pre-flight (read-only)
 
-Run `git status --short --branch`. **Do not** fetch, rebase, stash, or install
-anything. `AGENTS.md` §0.1 forbids autonomous git.
+Run `git status --short --branch`. **Do not** fetch, rebase, stash, or install anything (`AGENTS.md` §0.1 forbids autonomous git).
 
 | Finding | Action |
 | --- | --- |
-| Dirty working tree | Report the files and ask whether to continue on top or stop. |
-| Branch diverged from remote | Report it. The user decides: rebase, merge, or ignore. |
+| Dirty working tree | Report modified files and ask whether to continue on top or stop. |
+| Branch diverged from remote | Report it; let the user choose rebase, merge, or ignore. |
 | On `main`/`master` | Ask before creating `feat/<slug>`; never branch silently. |
-| Lockfile or schema drift | Mention it; run installs only after the user agrees. |
+| Lockfile or schema drift | Mention it; install only after user approval. |
 
 ---
 
-## Step 1 — Scan the roadmap
+## Step 1 — Discover & Scan the Backlog (Dual-Format)
 
-1. Read `docs/PRODUCT_BACKLOG_ROADMAP.md` (targeted reads; do not load the whole file twice).
-2. Keep the YAML `tech-stack` block in context — it is small and every step needs it.
-   Do **not** write a `00-tech-context.md` file for the Fast lane.
-3. Pick the target story, in order:
-   - first `[/]` (resume in-progress work);
-   - else the first `[ ]` from the top of the active sprint;
+Check `docs/backlog/README.md` first; fall back to `docs/PRODUCT_BACKLOG_ROADMAP.md` only when `docs/backlog/README.md` does not exist.
+
+### Mode A — Sharded Backlog (`docs/backlog/README.md`, schema `2.0`)
+
+1. Read `docs/backlog/README.md` (`< 150` lines) and keep its YAML `tech-stack` + `foundation-gate0` fields in context.
+2. Pick the target from the Execution Queue, in strict order:
+   - first `[/]` (in-progress item);
+   - else the first `[ ]` item — **always select uncompleted prerequisite `00-platform-layers/L*.md` items before dependent `epics/EPIC-*/US-*.md` stories**;
    - skip `[~]` (deferred).
-4. **Blocked story (`[!]`):** this is escalation trigger T5, not a stop. Offer a
-   targeted interview (normally 2–3 questions per batch, no fixed total) to resolve
-   the blocker, record the answers, then continue in the **Full lane**. Do not start
-   implementation while the checkbox is still `[!]`.
-5. **Dependency gate:** if any `Depends-on` entry is not `[x]`, refuse and name the
-   blocking story.
-6. Extract: US id, title, slug, effort, context-budget, AC, and the
-   `Tasks (Backend)` / `Tasks (Frontend)` checklists when present.
+3. **Scoped Load Only**: open **ONLY** the selected shard (never load sibling epics or other stories) plus the specific sections of `docs/foundation/01..05` cited by `traces_to` (and root `DESIGN.md` only if the shard touches UI).
+4. **Dependency Gate**: verify every `depends_on` entry is `[x]` / `status: done`; if any prerequisite is incomplete, refuse and name the blocking layer or story.
+5. **Blocked Item (`[!]` / `status: blocked`)**: escalation trigger T5. Run a targeted interview (2–3 questions/batch), record confirmed answers in the shard, then continue in the **Full lane**. Never code while still `[!]`.
+6. Extract: id, title, slug, effort, context-budget, `AC-1..N`, and applicable `Layer 1..5` tasks (or `L<N>-T<NN>` platform layer tasks).
+
+### Mode B — Legacy Single-File Roadmap (`docs/PRODUCT_BACKLOG_ROADMAP.md`, schema `1.1`/`1.2`)
+
+1. Read targeted sections of `docs/PRODUCT_BACKLOG_ROADMAP.md` and keep YAML `tech-stack` in context (do not write `00-tech-context.md` in Fast lane).
+2. Pick first `[/]`, else first `[ ]` in the active sprint (skip `[~]`; unblock `[!]` via T5 interview before Full lane).
+3. Enforce `Depends-on` `[x]` gate; extract US id, title, slug, effort, context-budget, AC, and backend/frontend tasks.
 
 ---
 
-## Step 2 — BA checkpoint and lane
+## Step 2 — BA Checkpoint & Lane Selection
 
-Establish outcome, affected behavior, scope, existing evidence, material
-unknowns and observable acceptance expectations in chat. Reuse confirmed story
-AC and code/test evidence; ask only unanswered material questions. Record ASM-
-items and never approve business assumptions by selecting an unblocked story.
-Fast is the default for bounded confirmed behavior with no trigger.
+Apply `AGENTS.md` §2 identically to sharded layers/stories and legacy stories. Reuse confirmed shard AC, `docs/foundation/*`, and code/test evidence; ask only unanswered material questions and record unknowns as `ASM-`. Never approve missing business assumptions just because an item is unblocked.
 
 | Trigger | Full lane because |
 | --- | --- |
@@ -66,137 +61,80 @@ Fast is the default for bounded confirmed behavior with no trigger.
 | T2 — breaking/structural schema change | migration risk |
 | T3 — auth, RBAC, billing, PII | security review required |
 | T4 — new entity, service, or public contract | design must be recorded |
-| T5 — story marked `[!]` | unresolved decisions |
-| T6 — user typed `/full`, enterprise re-elicitation or audit-grade artifacts | explicit request |
-| T7 — new or unresolved business behavior/rules/defaults/acceptance | baseline decisions required |
+| T5 — item marked `[!]` / `blocked` | unresolved decisions |
+| T6 — user typed `/full` or requested audit-grade artifacts | explicit request |
+| T7 — new or unresolved business behavior/rules/defaults | baseline decisions required |
 
-Effort `S` and `M` on an unblocked story never trigger Full lane by themselves.
-Announce the choice once:
+Effort `S`/`M` never overrides T1–T7. Announce once:
 
 ```markdown
-🎯 <US-ID> — <title>
+🎯 <ID> — <title>
 ⚡ Lane: Fast | Full (<trigger or "no trigger">)
-📋 Effort: <S|M|L|XL> · AC source: roadmap
+📋 Effort: <S|M|L|XL> · Source: <docs/backlog/... | roadmap>
 ```
 
-If the user disagrees, follow the user and record the override in the story notes.
-
-Record the lane with `node .agents/scripts/metrics.mjs start --lane <fast|full> --story <id>`
-(plus `--trigger T#` when escalating). It costs one line and makes the next review
-evidence-based.
+Record metrics: `node .agents/scripts/metrics.mjs start --lane <fast|full> --story <id>` (add `--trigger T#` when escalating).
 
 ---
 
-## Step 3 — Fast lane (default)
+## Step 3 — Fast Lane (Default)
 
-One context. No subagents. No feature folder.
+One context. No subagents. No `.specify/features/` folder.
 
-1. **Read before writing**: the files named by the story, the matching tests, and
-   `CONTEXT.md` terms. Stop when you can name the exact files to change.
-2. **Plan in 5 lines or fewer** in chat: files, approach, tests to add, risk.
-3. **Red**: write the failing test (or reproduce the bug) and run it.
-4. **Green**: minimal implementation, then run the focused test.
-5. **Verify**: run the package's test/lint/typecheck for the touched area. If the
-   repo has no runner for it, say so instead of inventing one.
-6. **Self-check** before declaring done:
+1. **Read before writing**: files named by the shard/story, matching tests, and `CONTEXT.md`.
+2. **Plan in ≤ 5 lines** in chat: files, approach, tests to add, risk.
+3. **Execute applicable Layer 1..5 tasks** (or `L<N>-T<NN>` platform tasks) in one context:
+   - **Red**: write failing test / reproduce bug and run it.
+   - **Green**: minimal implementation, then run focused tests.
+   - **Verify**: run repo test/lint/typecheck for touched areas (report honestly if no runner exists).
+4. **Self-check** before closing:
    - `[SECURITY]` injection, secrets, authz, unsafe deserialization
-   - `[SPEC_FIDELITY]` every AC covered, no invented business rule
-   - `[RELIABILITY]` unhandled errors, async, null/undefined paths
-7. **Close**: mark the story `[x]` in the roadmap and run
-   `node .agents/scripts/metrics.mjs end`. Commit only when the user asked
-   (`/command-git-push` or explicit approval) — one Conventional Commit.
+   - `[SPEC_FIDELITY]` every AC covered, zero invented business rules
+   - `[RELIABILITY]` explicit error handling, async, null/undefined paths
+5. **Close**:
+   - **Sharded mode**: update the shard (`status: done` + checked tasks) **and** flip its queue entry in `docs/backlog/README.md` to `[x]`.
+   - **Legacy mode**: mark `[x]` in `docs/PRODUCT_BACKLOG_ROADMAP.md`.
+   - Run `node .agents/scripts/metrics.mjs end`. Commit only on `/command-git-push` or explicit user approval.
 
-Write `test-plan.md` only when the story needs more than three test cases. Skip
-`baseline.md`, `00-intake.md`, `CHANGELOG.md`, and `context-pack.md` entirely.
-
----
-
-## Step 4 — Full lane (triggered or requested)
-
-Only after Step 2 escalated, or the user typed `/full`. Create
-`.specify/features/<slug>/` and run the full pipeline:
-
-### 4a. Domain baseline → **Gate 1**
-
-- Run `intake-classifier` (records the lane + trigger), then `domain-baseline`
-  (anchored on roadmap AC; never re-ask what the AC already settles): 6-pillar
-  elicitation via `grilling`, AS-IS/TO-BE/GAP domain modeling, contradiction &
-  risk/ASM/MoSCoW scan, 4-section `requirements.md`, 8-criterion IEEE 29148
-  traceability validation, and `baseline.md` `SIGNED-OFF v1.0` + Dev Handover Brief.
-- **Stop** and present: scope, `BR-` rules, stories, risks, open `ASM-`.
-  Proceed only on explicit approval.
-
-### 4b. Technical plan → **Gate 2**
-
-- Run `technical-planning` (with `codebase-design`): `spec.md` → `plan.md` →
-  `tasks.md` → read-only consistency review after all three artifacts exist.
-  Write `context-pack.md` before any slice dispatch (and run Step 3.5 greenfield
-  blueprint scaffold after Gate 2 only if no consistent folder layout exists).
-- **Stop** and present architecture, data model, contracts, task order.
-  Proceed only on explicit approval.
-
-### 4c. Implementation
-
-- Decompose by dependency layer. Dispatch **independent slices in parallel**
-  using `slice-implementer`; serialize only when one consumes another's output.
-- One `slice-implementer` per cohesive slice (Data+Logic+API together, UI
-  separately), handling build/type errors and E2E checks directly. Never split a
-  slice into four micro-subagents.
-- Each subagent reads `context-pack.md` + its scoped files, and returns the
-  short slice result — never a transcript.
-- Use `code-explorer` only when the affected files cannot be named.
-- TDD per slice: failing test → minimal code → refactor.
-
-### 4d. Review → **Gate 3**
-
-- `code-reviewer` runs Pass A (standards & security) + Pass B (spec fidelity);
-  Pass C (lean) when diff exceeds 300 lines; Pass D (UI anti-slop, 4 UX states,
-  WCAG AA & motion physics) when UI files changed.
-- Max 3 rounds; rounds 2–3 review the incremental diff only.
-- Block on any unresolved `Critical`.
-
-### 4e. Docs → **Gate 4**
-
-- Run `technical-documentation`: `docs/features/<slug>/README.md` + index. ADR
-  only when architecture actually changed.
-- Text-only end-user guide (`docs/user-guides/<slug>.md`) runs only when
-  requested or selected for release documentation, not on each story.
-
-### 4f. Close
-
-- Run the repo's full test command once.
-- Mark the story `[x]` in the roadmap.
-- Run `node .agents/scripts/metrics.mjs end --review-rounds <n>`.
-- Commit only on `/command-git-push` or explicit approval.
+Write `test-plan.md` only if > 3 test cases are needed. Skip `baseline.md`, `00-intake.md`, `CHANGELOG.md`, and `context-pack.md`.
 
 ---
 
-## Delivery boundary
+## Step 4 — Full Lane (Triggered or Requested)
 
-Roadmap `[x]` and this command completion mean `DEV_COMPLETE` for the story only.
-Do not create release records or deploy from /continue. When the user selects
-release work, read the relevant section of
-[production lifecycle](../../docs/production-lifecycle.md); establish release
-evidence and reuse matching deployment authorization separately. Push does not
-prove production verification.
+Create `.specify/features/<slug>/` and execute the gated pipeline:
 
-## Output format
+- **4a. Domain Baseline (Gate 1)**: Run `intake-classifier` → `domain-baseline` (inherits signed-off `docs/foundation/01..05` as macro baseline + shard AC; authors only the feature delta without re-asking settled rules). Stop for explicit `SIGNED-OFF v1.0` approval.
+- **4b. Technical Plan (Gate 2)**: Run `technical-planning` (inherits `docs/foundation/03-architecture-and-contracts.md` & `04-ux-and-screens.md`; maps story Layer 1–5 tasks into `tasks.md`), run pre-Gate-2 consistency check, and write `context-pack.md`. Stop for Gate 2 approval (greenfield Step 3.5 scaffold runs only after Gate 2 if needed).
+- **4c. Implementation**: `implementation-orchestrator` reuses the story's Layer 1–5 breakdown for `slice-plan.md` and dispatches independent cohesive slices (`Data+Logic+API` together, `UI` separately) to `slice-implementer` with TDD per slice.
+- **4d. Review (Gate 3)**: `code-reviewer` Pass A + Pass B (+ Pass C if > 300 lines; Pass D if UI changed). Max 3 rounds; zero unresolved `Critical`.
+- **4e. Docs (Gate 4)**: `technical-documentation` (`docs/features/<slug>/README.md` + index; ADR only if architecture changed; end-user guide only when requested/release-scoped).
+- **4f. Close**: Run full test suite once; mark `[x]` / `status: done` in **both** the target shard and `docs/backlog/README.md` (or legacy roadmap); run `node .agents/scripts/metrics.mjs end --review-rounds <n>`. Commit only on `/command-git-push` or explicit approval.
+
+---
+
+## Delivery Boundary
+
+Marking `[x]` means `DEV_COMPLETE` against item AC only — never a release or deployment claim. For selected releases, follow [production lifecycle](../../docs/production-lifecycle.md) separately; never create per-story release files.
+
+## Output Format
 
 ```markdown
-🎯 **Story:** <US-ID> — <title>
-📌 **Epic / Sprint:** <epic | sprint>
+🎯 **Item:** <L#-slug | US-ID> — <title>
+📌 **Source / Epic:** <00-platform-layers | EPIC-NN | sprint>
 ⚡ **Lane:** Fast | Full (<trigger>)
 📋 **Effort / Budget:** <S|M|L|XL> · <fast ≤40k | full ≤250k>
-🔗 **Dependency gate:** ✅ clear | 🚫 blocked by <US-ID>
+🔗 **Dependency gate:** ✅ clear | 🚫 blocked by <ID>
 📊 **Stage:** <read | red | green | verify | review | docs | done>
 🚀 **Next action:** <one concrete step>
 ```
 
-## Exit checklist
+## Exit Checklist
 
-- [ ] BA checkpoint established; confirmed AC reused and material gaps answered
-- [ ] Lane announced with its trigger (or "no trigger")
-- [ ] Fast lane: no feature folder, no subagents, AC covered by tests
-- [ ] Full lane: Gate 1 and Gate 2 approved before code
+- [ ] Dual-format discovery checked `docs/backlog/README.md` first; only target shard + matching `docs/foundation/*` sections loaded
+- [ ] Prerequisite `00-platform-layers/L*.md` and `depends_on` verified `[x]` / `done` before dependent stories
+- [ ] BA checkpoint & T1–T7 applied; lane announced with trigger (or "no trigger")
+- [ ] Fast lane: one context, Layer 1..5 tasks verified, both shard & `docs/backlog/README.md` (or legacy roadmap) updated to `[x]`
+- [ ] Full lane: Gate 1 and Gate 2 approved before code; Gate 3 zero Critical; Gate 4 indexed
 - [ ] Roadmap checkbox updated
 - [ ] No git mutation beyond what the user approved

@@ -58,4 +58,6 @@ install global tools silently or copy unverified files into `.agents/skills/`.
 
 Check preserved `CONTEXT.md`/ADRs and ignore content. Report detected stack,
 package manager, test/lint tools, Git branch/remote/tracking mode, context/ADR
-changes, and a relevant next step such as `skills-index` or `intake-classifier`.
+changes, and the next step:
+- **Greenfield / new projects**: recommend `/command-project-foundation` (Phase 0 Gate 0 inception) before `/command-generate-backlog`.
+- **Existing / brownfield requests**: recommend `intake-classifier` or `skills-index`.

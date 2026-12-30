@@ -21,7 +21,7 @@ Translates a **Gate 1 `SIGNED-OFF`** domain baseline into concrete engineering c
 
 ## Stage 1 — Technical Specification (`spec.md`)
 
-Translate `requirements.md` ("what and why") into `.specify/features/<slug>/spec.md` ("how"):
+Translate `requirements.md` ("what and why") into `.specify/features/<slug>/spec.md` ("how"). When `docs/foundation/03-architecture-and-contracts.md` and `docs/foundation/04-ux-and-screens.md` (plus root `DESIGN.md`) exist, **inherit** C4 module boundaries, confirmed stack/blueprint, global API & error envelope (`ERR_<DOMAIN>_###`), 3rd-party integration timeouts/fallbacks, and screen/route inventory instead of re-specifying them — document only the feature delta and cite the inherited foundation sections:
 - **Data Model & Schema**: concrete tables/collections, column types, indexes, constraints, and migration/rollback plan (flag T2 data-loss hazards explicitly).
 - **API & Boundary Contracts**: endpoints/RPC/CLI interfaces, request/response DTOs, validation schemas, auth/RBAC enforcement points, and explicit error codes.
 - **Module Seams**: deep-module boundaries (`codebase-design`), external adapters, and dependency direction (no circular dependencies).
@@ -43,6 +43,7 @@ Write `.specify/features/<slug>/plan.md` covering:
 ## Stage 3 — Task Breakdown (`tasks.md`)
 
 Write `.specify/features/<slug>/tasks.md` with dependency-ordered tasks (`T1..TN`):
+- When implementing a sharded backlog story (`docs/backlog/epics/EPIC-*/US-*.md`), map its applicable Layer 1–5 tasks (`Data & Schema`, `Domain Logic`, `API & Integration`, `UI & 4 UX States`, `Verification`) directly into `T1..TN` with exact file paths and verification commands.
 - Each task lists: owning slice, exact file paths, `REQ-`/`US-` IDs, parallelizability (`[P]` only when file sets are strictly disjoint and no output dependency exists), and an executable verification check.
 - Include explicit Gate 3 review (`code-reviewer`) and Gate 4 documentation (`technical-documentation`) tasks.
 

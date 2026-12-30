@@ -6,7 +6,8 @@
 
 ```mermaid
 graph TD
-    S1["1. BA checkpoint → lane"] --> L{"Trigger fired?"}
+    S0["0. Project foundation (Gate 0) & docs/backlog/"] -.-> S1["1. BA checkpoint → lane"]
+    S1 --> L{"Trigger fired?"}
     L -->|no| F["Fast lane: one context<br/>read → plan → red → green → verify → self-check"]
     L -->|yes| S2["2. Domain baseline"]
     S2 --> G1["Gate 1: baseline SIGNED-OFF"]
@@ -21,6 +22,66 @@ graph TD
 ```
 
 ---
+
+## Step 0 — Project Foundation (Gate 0) & Sharded Backlog (`docs/backlog/`)
+
+Greenfield default; optional for brownfield workspaces establishing a shared baseline.
+
+1. **Project inception (`/command-project-foundation`)** — inspects and reuses
+   `CONTEXT.md`, `adr/`, manifests, and any existing `docs/foundation/*` or
+   `DESIGN.md`. Orchestrates three existing BA skills:
+   - `wayfinder` (conditional) when multi-session forks or scope ambiguity need
+     de-fogging first.
+   - `grilling` for 6-pillar project elicitation in 2–3 question batches (or
+     async questionnaire for external stakeholders), recording unknowns as
+     `ASM-PROJ-###`.
+   - `domain-baseline` Stage 3 & Stage 5 rules for cross-document contradiction
+     checks and IEEE 29148 inception auditing across the foundation suite.
+2. **Foundation suite (`docs/foundation/01..05`)** — rendered from
+   `.specify/templates/foundation/`:
+   - `01-product-foundation.md` (Charter, KPIs, stakeholders, Won't-Have,
+     personas/journeys, Epic Map, `ASM-PROJ-###` / `RISK-PROJ-###`). Render
+     `docs/exports/BRD.md` or `docs/exports/PRD.md` only when an external
+     audience requires standalone sign-off, stamped
+     `GENERATED FROM ../foundation/01-product-foundation.md — DO NOT EDIT BY HAND`.
+   - `02-domain-and-data.md` (Global RBAC, conceptual ERD, core lifecycles,
+     data dictionary & PII/retention rules, audit triggers, `BR-GLOBAL-###`
+     synced inline into `CONTEXT.md`).
+   - `03-architecture-and-contracts.md` (C4 diagrams, stack & module blueprint,
+     API/error envelope governance, 3rd-party integrations & fallbacks, NFRs).
+   - `04-ux-and-screens.md` + root `DESIGN.md` (conditional when UI exists:
+     sitemap, screen inventory, 4 UX states, WCAG AA, and the 3 Dials + tokens).
+   - `05-quality-and-gate0.md` (test strategy, contradiction/IEEE 29148 audit,
+     root traceability `Business Goal → BR-GLOBAL / ASM-PROJ → Epic`, Gate 0
+     sign-off block).
+3. **Gate 0 sign-off** — requires explicit user approval marking
+   `docs/foundation/05-quality-and-gate0.md` as `SIGNED-OFF v1.0` before
+   greenfield `/command-generate-backlog` sharding (brownfield repos may bypass
+   explicitly).
+4. **Sharded backlog (`/command-generate-backlog`)** — inherits signed-off
+   Gate 0 artifacts without re-interviewing settled project rules and renders the
+   Hybrid 2D backlog under `docs/backlog/`:
+   - `docs/backlog/README.md` (schema `2.0`, `< 150` lines, MoSCoW/RICE summary,
+     DAG, ordered execution queue).
+   - `docs/backlog/00-platform-layers/L*.md` (foundational platform tasks run
+     before dependent stories).
+   - `docs/backlog/epics/EPIC-<NN>-<slug>/{README.md,US-<MOD>-<NN>-<slug>.md}`
+     (self-contained story shards grouping applicable tasks across 5 Dependency
+     Layers: Data & Schema → Domain Logic → API & Integration → UI & 4 UX
+     States → Verification).
+   Legacy single-file `docs/PRODUCT_BACKLOG_ROADMAP.md` (schema `1.1`/`1.2`)
+   remains supported for existing workspaces.
+5. **Macro → Micro Delta inheritance** — `/continue` reads `docs/backlog/README.md`
+   (falling back to `docs/PRODUCT_BACKLOG_ROADMAP.md`) and opens only the active
+   shard:
+   - **Fast lane**: pulls only matching `docs/foundation/*` / `DESIGN.md`
+     excerpts on demand and executes applicable Layer 1–5 tasks in one context
+     without creating `.specify/features/<slug>/`.
+   - **Full lane**: `domain-baseline`, `technical-planning`, and
+     `implementation-orchestrator` inherit Global RBAC, Core ERD/PII/Audit,
+     `BR-GLOBAL-###`, API/error contracts, screen inventory, and story Layer 1–5
+     tasks, specifying only the feature-specific delta in
+     `.specify/features/<slug>/`.
 
 ## Step 1 — Intake → lane
 

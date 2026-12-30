@@ -47,7 +47,7 @@ Group only the files that **actually changed** into logical, independent commit 
 | **Layer 2: Types, Contracts & Migrations** | `*/types/**`, `*/models/**`, `*/schemas/**`, `packages/shared*/**`, `prisma/migrations/**`, `db/migrations/**` | `feat(types): update contracts and schema for <topic>`    |
 | **Layer 3: Backend & Core Services**       | `apps/api/**`, `backend/**`, `src/backend/**`, `internal/**`, `services/**`, `controllers/**`, `server/**`     | `feat(api): implement <topic> services and endpoints`     |
 | **Layer 4: Frontend Web & UI**             | `apps/web/**`, `frontend/**`, `src/frontend/**`, `src/components/**`, `ui/**`, `client/**`                     | `feat(web): implement <topic> UI components and views`    |
-| **Layer 5: Documentation & Roadmap**       | `docs/**`, `README.md`, `CHANGELOG.md`, `PRODUCT_BACKLOG_ROADMAP.md`                                           | `docs: update documentation, changelog, and roadmap`      |
+| **Layer 5: Documentation & Roadmap**       | `docs/foundation/**`, `docs/backlog/**`, `docs/exports/**`, `docs/**`, `DESIGN.md`, `README.md`, `CHANGELOG.md`, `PRODUCT_BACKLOG_ROADMAP.md` | `docs: update documentation, foundation, and backlog` |
 | **Layer 6: Chores & Configs**              | `.agents/**`, `package.json`, lockfiles, tool configs, dotfiles                                                | `chore: update configurations and tool dependencies`      |
 
 > [!IMPORTANT]

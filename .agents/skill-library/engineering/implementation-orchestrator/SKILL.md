@@ -48,6 +48,7 @@ finish.
   - **Domain/business logic** — algorithms, state machine transitions
   - **API/interface layer** — endpoints, contracts
   - **UI layer** — screens and states from the domain model
+- **Sharded Backlog Reuse**: When implementing a story from `docs/backlog/epics/EPIC-*/US-*.md`, reuse its Layer 1–5 task breakdown directly when grouping cohesive slices in `implementation/slice-plan.md` instead of re-deriving layer boundaries from scratch.
 
 Merge adjacent layers into one slice when they are small: a single developer can
 own Data + Logic + API, with UI separate. **Never split one slice into four
