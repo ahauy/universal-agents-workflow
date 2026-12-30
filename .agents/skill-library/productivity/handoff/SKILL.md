@@ -17,7 +17,7 @@ metadata:
 > [!NOTE]
 > **NOT to be confused with `handover`:**
 >
-> - `handoff` (this skill) = **Data Plane** session compactor for transferring state and immediate next steps to another agent context.
+> - `handoff` (this skill) = **Data Plane** proactive end-of-session compactor when the current session still has quota to write a summary. For sudden quota exhaustion or crashes, open a fresh session and run `/command-resume` (`/resume`) to recover from `.agents/.cache/checkpoint.json`.
 > - Gate 1 handover (`domain-baseline` Stage 6) = **Control Plane** formal sign-off gate for the Domain Decision Baseline before coding begins.
 
 ---

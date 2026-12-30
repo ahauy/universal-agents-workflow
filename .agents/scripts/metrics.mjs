@@ -139,6 +139,7 @@ function end(flags) {
   };
   fs.appendFileSync(LOG, JSON.stringify(entry) + "\n");
   if (active) fs.rmSync(ACTIVE, { force: true });
+  fs.rmSync(path.join(ROOT, ".agents", ".cache", "checkpoint.json"), { force: true });
   console.log(
     `[metrics] ${entry.lane} ${entry.outcome} in ${entry.duration_min ?? "?"} min - ` +
       `${entry.files_changed} files, +${entry.lines_added}/-${entry.lines_removed}, ` +

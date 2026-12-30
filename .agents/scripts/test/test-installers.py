@@ -131,35 +131,35 @@ class InstallerSafety(unittest.TestCase):
 
 
 class FullSourceInstaller(unittest.TestCase):
-    def test_bash_detected_go_fresh_and_reinstall(self):
+    def test_bash_core_fresh_and_reinstall(self):
         if not shutil.which('node'):
             self.skipTest('Node.js required for full derived installer fixture')
-        with tempfile.TemporaryDirectory(prefix='uaw-installer-go-') as name:
+        with tempfile.TemporaryDirectory(prefix='uaw-installer-core-') as name:
             target = Path(name)
             (target / 'go.mod').write_text('module example.com/local\n\ngo 1.23\n')
             (target / 'CONTEXT.md').write_text('custom domain\n')
             command = ['/bin/bash', str(ROOT / 'install.sh'), '--target', str(target),
                        '--mode', 'team', '--yes']
-            selected = None
             for stage in ('fresh', 'reinstall'):
                 with self.subTest(stage=stage):
                     result = subprocess.run(command, capture_output=True, text=True, timeout=120)
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                     data = json.loads((target / '.agents/workflow-source.json').read_text())
-                    self.assertEqual([p['id'] for p in data['selectedPacks']],
-                                     ['go-patterns', 'go-rules', 'go-depguard', 'go-agents'])
+                    self.assertEqual(data['selectedPacks'], [])
                     self.assertEqual(data['lastSync']['files']['unavailable'], [])
-                    if selected is not None:
-                        self.assertEqual(data['selectedPacks'], selected)
-                    selected = data['selectedPacks']
                     self.assertEqual((target / 'CONTEXT.md').read_text(), 'custom domain\n')
-                    self.assertTrue((target / '.agents/skill-library/engineering/go-patterns/SKILL.md').is_file())
-                    self.assertIn('go-patterns', (target / '.agents/SKILLS.md').read_text())
+                    self.assertTrue((target / '.agents/skills/command-resume/SKILL.md').is_file())
+                    self.assertTrue((target / '.agents/skill-library/engineering/codebase-design/assets/depguard.yaml').is_file())
+                    self.assertIn('command-resume', (target / '.agents/SKILLS.md').read_text())
                     self.assertTrue((target / '.claude/skills').is_dir())
-                    self.assertTrue((target / '.claude/agents/go-reviewer.md').is_file())
+                    self.assertTrue((target / '.claude/commands/resume.md').is_file())
                     self.assertTrue((target / '.claude/agents/code-reviewer.md').is_file())
-                    skills = {p.parent.name for base in ('.agents/skills', '.agents/skill-library')
-                              for p in (target / base).glob('*/*/SKILL.md')}
+                    self.assertFalse((target / '.agents/catalog.json').exists())
+                    skills = (
+                        {p.parent.name for p in (target / '.agents/skills').glob('*/SKILL.md')}
+                        | {p.parent.name for p in (target / '.agents/skill-library').glob('*/*/SKILL.md')}
+                    )
+                    self.assertIn('command-resume', skills)
                     self.assertIn('wait-what', skills)
                     self.assertFalse(any(name.startswith('speckit-') for name in skills))
                     self.assertFalse(skills.intersection({'route', 'frontend-design', 'ui-taste-pro',

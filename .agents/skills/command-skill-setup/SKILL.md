@@ -1,6 +1,6 @@
 ---
 name: command-skill-setup
-description: "Inspect and onboard a project, then activate confirmed catalog skills and rules safely through registered mappings. Use when the user types /command-skill-setup, /skill-setup or /setup, or asks to set up project skills."
+description: "Inspect and onboard a project: detect stack, prepare CONTEXT.md and adr/ safely, and configure Git tracking mode. Use when the user types /command-skill-setup, /skill-setup or /setup, or asks to onboard a project."
 metadata:
   invocation: user
   aliases: "/skill-setup /setup-workspace /setup-skills /setup"
@@ -8,7 +8,7 @@ metadata:
 
 # Project setup
 
-Read [the onboarding and activation protocol](references/onboarding.md) on demand.
-Reuse confirmed stack evidence, selections and Git tracking mode; ask only for
-missing material choices. Follow that reference for safe CONTEXT/ADR preparation,
-registered project-local activation and truthful completion reporting.
+Read [the onboarding protocol](references/onboarding.md) on demand.
+Reuse confirmed stack evidence and Git tracking mode; ask only for missing
+material choices. Follow that reference for safe CONTEXT/ADR preparation,
+Git ignore configuration, and truthful completion reporting.

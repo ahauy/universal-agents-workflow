@@ -14,7 +14,6 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
-const VALID_TARGET_TYPES = new Set(["skill", "rule", "agent", "config", "mcp"]);
 const PLACEHOLDER_RE = /[<>*{}$]/;
 const JS_EXTS = new Set([".js", ".mjs", ".cjs"]);
 
@@ -104,64 +103,6 @@ function checkVersion(root) {
     violations.push("version.json requires a non-empty changelogUrl");
   }
   return violations;
-}
-
-function validateCatalogItem(root, item, seenIds) {
-  if (!isPlainObject(item) || !isNonEmptyString(item.id)) {
-    return ["catalog item missing non-empty string id"];
-  }
-  const issues = [];
-  if (seenIds.has(item.id)) {
-    issues.push(`duplicate catalog item id: ${item.id}`);
-  }
-  seenIds.add(item.id);
-  if (!VALID_TARGET_TYPES.has(item.target_type)) {
-    issues.push(`catalog item ${item.id} has invalid target_type: ${item.target_type}`);
-  }
-  const needsFile = item.target_type !== "mcp";
-  const missingSource =
-    needsFile && (!isNonEmptyString(item.source_path) || !fs.existsSync(path.resolve(root, item.source_path)));
-  if (missingSource) {
-    issues.push(`catalog item ${item.id} source_path not found: ${item.source_path}`);
-  }
-  return issues;
-}
-
-function validateCatalogItems(root, items) {
-  const seenIds = new Set();
-  return items.flatMap((item) => validateCatalogItem(root, item, seenIds));
-}
-
-function checkCatalog(root) {
-  const violations = [];
-  const runtimePath = path.join(root, ".agents", "catalog.json");
-  const authorityPath = path.join(root, "optional-stack-skills", "catalog.json");
-  if (!fs.existsSync(runtimePath)) {
-    return [".agents/catalog.json is missing"];
-  }
-  let runtimeData;
-  try {
-    runtimeData = readJsonFile(runtimePath);
-  } catch (err) {
-    return [`.agents/catalog.json is invalid JSON: ${err.message}`];
-  }
-  if (fs.existsSync(authorityPath)) {
-    try {
-      readJsonFile(authorityPath);
-    } catch (err) {
-      violations.push(`optional-stack-skills/catalog.json is invalid JSON: ${err.message}`);
-    }
-    const runtimeBytes = fs.readFileSync(runtimePath);
-    const authorityBytes = fs.readFileSync(authorityPath);
-    if (!runtimeBytes.equals(authorityBytes)) {
-      violations.push(".agents/catalog.json is not byte-identical to optional-stack-skills/catalog.json");
-    }
-  }
-  if (!isPlainObject(runtimeData) || !Array.isArray(runtimeData.items)) {
-    violations.push(".agents/catalog.json must contain an items array");
-    return violations;
-  }
-  return [...violations, ...validateCatalogItems(root, runtimeData.items)];
 }
 
 function extractEntryCommands(entry) {
@@ -258,11 +199,11 @@ function checkMarkdownLinks(root) {
 
 function discoverSkillFiles(root) {
   const isSkill = (_full, name) => name === "SKILL.md";
-  const hot = walkFiles(path.join(root, ".agents", "skills"), isSkill, 2);
+  const hot = walkFiles(path.join(root, ".agents", "skills"), isSkill, 1);
   const cold = walkFiles(path.join(root, ".agents", "skill-library"), isSkill, 2);
   return [...hot, ...cold]
     .map((abs) => toPosix(path.relative(root, abs)))
-    .filter((rel) => /^\.agents\/(?:skills|skill-library)\/[^/]+\/[^/]+\/SKILL\.md$/.test(rel))
+    .filter((rel) => /^\.agents\/(?:skills\/[^/]+|skill-library\/[^/]+\/[^/]+)\/SKILL\.md$/.test(rel))
     .sort();
 }
 
@@ -416,7 +357,6 @@ export function runFrameworkChecks(rootInput = process.cwd()) {
   const root = path.resolve(rootInput);
   const checks = [
     { name: "version", violations: checkVersion(root) },
-    { name: "catalog", violations: checkCatalog(root) },
     { name: "hooks", violations: checkHooks(root) },
     { name: "markdown-links", violations: checkMarkdownLinks(root) },
     { name: "skill-orphans", violations: checkSkillOrphans(root) },

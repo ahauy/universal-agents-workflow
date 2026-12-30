@@ -153,13 +153,24 @@ myTool() {
 
 Rồi thêm tên vào `ALL`. Không cần sửa chỗ nào khác — đó là toàn bộ chi phí mở rộng.
 
-## Cài pack theo dự án
+## Kỹ năng mở rộng & bảo toàn pack cũ
 
-Chọn pack từ `.agents/catalog.json`, giữ nguyên `source_path` và `target_path`.
-Dùng checkout nguồn đã xác minh với `update-engine.py --sync --extra-ship`
-(`source_path=target_path`) để ghi registry và hash thực sự đã ghi trước khi sinh
-adapter. Không copy pack vào hot tier, sửa metadata để nhận sở hữu file cũ, hoặc
-đồng bộ sang thư mục global. Cold skills không cần thêm wrapper để được đọc.
+UAW vận hành như một workflow engine thuần, không còn duy trì kho
+`optional-stack-skills` hay `.agents/catalog.json`. Các dự án cũ đã cài pack
+trước đây vẫn được giữ nguyên toàn bộ file trên đĩa theo chính sách Zero
+Deletion và được báo `unavailable` ở nguồn khi cập nhật. Khi cần kỹ năng chuyên
+biệt theo stack, cài theo chuẩn Agent Skills mở (`agentskills.io`) vào
+`.agents/skill-library/` (cold) hoặc `.agents/skills/<name>/` (hot) và chạy lại
+`build-skill-index.mjs`.
+
+## Auto-checkpoint khi đứt phiên (`/command-resume`)
+
+`checkpoint-recorder.js` chạy trên sự kiện `PostToolUse` (ghi file / chạy lệnh)
+và `Stop` (gồm cả `ERROR` / `MAX_TOKEN_BUDGET_EXCEEDED`), được `install-hooks.js`
+ánh xạ sang `PostToolUse` và `Stop` trên Claude Code. Trên harness không có
+hook, `node .agents/scripts/checkpoint.mjs status` vẫn tự ghép trạng thái từ
+`.specify/metrics/active.json`, `.specify/features/*/tasks.md`, `.agents/handoffs/`
+và `git status`.
 
 ## Bảo trì
 

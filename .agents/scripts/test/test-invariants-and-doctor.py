@@ -272,7 +272,7 @@ class TestSeededPropertyFuzzing(unittest.TestCase):
         "CONTEXT.md",
         "adr/0001-local.md",
         "adr/adr-template.md",
-        "docs/architecture/LANGUAGE_PACK_SPEC.md",
+        "docs/architecture/MODEL_AND_TOOLCALL_CONTRACT.md",
         "docs/architecture/custom.md",
         "src/app.py",
         ".env",

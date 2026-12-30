@@ -52,11 +52,6 @@ function buildStaticTasks(root, full) {
       args: [path.join(scriptsDir, "build-skill-index.mjs"), "--root", root, "--check"],
     },
     {
-      name: "catalog-parity",
-      cmd: process.execPath,
-      args: [path.join(scriptsDir, "build-skill-index.mjs"), "--root", root, "--catalog-check"],
-    },
-    {
       name: "check-framework",
       cmd: process.execPath,
       args: [path.join(scriptsDir, "check-framework.mjs"), "--root", root],

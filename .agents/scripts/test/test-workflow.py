@@ -35,13 +35,14 @@ class WorkflowStructure(unittest.TestCase):
             self.assertIsNotNone(match, str(p))
             names.append(match.group(1))
         self.assertEqual(len(names), len(set(names)), "Duplicate discoverable skill identities")
-        self.assertEqual(len(names), 23)
+        self.assertEqual(len(names), 24)
+        self.assertIn('command-resume', names)
         self.assertIn('wait-what', names)
         self.assertIn('technical-documentation', names)
         self.assertFalse(set(names).intersection(RETIRED))
         hot_count = len(list((ROOT / ".agents/skills").glob("*/SKILL.md")))
         cold_count = len(list((ROOT / ".agents/skill-library").glob("*/*/SKILL.md")))
-        self.assertEqual(hot_count, 8)
+        self.assertEqual(hot_count, 9)
         self.assertEqual(cold_count, 15)
         agents = sorted(p.name for p in (ROOT / ".agents/agents").glob("*.md"))
         self.assertEqual(agents, ["code-explorer.md", "code-reviewer.md", "slice-implementer.md"])
@@ -64,10 +65,10 @@ class WorkflowStructure(unittest.TestCase):
             for category in ('engineering', 'productivity'):
                 self.assertFalse((LIBRARY.parent / category / name).exists(), name)
             self.assertFalse((ROOT / 'optional-stack-skills/frameworks' / name).exists(), name)
-        catalog = json.loads((ROOT / 'optional-stack-skills/catalog.json').read_text())
-        self.assertFalse({item['id'] for item in catalog['items']}.intersection(RETIRED))
+        self.assertFalse((ROOT / 'optional-stack-skills').exists())
+        self.assertFalse((ROOT / '.agents/catalog.json').exists())
         for removed in ('.specify/workflows', '.agents/rules/common', '.agents/models',
-                        '.agents/scripts/detect-models.mjs'):
+                        '.agents/scripts/detect-models.mjs', 'docs/architecture/LANGUAGE_PACK_SPEC.md'):
             self.assertFalse((ROOT / removed).exists(), removed)
 
 
