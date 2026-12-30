@@ -5,3 +5,5 @@
 - [Lean dev-to-production lifecycle](lean-production-lifecycle/README.md) — release evidence, operations templates and verified production boundaries.
 - [Seven-layer AI engineering controls](seven-layer-ai-controls/README.md) — static framework gates, consolidated command hooks, updater invariants, redacted diagnostics and deterministic context ROI checks.
 - [Lean skill pruning for frontier AI](lean-skill-pruning/README.md) — pruning to 39 core skills (8 hot / 31 cold), trimming oversized skills to `TRIM = 0`, and Zero Deletion preservation.
+- [UAW Lean v2 architecture](uaw-lean-v2/README.md) — consolidating to 23 core skills (8 hot / 15 cold), 3 tool-boundary agents, 4 internal docs, and thin Python-backed installers.
+- [Agent Skills standard & active write hooks](agent-skills-standard/README.md) — flat 1-level hot skill layout, standard frontmatter, safe legacy prune, active `write_file`/`edit_file` hooks, and `skill-discovery` / `hook-matchers` gates.

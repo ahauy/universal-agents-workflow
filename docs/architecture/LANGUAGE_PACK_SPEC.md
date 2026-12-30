@@ -90,7 +90,7 @@ Orchestrator hoạt động theo quy ước:
 1. **Pha 5 (Build Resolution)**:
    - Khi có lỗi biên dịch: Orchestrator kiểm tra `.agents/agents/` xem có `<lang>-build-resolver.md` ứng với ngôn ngữ của tệp bị lỗi hay không.
    - Nếu **CÓ** $\rightarrow$ Gọi `<lang>-build-resolver`.
-   - Nếu **KHÔNG** $\rightarrow$ Gọi `build-resolver` gốc làm polyglot fallback.
+   - Nếu **KHÔNG** $\rightarrow$ Gọi `slice-implementer` gốc làm polyglot fallback.
 2. **Pha 6A (Adversarial Review)**:
    - Khi review mã nguồn: Orchestrator kiểm tra sự tồn tại của `<lang>-reviewer.md`.
    - Nếu **CÓ** $\rightarrow$ Gọi `<lang>-reviewer` thực hiện Pass A (Standards, Memory, Security) chuyên sâu theo ngôn ngữ.
@@ -134,5 +134,4 @@ Vì vậy:
 - Không hardcode model ID vào `<lang>-reviewer.md` / `<lang>-build-resolver.md`.
 - Không đề xuất model ID cụ thể trong tài liệu hướng dẫn tạo agent.
 - Nếu thật sự cần model khác cho một agent, hãy để `inherit` và cấu hình ở tầng
-  harness (ví dụ `.agents/agents/openai.yaml`), nơi người dùng có thể sửa mà
-  không đụng tới file agent.
+  harness, nơi người dùng có thể sửa mà không đụng tới file agent.
