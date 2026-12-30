@@ -35,14 +35,15 @@ class WorkflowStructure(unittest.TestCase):
             self.assertIsNotNone(match, str(p))
             names.append(match.group(1))
         self.assertEqual(len(names), len(set(names)), "Duplicate discoverable skill identities")
-        self.assertEqual(len(names), 24)
+        self.assertEqual(len(names), 25)
+        self.assertIn('command-project-foundation', names)
         self.assertIn('command-resume', names)
         self.assertIn('wait-what', names)
         self.assertIn('technical-documentation', names)
         self.assertFalse(set(names).intersection(RETIRED))
         hot_count = len(list((ROOT / ".agents/skills").glob("*/SKILL.md")))
         cold_count = len(list((ROOT / ".agents/skill-library").glob("*/*/SKILL.md")))
-        self.assertEqual(hot_count, 9)
+        self.assertEqual(hot_count, 10)
         self.assertEqual(cold_count, 15)
         agents = sorted(p.name for p in (ROOT / ".agents/agents").glob("*.md"))
         self.assertEqual(agents, ["code-explorer.md", "code-reviewer.md", "slice-implementer.md"])
@@ -50,9 +51,23 @@ class WorkflowStructure(unittest.TestCase):
 
     def test_planning_has_no_upstream_execution_dependency(self):
         forbidden = re.compile(r"\.specify/scripts/(?:powershell|bash|python)/|specify preset resolve|__SPECKIT_COMMAND_|command:\s*speckit\.")
+        expected_templates = (
+            ".specify/templates/foundation/01-product-foundation-template.md",
+            ".specify/templates/foundation/02-domain-and-data-template.md",
+            ".specify/templates/foundation/03-architecture-and-contracts-template.md",
+            ".specify/templates/foundation/04-ux-and-screens-template.md",
+            ".specify/templates/foundation/DESIGN-template.md",
+            ".specify/templates/foundation/05-quality-and-gate0-template.md",
+            ".specify/templates/backlog/README-template.md",
+            ".specify/templates/backlog/platform-layer-template.md",
+            ".specify/templates/backlog/epic-readme-template.md",
+            ".specify/templates/backlog/story-template.md",
+        )
+        for rel in expected_templates:
+            self.assertTrue((ROOT / rel).is_file(), rel)
         files = [LIBRARY / name / "SKILL.md" for name in NATIVE]
         files += [p for name in LEGACY for p in (LIBRARY / f"speckit-{name}").rglob("*.md")]
-        files += list((ROOT / ".specify/templates").glob("*.md"))
+        files += list((ROOT / ".specify/templates").rglob("*.md"))
         files += list((ROOT / ".specify/workflows").rglob("*.yml"))
         for p in files:
             if p.is_file():

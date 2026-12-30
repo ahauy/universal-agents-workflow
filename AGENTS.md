@@ -30,6 +30,7 @@ Deep detail lives in `.agents/docs/` and is read on demand, not at session start
 
 | # | Step | Entry skill | Exit gate |
 | --- | --- | --- | --- |
+| 0 | Project foundation & sharded backlog (greenfield / optional brownfield) | `/command-project-foundation` → `/command-generate-backlog` | **Gate 0**: `05-quality-and-gate0.md` `SIGNED-OFF` + `docs/backlog/` |
 | 1 | BA checkpoint → pick lane | `intake-classifier` | Fast (default) or Full (trigger) |
 | 2 | Domain baseline — **Full lane only** | `domain-baseline` | **Gate 1**: baseline SIGNED-OFF |
 | 3 | Technical plan — **Full lane only** | `technical-planning` | **Gate 2**: plan + tasks approved |
@@ -39,7 +40,9 @@ Deep detail lives in `.agents/docs/` and is read on demand, not at session start
 | 6 | Docs — **Full lane only** | `technical-documentation` | feature README indexed |
 | 7 | Code delivery (user-triggered) | `/command-git-push` | commits pushed; no deployment claim |
 
-Fast lane is steps **1 → 4 → 5 (self-check) → 7**. Full lane is all seven.
+Fast lane is steps **1 → 4 → 5 (self-check) → 7** (reads relevant
+`docs/foundation/*` / `DESIGN.md` excerpts on demand; no feature folder). Full
+lane is all seven (inherits Gate 0 artifacts and specifies only the feature delta).
 Full detail: **`.agents/docs/pipeline-detail.md`**.
 
 Feature completion is `DEV_COMPLETE`, not a release/deployment claim. For a selected
@@ -180,6 +183,7 @@ name & role, active model, task scope, output artifact path.
 
 | Gate | Condition | Blocks |
 | --- | --- | --- |
+| 0 | `docs/foundation/05-quality-and-gate0.md` = `SIGNED-OFF v1.0` | greenfield `/generate-backlog` sharding (unless explicitly bypassed on brownfield) |
 | 1 | `baseline.md` = `SIGNED-OFF v1.0` | Full lane, Steps 3–7 |
 | 2 | `plan.md` + `tasks.md` approved by user | Full lane, Steps 3.5–7 |
 | 3 | Zero unresolved `Critical` findings | merge / delivery (both lanes) |
@@ -221,6 +225,9 @@ hairline borders, explicit type hierarchy, stable outer anchor for hover physics
 | --- | --- |
 | `CONTEXT.md` | Ubiquitous language. Update inline when terminology is clarified. |
 | `adr/` | Immutable architectural decisions. Never edit an accepted ADR; supersede it. |
+| `docs/foundation/` | 5-doc Phase 0 project baseline; conditional `docs/exports/` BRD/PRD. |
+| `DESIGN.md` | Visual tokens & 3 Dials (when UI applies). |
+| `docs/backlog/` | Hybrid 2D sharded backlog (`00-platform-layers/` + `epics/`); legacy `docs/PRODUCT_BACKLOG_ROADMAP.md` supported. |
 | `.specify/features/<slug>/` | Working files for one feature. |
 | `.specify/features/<slug>/exports/` | Rendered audience documents (BRD/PRD/SRS/US). Derived from `requirements.md` — never hand-edited. |
 | `.specify/templates/` | Templates for spec, plan, tasks, test-plan, context-pack. |

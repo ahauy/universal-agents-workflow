@@ -13,6 +13,9 @@ schema-version: "1.2"
 
 # Product Backlog & Execution Roadmap
 
+> **Legacy v1.2 single-file template:** New projects default to the sharded `docs/backlog/` templates in `.specify/templates/backlog/` (`schema-version: "2.0"`).
+> This single-file template remains supported for existing v1.1/v1.2 workspaces.
+
 > `[x]` xác nhận story DEV_COMPLETE theo AC, không xác nhận đã deploy. Khi có
 > release, dẫn tới docs/releases/<version>.md để ghi RELEASE_READY và kết quả
 > PRODUCTION_VERIFIED hoặc thất bại/phục hồi; không tạo hồ sơ release cho từng task.
@@ -133,7 +136,7 @@ chọn token lifetime, port, URL, công nghệ hay policy chưa được xác nh
 ## Hướng dẫn tiếp tục cho AI
 
 Quy trình chuẩn nằm tại `AGENTS.md` §2 và
-`.agents/skills/engineering/command-continue-project/SKILL.md`; đọc và thực hiện
+`.agents/skills/command-continue-project/SKILL.md`; đọc và thực hiện
 khi `/command-continue-project` chạy. Template không định nghĩa pipeline riêng.
 
 Tái sử dụng AC/bằng chứng, kiểm tra trạng thái blocker và `Depends-on` trước khi

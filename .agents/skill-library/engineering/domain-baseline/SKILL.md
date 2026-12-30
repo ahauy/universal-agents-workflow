@@ -19,6 +19,18 @@ Working directory: `.specify/features/<slug>/` (created once on escalation). Nev
 
 ---
 
+## Gate 0 Foundation Inheritance (Macro → Micro Delta)
+
+When project-level `docs/foundation/01-product-foundation.md`..`05-quality-and-gate0.md` exists and `05-quality-and-gate0.md` reads `SIGNED-OFF`:
+
+- **Inherit, do not re-interview**: reuse Global RBAC, Core ERD/PII/Retention/Audit rules, Personas, Won't-Have fences, and `BR-GLOBAL-###` directly.
+- **Author only the feature delta**: record only feature-specific rules (`BR-<SLUG>-###`), delta entities/transitions, and feature edge cases inside `.specify/features/<slug>/`, citing inherited `BR-GLOBAL-###` and `docs/foundation/*` references explicitly.
+- **Protect signed-off macro rules**: if a feature requires changing a signed-off project-wide rule or core entity contract, stop and surface a Gate 0 amendment instead of overriding it silently.
+
+> **Shared Validation Engine**: Stage 3 (contradiction/risk/ASM/MoSCoW) and Stage 5 (8-criterion IEEE 29148 validation & traceability) rules below also power Phase 0 Gate 0 cross-document validation in [command-project-foundation](../../../skills/command-project-foundation/SKILL.md).
+
+---
+
 ## Stage 1 — Structured 6-Pillar Elicitation (`01-elicitation.md`)
 
 Delegate recursive branch-following questions to `.agents/skill-library/productivity/grilling/SKILL.md` (batches of 2–3 questions max; stop when every branch is answered or explicitly recorded as `ASM-<SLUG>-###`).

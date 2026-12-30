@@ -31,8 +31,10 @@ bỏ qua kiểm tra dữ liệu.
 | File user thêm hoặc file nguồn không còn | Không tự xóa file đích. |
 | Metadata lỗi, mapping/path không an toàn | Dừng thao tác không an toàn; không reset metadata để bỏ qua lỗi. |
 
-Các đường dẫn dự án được giữ gồm `CONTEXT.md`, roadmap, changelog,
-`adr/`, `docs/features/`, `docs/user-guides/`, `docs/architecture/`,
+Các đường dẫn dự án được giữ gồm `CONTEXT.md`, `DESIGN.md`, roadmap
+(`docs/PRODUCT_BACKLOG_ROADMAP.md`), changelog, `adr/`, `docs/foundation/`,
+`docs/backlog/`, `docs/exports/`, `docs/features/`, `docs/user-guides/`,
+`docs/architecture/`, `docs/OPERATIONS.md`, `docs/releases/`,
 `.specify/features/`, `src/`, `.env*` và cấu hình local. Các ngoại lệ template
 framework được liệt kê trong engine vẫn phải qua so sánh hash; không phải quyền
 ngầm ghi đè. Có thể mở rộng protectedPaths trong metadata dự án.

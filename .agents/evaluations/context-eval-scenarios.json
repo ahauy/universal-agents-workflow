@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "budgets": {
     "maxHotSkills": 12,
-    "expectedTotalSkills": 24,
-    "expectedHotSkills": 9,
+    "expectedTotalSkills": 25,
+    "expectedHotSkills": 10,
     "expectedColdSkills": 15,
     "maxHotFrontmatterTokens": 600,
     "maxAgentsMdTokens": 3200,
@@ -454,6 +454,12 @@
       "id": "ROUTE-16",
       "symptom": "Previous AI session stopped abruptly when quota ran out; inspect the auto-checkpoint and resume unfinished work in a new session",
       "expectedSkill": "command-resume",
+      "expectedTier": "hot"
+    },
+    {
+      "id": "ROUTE-17",
+      "symptom": "Start a new project with Phase 0 Gate 0 project inception to author the docs/foundation/ suite before backlog sharding",
+      "expectedSkill": "command-project-foundation",
       "expectedTier": "hot"
     }
   ]

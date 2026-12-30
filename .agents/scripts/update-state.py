@@ -417,9 +417,12 @@ Your project data is **NEVER overwritten**:
 | Protected | Description |
 |---|---|
 | `CONTEXT.md` | Project ubiquitous language |
+| `DESIGN.md` | Project design system & tokens |
 | `PRODUCT_BACKLOG_ROADMAP.md` | Product backlog & roadmap |
 | `CHANGELOG.md` | Project change history |
 | `adr/` | Architecture Decision Records |
+| `docs/foundation/` | Phase 0 project foundation & Gate 0 docs |
+| `docs/backlog/` | Sharded product backlog & epics |
 | `docs/features/` | Technical documentation |
 | `docs/user-guides/` | End-user guides |
 | `docs/architecture/` | Architecture diagrams & docs |

@@ -42,6 +42,7 @@ const HOT_NAMES = new Set([
   "command-continue-project",
   "command-generate-backlog",
   "command-git-push",
+  "command-project-foundation",
   "command-resume",
   "command-skill-setup",
   "command-update",
@@ -81,6 +82,7 @@ const GROUPS = {
 /** Highest-value rows: symptom first, because that is how a model notices it needs one. */
 const PICK_FAST = [
   ["New request, unclear size or scope", "intake-classifier"],
+  ["Run Phase 0 Gate 0 project inception to author docs/foundation/ suite before backlog sharding", "command-project-foundation"],
   ["Scope is vague, hidden design branches, or need async questionnaire", "grilling"],
   ["Full-lane elicitation, domain model, requirements.md, IEEE 29148 validation, Gate 1 handover", "domain-baseline"],
   ["Multi-session roadmap of decision tickets on an issue tracker", "wayfinder"],

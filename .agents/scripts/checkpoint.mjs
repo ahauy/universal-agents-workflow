@@ -21,6 +21,8 @@ const ACTIVE_METRICS_REL = path.join(".specify", "metrics", "active.json");
 const FEATURES_REL = path.join(".specify", "features");
 const HANDOFFS_REL = path.join(".agents", "handoffs");
 const ROADMAP_REL = path.join("docs", "PRODUCT_BACKLOG_ROADMAP.md");
+const GATE0_REL = path.join("docs", "foundation", "05-quality-and-gate0.md");
+const BACKLOG_INDEX_REL = path.join("docs", "backlog", "README.md");
 
 function readJsonIfExists(filePath) {
   try {
@@ -134,6 +136,78 @@ function findLatestHandoff(root) {
   };
 }
 
+function inspectFoundationGate0(root) {
+  const fullPath = path.join(root, GATE0_REL);
+  if (!fs.existsSync(fullPath)) return null;
+  const text = readTextIfExists(fullPath);
+  const signedOff =
+    /(?:Gate 0\s+)?Status\*{0,2}\s*[:=]\s*[`*]*SIGNED-OFF/i.test(text) ||
+    /SIGNED-OFF\s+v\d+/i.test(text);
+  return {
+    path: "docs/foundation/05-quality-and-gate0.md",
+    exists: true,
+    signedOff,
+  };
+}
+
+function compareAscii(a, b) {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function listSortedMarkdownFiles(dirPath) {
+  if (!fs.existsSync(dirPath)) return [];
+  return fs
+    .readdirSync(dirPath, { withFileTypes: true })
+    .filter((e) => e.isFile() && e.name.endsWith(".md"))
+    .map((e) => e.name)
+    .sort(compareAscii)
+    .map((name) => path.join(dirPath, name));
+}
+
+function collectShardedBacklogFiles(root) {
+  const files = [...listSortedMarkdownFiles(path.join(root, "docs", "backlog", "00-platform-layers"))];
+  const epicsDir = path.join(root, "docs", "backlog", "epics");
+  if (!fs.existsSync(epicsDir)) return files;
+  const epicDirs = fs
+    .readdirSync(epicsDir, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name)
+    .sort(compareAscii);
+  for (const name of epicDirs) {
+    files.push(...listSortedMarkdownFiles(path.join(epicsDir, name)));
+  }
+  return files;
+}
+
+function inspectBacklogFileInProgress(root, fullPath) {
+  const text = readTextIfExists(fullPath);
+  const fmMatch = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text);
+  if (fmMatch && /^status:\s*["']?in_progress["']?\s*$/m.test(fmMatch[1])) {
+    const idMatch = /^id:\s*["']?([^"'\r\n]+?)["']?\s*$/m.exec(fmMatch[1]);
+    const relPath = path.relative(root, fullPath).split(path.sep).join("/");
+    return idMatch ? `${idMatch[1].trim()} (${relPath})` : relPath;
+  }
+  const inProgressMatch = /^\s*[-*]\s*\[\/\]\s+(.+)$/m.exec(text);
+  return inProgressMatch ? inProgressMatch[1].trim() : null;
+}
+
+function findInProgressStory(root) {
+  const indexText = readTextIfExists(path.join(root, BACKLOG_INDEX_REL));
+  const indexMatch = /^\s*[-*]\s*\[\/\]\s+(.+)$/m.exec(indexText);
+  if (indexMatch) return indexMatch[1].trim();
+
+  if (fs.existsSync(path.join(root, "docs", "backlog"))) {
+    for (const fullPath of collectShardedBacklogFiles(root)) {
+      const found = inspectBacklogFileInProgress(root, fullPath);
+      if (found) return found;
+    }
+  }
+
+  const roadmapText = readTextIfExists(path.join(root, ROADMAP_REL));
+  const roadmapMatch = /^\s*[-*]\s*\[\/\]\s+(.+)$/m.exec(roadmapText);
+  return roadmapMatch ? roadmapMatch[1].trim() : null;
+}
+
 function inspectGitAndRoadmap(root) {
   const branch = gitCmd(root, "rev-parse --abbrev-ref HEAD") || null;
   const head = gitCmd(root, "rev-parse --short HEAD") || null;
@@ -142,19 +216,17 @@ function inspectGitAndRoadmap(root) {
   const hasConflicts = lines.some((l) => /^(?:UU|AA|DD|AU|UA|DU|UD)\s/.test(l));
   const modifiedFiles = lines.map((l) => l.slice(3).trim()).filter(Boolean);
 
-  const roadmapText = readTextIfExists(path.join(root, ROADMAP_REL));
-  const inProgressMatch = /^\s*[-*]\s*\[\/\]\s+(.+)$/m.exec(roadmapText);
   return {
     branch,
     head,
     dirtyCount: modifiedFiles.length,
     hasConflicts,
     modifiedFiles: modifiedFiles.slice(0, 12),
-    inProgressStory: inProgressMatch ? inProgressMatch[1].trim() : null,
+    inProgressStory: findInProgressStory(root),
   };
 }
 
-function decideAction({ checkpoint, activeMetrics, activeFeature, latestHandoff, git }) {
+function decideAction({ checkpoint, activeMetrics, activeFeature, foundationGate0, latestHandoff, git }) {
   if (git.hasConflicts) return "resolve_conflicts";
   if (activeFeature && activeFeature.hasBaseline && !activeFeature.baselineSignedOff) {
     return "await_gate_1";
@@ -165,6 +237,9 @@ function decideAction({ checkpoint, activeMetrics, activeFeature, latestHandoff,
     (!activeFeature.hasPlan || activeFeature.doneCount + activeFeature.pendingCount === 0)
   ) {
     return "await_gate_2";
+  }
+  if (foundationGate0 && !foundationGate0.signedOff) {
+    return "await_gate_0";
   }
   const hasActiveWork =
     Boolean(activeFeature && activeFeature.pendingCount > 0) ||
@@ -181,15 +256,24 @@ export function collectCheckpointStatus(rootInput = process.cwd()) {
   const checkpoint = readJsonIfExists(path.join(root, CHECKPOINT_REL));
   const activeMetrics = readJsonIfExists(path.join(root, ACTIVE_METRICS_REL));
   const activeFeature = findActiveFeature(root, activeMetrics?.story || null);
+  const foundationGate0 = inspectFoundationGate0(root);
   const latestHandoff = findLatestHandoff(root);
   const git = inspectGitAndRoadmap(root);
-  const recommendedAction = decideAction({ checkpoint, activeMetrics, activeFeature, latestHandoff, git });
+  const recommendedAction = decideAction({
+    checkpoint,
+    activeMetrics,
+    activeFeature,
+    foundationGate0,
+    latestHandoff,
+    git,
+  });
   return {
     root,
     recommendedAction,
     checkpoint,
     activeMetrics,
     activeFeature,
+    foundationGate0,
     latestHandoff,
     git,
   };
@@ -203,7 +287,7 @@ export function clearCheckpoint(rootInput = process.cwd()) {
 }
 
 export function formatStatusText(status) {
-  const { recommendedAction, checkpoint, activeMetrics, activeFeature, latestHandoff, git } = status;
+  const { recommendedAction, checkpoint, activeMetrics, activeFeature, foundationGate0, latestHandoff, git } = status;
   const lane = activeMetrics?.lane || (activeFeature ? "full" : "unknown");
   const story = activeMetrics?.story || activeFeature?.slug || git.inProgressStory || "none";
   const stopLabel = checkpoint?.stopReason
@@ -221,6 +305,11 @@ export function formatStatusText(status) {
     `  Last Session  : ${stopLabel}${checkpoint?.lastUserInput ? ` | prompt: "${checkpoint.lastUserInput.slice(0, 120)}"` : ""}`,
     `  Progress      : ${progress}`,
   ];
+  if (foundationGate0) {
+    lines.push(
+      `  Gate 0: ${foundationGate0.signedOff ? "SIGNED-OFF" : "PENDING"} (${foundationGate0.path})`,
+    );
+  }
   if (checkpoint?.lastCommand) {
     lines.push(
       `  Last Command  : ${checkpoint.lastCommand.command} (${checkpoint.lastCommand.failed ? "FAILED" : "ok"})`,
