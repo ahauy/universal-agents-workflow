@@ -24,7 +24,7 @@
 - [🎯 2 Kịch Bản Vận Hành Thực Tế: Doanh Nghiệp (Brownfield) vs Dự Án Mới (Greenfield)](#-2-kịch-bản-vận-hành-thực-tế-doanh-nghiệp-brownfield-vs-dự-án-mới-greenfield)
 - [🌐 Tính Tương Thích Đa Nền Tảng AI (Multi-AI Universal Support)](#-tính-tương-thích-đa-nền-tảng-ai-multi-ai-universal-support)
 - [✂️ Tối Giản Hóa Mã Nguồn & The Ladder (Anti-Overengineering)](#-tối-giản-hóa-mã-nguồn--the-ladder-anti-overengineering)
-- [⚡ Bảng Lệnh & Hệ Sinh Thái 25 Kỹ Năng (10 Hot / 15 Cold)](#-bảng-lệnh--hệ-sinh-thái-25-kỹ-năng-10-hot--15-cold)
+- [⚡ Bảng Lệnh & Hệ Sinh Thái 26 Kỹ Năng (11 Hot / 15 Cold)](#-bảng-lệnh--hệ-sinh-thái-26-kỹ-năng-11-hot--15-cold)
 - [🔒 Khóa Bảo Vệ Cơ Học (Hooks) & Kiểm Định Tự Động](#-khóa-bảo-vệ-cơ-học-hooks--kiểm-định-tự-động)
 - [🔄 Cập Nhật Thông Minh (3-Way Hash & Zero Deletion Policy)](#-cập-nhật-thông-minh-3-way-hash--zero-deletion-policy)
 - [📁 Cấu Trúc Thư Mục Chuẩn](#-cấu-trúc-thư-mục-chuẩn)
@@ -49,7 +49,7 @@ Khi lập trình với AI ở quy mô dự án thật, đội ngũ kỹ sư thư
 - **Data Plane (Ngữ cảnh Sống & Truy xuất Theo Nhu Cầu)**:
   - Từ điển thuật ngữ chuẩn ([CONTEXT.md](CONTEXT.md)) và nhật ký quyết định kiến trúc bất biến ([adr/](adr/)).
   - Bộ hồ sơ nền tảng cấp dự án (`docs/foundation/01..05` + `DESIGN.md`) và **Hybrid 2D Sharded Backlog** (`docs/backlog/`).
-  - **Mục lục kỹ năng 2 tầng Hot/Cold** (`10 hot / 15 cold`, tốn `< 600` startup tokens qua [.agents/SKILLS.md](.agents/SKILLS.md)) kết hợp **Auto-Checkpoint 0-LLM** (`/resume`) giúp nối tiếp phiên tức thì.
+  - **Mục lục kỹ năng 2 tầng Hot/Cold** (`11 hot / 15 cold`, tốn `< 600` startup tokens qua [.agents/SKILLS.md](.agents/SKILLS.md)) kết hợp **Auto-Checkpoint 0-LLM** (`/resume`) giúp nối tiếp phiên tức thì.
 
 ---
 
@@ -70,6 +70,8 @@ Chạy 1 lệnh ngay tại thư mục gốc dự án:
   irm https://raw.githubusercontent.com/ahauy/universal-agents-workflow/main/install.ps1 | iex
   ```
 
+> Có sẵn code nhưng thiếu CI/CD/DevOps? Chạy thêm `/command-devops` (`/devops`, `/setup-devops`, `/cicd`) để rà soát stack/đích đã xác nhận rồi sinh hoặc cập nhật CI, CD (thủ công/có bảo vệ), container, IaC, observability và checklist bảo mật. Lệnh chỉ ghi cấu hình, không tự deploy hay xóa cấu hình cũ.
+
 Chọn **Chế độ Quản lý Git** phù hợp với môi trường làm việc:
 
 | Chế độ Git | Khi nào dùng? | Tác động lên Git Repo |
@@ -87,13 +89,14 @@ git init && git branch -M main
 curl -fsSL https://raw.githubusercontent.com/ahauy/universal-agents-workflow/main/install.sh | bash
 ```
 
-Mở dự án trong AI Editor và đi đúng 5 bước chuẩn Greenfield:
+Mở dự án trong AI Editor và đi đúng 5 bước chuẩn Greenfield (+ bước 6 tùy chọn khi cần DevOps):
 
 1. `/skill-setup` (`/setup`) — đọc manifest, chuẩn bị `CONTEXT.md`, `adr/` và chế độ Git.
 2. `/command-project-foundation` (`/project-foundation`, `/foundation`, `/project-init`) — chạy Phase 0 BA (`wayfinder` → `grilling` → `domain-baseline`) để dựng `docs/foundation/01..05` (+ `DESIGN.md` nếu có UI) và ký duyệt **Gate 0**.
 3. `/command-generate-backlog` (`/generate-backlog`) — kế thừa Gate 0 để băm nhỏ thành `docs/backlog/` (`README.md`, `00-platform-layers/`, `epics/`).
 4. `/command-continue-project` (`/continue`) — triển khai từng platform layer / User Story theo làn Fast hoặc Full (nếu hết quota giữa chừng, mở phiên mới gõ `/resume`).
 5. `/command-git-push` (`/git-push`, `/push`) — chia Modular Commits theo tầng và push an toàn.
+6. *(Tùy chọn)* `/command-devops` (`/devops`, `/setup-devops`, `/cicd`) — khi stack và môi trường đích đã chốt, sinh/cập nhật CI/CD, container, IaC, observability và checklist bảo mật; không tự deploy.
 
 ---
 
@@ -190,6 +193,7 @@ flowchart TD
 | Bước | Giai đoạn | Kỹ năng / Subagent chủ chốt | Cổng / Đầu ra chính |
 | :---: | :--- | :--- | :--- |
 | **Setup** | Onboarding workspace | `/skill-setup` | `CONTEXT.md`, `adr/adr-template.md`, cấu hình Git mode |
+| **DevOps** | Cấu hình CI/CD & vận hành _(tùy chọn)_ | `/command-devops` | CI/CD, container, IaC, observability, security checklist (chỉ cấu hình, không deploy) |
 | **0** | Nền tảng & Sharded Backlog _(Greenfield)_ | `/command-project-foundation` (`wayfinder`, `grilling`, `domain-baseline`) → `/command-generate-backlog` | **Gate 0**: `docs/foundation/05-quality-and-gate0.md` `SIGNED-OFF v1.0`, `DESIGN.md`, `docs/backlog/` |
 | **1** | BA Checkpoint & chọn làn | `intake-classifier` | Chọn Fast (mặc định) hoặc Full (`T1`–`T7`) |
 | **2** | Domain Baseline _(Full)_ | `domain-baseline` (kế thừa Gate 0, viết Delta) | **Gate 1**: `.specify/features/<slug>/baseline.md` `SIGNED-OFF v1.0` |
@@ -205,6 +209,7 @@ Hoàn thành task/story (`[x]`) và push code mới chỉ đạt **`DEV_COMPLETE
 
 - **`RELEASE_READY`**: Mọi kiểm tra bắt buộc (CI/build/test, staging/UAT, migration/rollback) gắn đúng candidate/môi trường đều pass, 0 lỗi `Critical`.
 - **`PRODUCTION_VERIFIED`**: Chỉ đạt sau khi có ủy quyền deploy rõ ràng và kiểm tra thực tế sau deploy pass (thiếu kiểm tra là `BLOCKED`; deploy/check lỗi là `FAILED`; chỉ ghi `ROLLED_BACK` sau khi phục hồi và xác minh).
+- **Cấu hình DevOps**: `/command-devops` chỉ sinh/cập nhật cấu hình đã xác nhận từ `.specify/templates/devops/` (CI, CD thủ công/có bảo vệ, container, IaC, observability, security checklist). Cấu hình sinh ra **không phải** bằng chứng `RELEASE_READY`/`PRODUCTION_VERIFIED` và không tự động deploy.
 
 > 📖 Xem chi tiết hai làn Fast/Full và các cổng duyệt tại: [.agents/docs/pipeline-detail.md](.agents/docs/pipeline-detail.md)
 
@@ -266,16 +271,17 @@ Chống triệt để xu hướng AI tạo abstraction vô nghĩa, wrapper nông
 
 ---
 
-## ⚡ Bảng Lệnh & Hệ Sinh Thái 25 Kỹ Năng (10 Hot / 15 Cold)
+## ⚡ Bảng Lệnh & Hệ Sinh Thái 26 Kỹ Năng (11 Hot / 15 Cold)
 
 Mục lục chính thức được sinh tự động tại [.agents/SKILLS.md](.agents/SKILLS.md) (kiểm định qua `--check`, giữ chi phí nạp hot frontmatter `< 600` tokens).
 
-### 10 Hot Skills (Luôn sẵn sàng trong System Prompt & Slash Menu)
+### 11 Hot Skills (Luôn sẵn sàng trong System Prompt & Slash Menu)
 
 | Lệnh chính thức | Bí danh / Trigger | Mục đích sử dụng |
 | :--- | :--- | :--- |
 | **`/command-skill-setup`** | `/skill-setup`, `/setup` | Quét manifest dự án, chuẩn bị `CONTEXT.md` + `adr/` và cấu hình chế độ Git. |
 | **`/command-project-foundation`** | `/project-foundation`, `/foundation`, `/project-init` | Chạy Phase 0 BA (`wayfinder` → `grilling` → `domain-baseline`) lập `docs/foundation/01..05` (+ `DESIGN.md`) và ký **Gate 0**. |
+| **`/command-devops`** | `/devops`, `/setup-devops`, `/cicd` | Rà soát stack/đích đã xác nhận rồi sinh/cập nhật CI, CD thủ công/có bảo vệ, container, IaC, observability và checklist bảo mật; chỉ ghi cấu hình, không deploy. |
 | **`/command-generate-backlog`** | `/generate-backlog`, `/create-roadmap` | Kế thừa Gate 0 để sinh Hybrid 2D Sharded Backlog tại `docs/backlog/` (tương thích ngược `docs/PRODUCT_BACKLOG_ROADMAP.md`). |
 | **`/command-continue-project`** | `/continue`, `/next` | Quét `docs/backlog/` (hoặc roadmap cũ), gỡ blocker `[!]` và triển khai platform layer / story tiếp theo. |
 | **`/command-resume`** | `/resume` | Khôi phục tức thì phiên bị ngắt do hết quota / crash từ auto-checkpoint 0-LLM & 5 nguồn đĩa. |
@@ -312,8 +318,8 @@ UAW kết hợp **hooks thực thi thời gian thực** tại [.agents/scripts/h
 - **Cổng kiểm định tĩnh & hồi quy (Zero-Dependency Verification Suite)**:
   ```bash
   node .agents/scripts/check-framework.mjs          # 7 kiểm tra tĩnh: version, hooks, markdown-links, skill-orphans, skill-discovery, hook-matchers, syntax
-  node .agents/scripts/build-skill-index.mjs --check # Đối chiếu mục lục 10 hot + 15 cold skills
-  node .agents/scripts/eval-context.mjs --fail-on-trim # Kiểm định 16 làn, 17 định tuyến, ngân sách token (TRIM=0, REJECT=0)
+  node .agents/scripts/build-skill-index.mjs --check # Đối chiếu mục lục 11 hot + 15 cold skills
+  node .agents/scripts/eval-context.mjs --fail-on-trim # Kiểm định 16 làn, 18 định tuyến, ngân sách token (TRIM=0, REJECT=0)
   node .agents/scripts/verify-fast.mjs --full        # Chạy song song toàn bộ 17 bộ kiểm thử tĩnh + Python/Node
   ```
 
@@ -358,8 +364,8 @@ Thư mục dự án:
 │
 ├── .agents/                            # 🤖 ĐỘNG CƠ QUY TRÌNH & BỘ KỸ NĂNG AI
 │   ├── docs/                           # 4 tài liệu vận hành cốt lõi (pipeline, production, update, harness)
-│   ├── SKILLS.md                       # Mục lục tự động cho 25 kỹ năng (10 hot / 15 cold)
-│   ├── skills/                         # 10 hot skills phẳng 1 cấp (agentskills.io)
+│   ├── SKILLS.md                       # Mục lục tự động cho 26 kỹ năng (11 hot / 15 cold)
+│   ├── skills/                         # 11 hot skills phẳng 1 cấp (agentskills.io)
 │   ├── skill-library/                  # 15 cold skills đọc theo nhu cầu (+ boundary linter assets)
 │   ├── agents/                         # 3 subagents (code-explorer, slice-implementer, code-reviewer)
 │   ├── evaluations/                    # Kịch bản kiểm định lane, routing & context ROI
@@ -367,7 +373,7 @@ Thư mục dự án:
 │   └── scripts/                        # checkpoint, check-framework, eval-context, verify-fast, sync-harnesses, update-engine, hooks/, test/
 │
 ├── .specify/                           # Khu vực đặc tả & bộ template chuẩn
-│   ├── templates/                      # Template tái sử dụng (foundation/ 6 file, backlog/ 4 file, spec/plan/tasks/release)
+│   ├── templates/                      # Template tái sử dụng (foundation/ 6 file, backlog/ 4 file, devops/ 7 file, spec/plan/tasks/operations/release)
 │   ├── features/<slug>/                # Hồ sơ Full lane từng tính năng lớn (Gate 1 & Gate 2)
 │   └── metrics/                        # Đo lường thực tế hiệu năng làn Fast/Full
 │
@@ -376,7 +382,7 @@ Thư mục dự án:
 ├── DESIGN.md                           # Design tokens & 3 Dials (khi dự án có UI)
 ├── AGENTS.md                           # ⭐️ Single Source of Truth cho mọi AI Agent
 ├── GEMINI.md / CLAUDE.md               # Cầu nối đồng bộ cho các AI Editor
-├── version.json                        # Phiên bản phát hành (v1.2.0)
+├── version.json                        # Phiên bản phát hành (v1.3.0)
 └── install.sh / install.ps1            # Bộ cài đặt & cập nhật đa nền tảng
 ```
 

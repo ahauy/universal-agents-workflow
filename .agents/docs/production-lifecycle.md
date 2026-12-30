@@ -33,8 +33,11 @@ outcomes in the release record; do not rewrite a failed attempt as success.
    revision. Link existing test results instead of duplicating their contents.
 4. Use existing planning/review/documentation skills; manual cutover scripts run
    only for an actual authorized procedure, not an automatic extra artifact. Configure real
-   CI/CD only for the confirmed project stack/host when in scope. This framework
-   supplies no executable deployment pipeline or invented vendor defaults.
+   CI/CD only for the confirmed project stack/host when in scope. `/command-devops`
+   can materialize confirmed CI/CD, container, IaC, observability, and security configs
+   from shipped templates in `.specify/templates/devops/`; generated configs are
+   candidates, not readiness/production evidence, and the framework supplies no
+   automatic deployment or invented vendor defaults.
 
 ## Readiness
 

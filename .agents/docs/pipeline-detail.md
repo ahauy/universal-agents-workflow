@@ -233,6 +233,20 @@ required.
 **No autonomous rebase.** If the branch diverged, stop and report the conflict
 instead of auto-resolving it. Single-line English Conventional Commits.
 
+## DevOps setup — user-triggered, stack-agnostic
+
+`/command-devops` (`/devops`, `/setup-devops`, `/cicd`) is optional config setup for
+a target project, not a lane or gate. It discovers confirmed stack, provider,
+targets, commands, and existing config; generates or updates CI, protected manual
+CD, containers, IaC, observability, and security checklists from
+`.specify/templates/devops/`; and updates `docs/OPERATIONS.md` only with confirmed
+facts while preserving custom content. Ask only for missing material decisions and
+mark inapplicable or unresolved capabilities `N/A`/`BLOCKED`.
+
+The command never deploys, applies infrastructure, mutates provider settings,
+creates secrets, or writes Git history. Generated config is not readiness or
+production evidence; production writes still follow the lifecycle below.
+
 ## Release and production — selected release only
 
 Feature gates close as DEV_COMPLETE; code push is neither RELEASE_READY nor
@@ -244,4 +258,5 @@ ceremony to each Fast task or execute deployment from /continue or push.
 
 Maintain docs/OPERATIONS.md once and docs/releases/<version>.md per selected release
 from the two templates; update existing custom documents surgically. Real CI/CD
-commands and platforms come from the target product, not this framework.
+commands and platforms come from the target product; `/command-devops` materializes
+only confirmed configs from shipped templates and never invents vendor defaults.

@@ -45,7 +45,9 @@ Fast lane is steps **1 → 4 → 5 (self-check) → 7** (reads relevant
 lane is all seven (inherits Gate 0 artifacts and specifies only the feature delta).
 Full detail: **`.agents/docs/pipeline-detail.md`**.
 
-Feature completion is `DEV_COMPLETE`, not a release/deployment claim. For a selected
+Feature completion is `DEV_COMPLETE`, not a release/deployment claim.
+Stack-agnostic CI/CD/DevOps setup is user-triggered via `/command-devops`; it writes
+confirmed configs only and never deploys. For a selected
 release only, use [production lifecycle](.agents/docs/production-lifecycle.md):
 `RELEASE_READY` requires candidate/target-bound evidence; `PRODUCTION_VERIFIED`
 requires authorized deployment and actual post-deploy checks. Reuse matching
