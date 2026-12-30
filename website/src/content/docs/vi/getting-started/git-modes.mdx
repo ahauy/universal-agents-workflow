@@ -1,0 +1,17 @@
+---
+title: 4 Chế độ Git an toàn
+description: Giữ lịch sử PR của team hoàn toàn sạch hoặc chuẩn hóa toàn bộ quy trình UAW cho cả tổ chức với 4 chế độ Local-Only, Stealth, Team và Hybrid.
+---
+
+UAW không bao giờ ép buộc đẩy file AI vào kho Git chung của team. Bạn chọn 1 trong 4 chế độ quản lý Git khi cài đặt hoặc qua `/skill-setup`:
+
+| Chế độ Git | Khi nào dùng? | Tác động lên Git Repo |
+| :--- | :--- | :--- |
+| **Local-Only** *(Khuyên dùng cá nhân)* | Dùng cá nhân trên repo chung, không muốn lộ file AI trong PR. | Thêm `.agents/`, `.specify/`, `CONTEXT.md`, cầu nối rules vào `.gitignore`. |
+| **Stealth Mode** | Repo công ty cấm chỉnh sửa cả file `.gitignore` chung. | Ghi quy tắc ignore cục bộ vào `.git/info/exclude` — `git status` sạch tuyệt đối. |
+| **Team Mode** | Cả đội ngũ cùng áp dụng chung quy chuẩn UAW. | Theo dõi toàn bộ trên Git (chỉ ignore log/cache tạm). |
+| **Hybrid Mode** | Chia sẻ tài liệu sống (`CONTEXT.md`, `DESIGN.md`, `adr/`, `docs/`, `.specify/`), giấu engine AI. | Theo dõi tài liệu trên Git; ignore `.agents/` và cầu nối harness. |
+
+## Nguyên tắc bất biến #1: Không tự ý chạy Git
+
+Dù ở chế độ nào, agent **tuyệt đối không tự chạy** `git add`, `git commit`, `git push`, auto-rebase hay tự giải quyết xung đột. Việc commit/push chỉ diễn ra khi bạn chủ động gọi `/command-git-push` hoặc phê duyệt rõ ràng kế hoạch commit.

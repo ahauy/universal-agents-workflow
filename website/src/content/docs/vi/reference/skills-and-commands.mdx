@@ -1,0 +1,10 @@
+---
+title: 26 Kỹ năng & Bảng lệnh Slash
+description: Mục lục kỹ năng 2 tầng Hot/Cold (< 600 startup tokens) gồm 11 Hot skills luôn sẵn sàng và 15 Cold skills chỉ đọc khi cần theo chuẩn agentskills.io.
+---
+
+import SkillsExplorer from '../../../../components/SkillsExplorer.astro';
+
+UAW lập chỉ mục tự động **26 kỹ năng** thành 2 tầng tại `.agents/SKILLS.md` (kiểm định qua `node .agents/scripts/build-skill-index.mjs --check`). Chỉ **11 Hot skills** nạp lúc khởi động (`< 600` tokens); **15 Cold skills** tốn **0 startup tokens** cho đến khi mở đọc theo nhu cầu.
+
+<SkillsExplorer lang="vi" />

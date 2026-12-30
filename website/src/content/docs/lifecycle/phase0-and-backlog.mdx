@@ -1,0 +1,38 @@
+---
+title: Phase 0 Gate 0 & Hybrid 2D Backlog
+description: Single-source-of-truth 5+1 project foundation documents and Hybrid 2D Sharded Backlog designed to keep AI agents focused without losing BA traceability.
+---
+
+## 5+1 Foundation Documents (`docs/foundation/` + `DESIGN.md`)
+
+Instead of duplicating overlapping BRD/PRD/SRS/HLD files that drift apart, `/command-project-foundation` compiles five cohesive documents with **0% duplication**:
+
+| File | Coverage |
+| :--- | :--- |
+| `01-product-foundation.md` | Charter + BRD + PRD: problem, KPIs, stakeholders, In-Scope vs Won't-Have, personas, core journeys, epic map, `ASM-PROJ`/`RISK-PROJ`. |
+| `02-domain-and-data.md` | Global RBAC matrix, core ERD, state machines, PII/secret classification, encryption/log-masking, retention, `BR-GLOBAL`. |
+| `03-architecture-and-contracts.md` | C4 Mermaid diagrams, stack blueprint, API/error envelope, pagination/idempotency, 3rd-party integrations & fallbacks, SLA/NFR. |
+| `04-ux-and-screens.md` + `DESIGN.md` | Sitemap, route inventory, wireflows, 4 UX states (`empty/loading/error/success`), WCAG AA, Design Tokens & 3 Dials anti-slop contract. |
+| `05-quality-and-gate0.md` | Unit/Integration/Contract/E2E strategy, IEEE 29148 cross-check, traceability matrix, and `Gate 0 Status: SIGNED-OFF v1.0`. |
+
+External sign-off exports (`docs/exports/BRD.md`, `docs/exports/PRD.md`) are rendered automatically when needed and stamped `DO NOT EDIT BY HAND`.
+
+## Hybrid 2D Sharded Backlog (`docs/backlog/`)
+
+To prevent giant monolithic roadmaps from exhausting context windows while preserving vertical BA traceability, `/command-generate-backlog` shards work along two dimensions:
+
+```text
+docs/backlog/
+├── README.md                          # Master map (<150 lines): MoSCoW, RICE, DAG, queue [ ] [/] [!] [~] [x]
+├── 00-platform-layers/                # Shared technical foundation
+│   ├── L1-data-core.md                # DB setup, migrations, seed, audit base
+│   ├── L2-backend-core.md             # Auth/RBAC middleware, error envelope, integrations
+│   ├── L3-frontend-shell.md           # DESIGN.md tokens, app shell, routing, API client
+│   └── L4-infra-and-quality.md        # Linters, test harness, CI/env
+└── epics/                             # Business capabilities grouped by Epic/Story
+    └── EPIC-01-<slug>/
+        ├── README.md                  # Epic goals traced to BR-GLOBAL / KPI / Persona
+        └── US-<MOD>-01-<slug>.md      # ~80–110 line shard: Given-When-Then AC + Layer 1..5 tasks
+```
+
+Legacy single-file `docs/PRODUCT_BACKLOG_ROADMAP.md` projects remain 100% backward compatible with `/continue`, `/resume`, and `checkpoint.mjs`.

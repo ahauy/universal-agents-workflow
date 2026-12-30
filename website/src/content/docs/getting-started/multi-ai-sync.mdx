@@ -1,0 +1,32 @@
+---
+title: Multi-AI Hub & Spoke
+description: One Single Source of Truth (AGENTS.md + .agents/) synced automatically across Antigravity, Claude Code, Codex CLI, Cursor, Windsurf, GitHub Copilot, Gemini CLI, and OpenCode.
+---
+
+UAW follows a **Hub-and-Spoke** design aligned with the open [agentskills.io](https://agentskills.io) specification. Core rules live solely in `AGENTS.md` and `.agents/`. Editor-specific adapters are thin 3–6 line pointers regenerated automatically via:
+
+```bash
+node .agents/scripts/sync-harnesses.mjs
+```
+
+## Supported AI Editors & CLI Harnesses
+
+| AI Editor / Harness | Adapter / Discovery Mechanism |
+| :--- | :--- |
+| **Antigravity IDE** | Reads `AGENTS.md` + `GEMINI.md` + flat `.agents/skills/<name>/SKILL.md` natively; hooks via `.agents/hooks.json`. |
+| **Claude Code** | Thin `CLAUDE.md` (`@AGENTS.md`) + `.claude/{skills,agents,commands,settings.json}`. |
+| **Codex CLI** | Reads `AGENTS.md` and flat `.agents/skills/<name>/SKILL.md` natively. |
+| **Cursor IDE** | `.cursor/rules/00-uaw.mdc` + `.cursor/commands/`. |
+| **Windsurf IDE** | `.windsurf/rules/uaw.md` + `.windsurf/workflows/`. |
+| **GitHub Copilot** | `.github/copilot-instructions.md` + `.github/prompts/`. |
+| **Gemini CLI** | `GEMINI.md` behavioral delta + `.gemini/commands/`. |
+| **OpenCode** | Reads `AGENTS.md` + `.agents/` directly with zero extra bridge files. |
+
+## Subagent Permission Boundaries & Fallback
+
+Full-lane execution delegates across three tool-scoped subagents:
+- **`code-explorer`** — read-only repository investigation.
+- **`slice-implementer`** — read/write execution of one vertical end-to-end slice.
+- **`code-reviewer`** — read-only adversarial verification (Passes A, B, C, D).
+
+A **Two-Strike Dispatch Fallback** automatically falls back to inline execution if a harness fails subagent dispatch twice, preventing workflow deadlocks across both frontier models (Claude, Gemini, GPT/Codex) and open-source/local models (Qwen3 Coder, DeepSeek).

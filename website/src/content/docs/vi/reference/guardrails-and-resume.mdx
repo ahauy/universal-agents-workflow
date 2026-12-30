@@ -1,0 +1,27 @@
+---
+title: Khóa bảo vệ Hooks & /resume
+description: Hệ thống khóa bảo vệ cơ học cho lệnh Shell/ghi file kết hợp auto-checkpoint 0-LLM giúp khôi phục phiên tức thì khi hết quota.
+---
+
+## Khóa bảo vệ cơ học (`.agents/scripts/hooks/`)
+
+Đồng bộ tự động trên cả Antigravity (`.agents/hooks.json`) và Claude Code (`.claude/settings.json`):
+
+- **Shell Guardrails (`run_command` / `Bash`)** — chặn `git push --force` / `-f`, `git reset --hard`, `git clean -fd`, commit thẳng vào `main`/`master`, commit message sai chuẩn Conventional Commits, lệnh lệch package manager làm hỏng lockfile, và `prisma migrate reset` phá dữ liệu.
+- **File-Write Guardrails (`write_file` / `edit_file`)**:
+  - `secret-leak-blocker.js` — chặn ghi private keys, tokens, secrets vào mã nguồn.
+  - `config-protection.js` & `prisma-safety-guard.js` — bảo vệ cấu hình nhạy cảm và schema DB.
+  - `auto-format-on-edit.js` & `post-edit-quality-check.js` — tự động định dạng và rà chất lượng sau chỉnh sửa.
+  - `checkpoint-recorder.js` — ghi trạng thái đã lọc secret trên `PostToolUse` và `Stop` với **0 lần gọi LLM**.
+
+## Khôi phục phiên chống hết quota (`/command-resume` / `/resume`)
+
+Khi phiên AI dừng đột ngột do hết quota hoặc crash, chỉ cần mở phiên mới và gõ `/resume`. `checkpoint.mjs` hợp nhất **5 nguồn đĩa**:
+
+1. `.agents/.cache/checkpoint.json` (dấu vết hook 0-LLM)
+2. `.specify/metrics/active.json` (trạng thái làn & story đang chạy)
+3. Trạng thái Gate 0/1/2 & `.specify/features/*/tasks.md`
+4. `.agents/handoffs/*.md`
+5. `git status` + mục `[/]` đang dở trong `docs/backlog/`
+
+Hệ thống trả về hành động xác định (`await_gate_0`, `await_gate_1`, `await_gate_2`, `resume_now`, `resolve_conflicts`, `idle`) để nối tiếp ngay đúng bước đang dở.

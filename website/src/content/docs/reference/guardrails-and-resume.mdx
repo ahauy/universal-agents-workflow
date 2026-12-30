@@ -1,0 +1,27 @@
+---
+title: Guardrail Hooks & /resume
+description: Mechanical shell and file-write guardrails paired with 0-LLM continuous checkpointing for instant quota-safe session recovery.
+---
+
+## Mechanical Guardrails (`.agents/scripts/hooks/`)
+
+Synchronized automatically to both Antigravity (`.agents/hooks.json`) and Claude Code (`.claude/settings.json`):
+
+- **Shell Guardrails (`run_command` / `Bash`)** — blocks `git push --force` / `-f`, `git reset --hard`, `git clean -fd`, direct commits to `main`/`master`, invalid Conventional Commit messages, lockfile-breaking package manager mismatches, and destructive `prisma migrate reset`.
+- **File-Write Guardrails (`write_file` / `edit_file`)**:
+  - `secret-leak-blocker.js` — prevents private keys, tokens, and secrets from being written to source files.
+  - `config-protection.js` & `prisma-safety-guard.js` — guards sensitive configuration and database schemas.
+  - `auto-format-on-edit.js` & `post-edit-quality-check.js` — keeps edits formatted and clean.
+  - `checkpoint-recorder.js` — records secret-filtered state on `PostToolUse` and `Stop` with **0 LLM calls**.
+
+## Quota-Safe `/command-resume` (`/resume`)
+
+When an AI session stops abruptly due to quota exhaustion or IDE crash, open a fresh window and run `/resume`. `checkpoint.mjs` merges **5 disk sources**:
+
+1. `.agents/.cache/checkpoint.json` (0-LLM hook trail)
+2. `.specify/metrics/active.json` (active lane and story telemetry)
+3. Gate 0/1/2 status & `.specify/features/*/tasks.md`
+4. `.agents/handoffs/*.md`
+5. `git status` + in-progress `[/]` shards in `docs/backlog/`
+
+It returns one deterministic action (`await_gate_0`, `await_gate_1`, `await_gate_2`, `resume_now`, `resolve_conflicts`, or `idle`) so work resumes at the exact interrupted step.

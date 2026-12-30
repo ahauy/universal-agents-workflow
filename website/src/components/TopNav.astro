@@ -1,0 +1,182 @@
+---
+import { REPO_URL, UAW_VERSION, withBase, type Lang } from '../data/uaw';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const isVi = lang === 'vi';
+const docsPrefix = isVi ? '/vi' : '';
+
+const navItems = [
+  { label: isVi ? 'Tổng quan' : 'Overview', href: '#hero', active: true },
+  { label: isVi ? 'Hai làn Fast/Full' : 'Two-Lane Engine', href: '#two-lane-engine', active: false },
+  { label: isVi ? '4 Chế độ Git' : 'Git Modes', href: '#hero-console', active: false },
+  {
+    label: isVi ? '26 Kỹ năng' : '26 Skills',
+    href: withBase(`${docsPrefix}/reference/skills-and-commands/`),
+    active: false,
+  },
+  {
+    label: isVi ? 'Tài liệu' : 'Docs',
+    href: withBase(`${docsPrefix}/getting-started/quickstart/`),
+    active: false,
+  },
+];
+
+const enHref = withBase('/');
+const viHref = withBase('/vi/');
+const docsSearchHref = withBase(`${docsPrefix}/reference/skills-and-commands/`);
+---
+
+<header
+  class="sticky top-0 z-40 w-full border-b"
+  style="background-color: var(--bg-surface); border-color: var(--border-hairline);"
+>
+  <div class="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 py-3.5 md:px-12">
+    <a href={isVi ? viHref : enHref} class="flex items-center gap-2.5 no-underline">
+      <span
+        class="relative inline-flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[4px]"
+        style="background-color: var(--accent-primary);"
+        aria-hidden="true"
+      >
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+          <rect x="5" y="5" width="11" height="11" stroke="#FFFFFF" stroke-width="1.5" />
+          <rect x="10" y="10" width="11" height="11" stroke="#93C5FD" stroke-width="1.5" />
+        </svg>
+      </span>
+      <span
+        class="font-display text-[17px] font-bold tracking-[-0.02em]"
+        style="color: var(--text-primary);"
+      >
+        UAW
+      </span>
+      <span
+        class="font-mono-code rounded-[4px] border px-2 py-0.5 text-[11px] font-medium"
+        style="background-color: var(--accent-tint); border-color: var(--accent-border); color: var(--accent-primary);"
+      >
+        {UAW_VERSION}
+      </span>
+    </a>
+
+    <nav class="hidden items-center gap-7 lg:flex" aria-label="Primary navigation">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class="text-[13px] no-underline transition-colors"
+          style={`font-weight: ${item.active ? '600' : '500'}; color: ${
+            item.active ? 'var(--accent-primary)' : 'var(--text-secondary)'
+          };`}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="flex items-center gap-2.5">
+      <a
+        href={docsSearchHref}
+        class="hidden items-center gap-2.5 rounded-[6px] border px-3 py-1.5 text-[12px] no-underline md:inline-flex"
+        style="background-color: var(--bg-subtle); border-color: var(--border-hairline); color: var(--text-muted);"
+      >
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <span>{isVi ? 'Tra cứu docs...' : 'Search docs...'}</span>
+        <kbd
+          class="font-mono-code rounded-[3px] border px-1.5 py-0.5 text-[10px]"
+          style="background-color: var(--bg-surface); border-color: var(--border-hairline);"
+        >
+          ⌘K
+        </kbd>
+      </a>
+
+      <div
+        class="inline-flex items-center gap-0.5 rounded-[6px] border p-0.5"
+        style="background-color: var(--bg-subtle); border-color: var(--border-hairline);"
+        role="group"
+        aria-label="Language switch"
+      >
+        <a
+          href={enHref}
+          class="font-mono-code rounded-[4px] px-2 py-1 text-[11px] no-underline"
+          style={
+            !isVi
+              ? 'background-color: var(--bg-surface); border: 1px solid var(--border-hairline); color: var(--text-primary); font-weight: 600;'
+              : 'color: var(--text-muted); font-weight: 500;'
+          }
+          aria-current={!isVi ? 'page' : undefined}
+        >
+          EN
+        </a>
+        <a
+          href={viHref}
+          class="font-mono-code rounded-[4px] px-2 py-1 text-[11px] no-underline"
+          style={
+            isVi
+              ? 'background-color: var(--bg-surface); border: 1px solid var(--border-hairline); color: var(--text-primary); font-weight: 600;'
+              : 'color: var(--text-muted); font-weight: 500;'
+          }
+          aria-current={isVi ? 'page' : undefined}
+        >
+          VI
+        </a>
+      </div>
+
+      <button
+        type="button"
+        data-theme-toggle
+        class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[6px] border"
+        style="background-color: var(--bg-surface); border-color: var(--border-hairline); color: var(--text-secondary);"
+        aria-label={isVi ? 'Đổi chế độ Sáng/Tối' : 'Toggle Light/Dark theme'}
+        title={isVi ? 'Đổi chế độ Sáng/Tối' : 'Toggle Light/Dark theme'}
+      >
+        <svg class="uaw-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+        <svg class="uaw-icon-moon hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+      </button>
+
+      <a
+        href={REPO_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hidden items-center gap-1.5 rounded-[6px] px-3.5 py-1.5 text-[12px] font-semibold no-underline sm:inline-flex"
+        style="background-color: var(--text-primary); color: var(--bg-surface);"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+        </svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  (() => {
+    const syncIcons = () => {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+        btn.querySelector('.uaw-icon-sun')?.classList.toggle('hidden', dark);
+        btn.querySelector('.uaw-icon-moon')?.classList.toggle('hidden', !dark);
+      });
+    };
+    syncIcons();
+    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem('starlight-theme', next);
+        } catch {}
+        syncIcons();
+      });
+    });
+  })();
+</script>

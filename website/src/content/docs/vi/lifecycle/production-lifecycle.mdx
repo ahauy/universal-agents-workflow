@@ -1,0 +1,20 @@
+---
+title: Vòng đời phát hành Production & DevOps
+description: Ranh giới rõ ràng giữa DEV_COMPLETE, RELEASE_READY và PRODUCTION_VERIFIED — cùng lệnh /command-devops trung lập stack.
+---
+
+Hoàn thành story (`[x]`) và đẩy mã qua `/command-git-push` mới chỉ đạt **`DEV_COMPLETE`**, tuyệt đối không đồng nghĩa đã phát hành lên production.
+
+## 3 Trạng thái tách bạch cho Release được chọn
+
+Với từng phiên bản phát hành cụ thể, UAW quản lý đúng 2 hồ sơ: `docs/OPERATIONS.md` và `docs/releases/<version>.md`:
+
+1. **`DEV_COMPLETE`** — mã nguồn, test, cổng review và modular commits đã hoàn tất trên nhánh phát triển.
+2. **`RELEASE_READY`** — toàn bộ kiểm tra bắt buộc (CI build/test, staging/UAT, kiểm thử migration & rollback) gắn đúng candidate đích đều pass, `0` lỗi Critical.
+3. **`PRODUCTION_VERIFIED`** — chỉ đạt sau khi có **ủy quyền deploy rõ ràng** và các kiểm tra thực tế sau deploy pass. Thiếu kiểm tra ghi `BLOCKED`; lỗi deploy/check ghi `FAILED`; chỉ ghi `ROLLED_BACK` sau khi phục hồi và xác minh thành công.
+
+## Cấu hình DevOps trung lập stack (`/command-devops`)
+
+Gõ `/command-devops` (`/devops`, `/setup-devops`, `/cicd`) khi stack và môi trường đích đã chốt:
+- Sinh hoặc cập nhật CI, CD thủ công/có bảo vệ, container, IaC, observability và checklist bảo mật từ `.specify/templates/devops/`.
+- **Chỉ ghi cấu hình đã xác nhận** — không tự động deploy, không xóa cấu hình cũ và không coi file cấu hình là bằng chứng `RELEASE_READY`.

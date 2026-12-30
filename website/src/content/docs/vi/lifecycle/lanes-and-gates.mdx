@@ -1,0 +1,39 @@
+---
+title: Hai làn Fast / Full & 5 Cổng duyệt
+description: Mặc định chạy Fast lane (<= 40k tokens) cho việc đã rõ ràng; nâng cấp một chiều sang Full lane (<= 250k tokens) khi chạm bất kỳ điều kiện T1–T7 nào.
+---
+
+Mọi yêu cầu code đều đi qua **BA Checkpoint** ngắn gọn (`intake-classifier`) để chốt mục tiêu, phạm vi, bằng chứng sẵn có, ẩn số quan trọng và tiêu chí nghiệm thu quan sát được.
+
+## So sánh Fast Lane và Full Lane
+
+| Tiêu chí | Fast Lane (Mặc định) | Full Lane (Khi chạm `T1–T7` / `/full`) |
+| :--- | :--- | :--- |
+| **Ngân sách Token** | `<= 40k` tokens | `<= 250k` tokens |
+| **Ngữ cảnh thực thi** | 1 ngữ cảnh duy nhất, không fan-out subagent | Chia lát cắt dọc qua `context-pack.md` (`<= 150` dòng) |
+| **Quy trình** | BA checkpoint → Plan 5 dòng → Red/Green TDD → Self-check → xong | Gate 1 Baseline → Gate 2 Plan/Tasks → Sliced TDD → Gate 3 Review → Gate 4 Docs |
+| **Thư mục tính năng** | Không tạo | `.specify/features/<slug>/` |
+
+## 7 Điều kiện chuyển sang Full Lane (`T1–T7`)
+
+Chỉ cần chạm **1 điều kiện** là nâng cấp một chiều lên Full Lane:
+
+| Trigger | Điều kiện kích hoạt |
+| :--- | :--- |
+| **T1** | Diff dự kiến `> 250` dòng hoặc chạm `> 8` file |
+| **T2** | Thay đổi schema DB mang tính phá vỡ hoặc migration có rủi ro mất dữ liệu |
+| **T3** | Chạm Auth, phân quyền/RBAC, thanh toán/Billing hoặc dữ liệu PII |
+| **T4** | Thêm thực thể domain cốt lõi mới, service mới hoặc public API contract mới |
+| **T5** | Story trong backlog đang gắn cờ bị chặn `[!]` |
+| **T6** | Người dùng chủ động gõ `/full` hoặc yêu cầu hồ sơ kiểm toán (audit-grade) |
+| **T7** | Hành vi nghiệp vụ, luật tính toán, giá trị mặc định hoặc AC chưa xác nhận |
+
+## 5 Cổng kiểm soát (`Gate 0–4`)
+
+| Cổng | Điều kiện qua cổng | Chặn bước nào? |
+| :--- | :--- | :--- |
+| **Gate 0** | `docs/foundation/05-quality-and-gate0.md` = `SIGNED-OFF v1.0` | Chia backlog `/generate-backlog` trên dự án Greenfield |
+| **Gate 1** | `.specify/features/<slug>/baseline.md` = `SIGNED-OFF v1.0` | Full lane Bước 3–7 |
+| **Gate 2** | `spec.md`, `plan.md`, `tasks.md` được người dùng phê duyệt | Full lane Bước 3.5–7 |
+| **Gate 3** | 0 lỗi `Critical` sau Review 4 Pass (A/B/C/D) | Merge / bàn giao (cả hai làn) |
+| **Gate 4** | Có README tính năng tại `docs/features/<slug>/` và đã lập chỉ mục | Bàn giao Full lane |

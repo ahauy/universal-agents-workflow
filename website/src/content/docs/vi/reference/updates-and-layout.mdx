@@ -1,0 +1,47 @@
+---
+title: Cập nhật 3-Way Hash & Cấu trúc thư mục
+description: Nâng cấp UAW an toàn tuyệt đối với chính sách Zero Deletion Policy và cấu trúc thư mục chuẩn của workspace.
+---
+
+## Cập nhật thông minh (3-Way Hash & Zero Deletion Policy)
+
+`update-engine.py` áp dụng đối chiếu **3-Way Hash** kết hợp **Zero Deletion Policy** — mọi dữ liệu của dự án đích và kỹ năng bạn tự viết **tuyệt đối không bị ghi đè hay tự xóa**:
+
+- **Bảo vệ 100%:** `CONTEXT.md`, `DESIGN.md`, `adr/`, `docs/foundation/`, `docs/backlog/`, `docs/exports/`, `docs/PRODUCT_BACKLOG_ROADMAP.md`, `docs/features/`, `docs/user-guides/`, `docs/architecture/`, `docs/OPERATIONS.md`, `docs/releases/`, `.specify/features/`, `CHANGELOG.md`, `src/`, `.env*` và mọi skill tùy chỉnh.
+- **Thứ tự đồng bộ an toàn:** lõi framework → `build-skill-index` → `sync-harnesses` → `install-hooks`. File đã chỉnh sửa cục bộ được giữ nguyên và báo xung đột minh bạch.
+
+### 3 Cách cập nhật
+
+1. Trong AI Editor (Khuyên dùng): gõ `/update` (hoặc `/command-update`).
+2. macOS / Linux / Git Bash:
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/ahauy/universal-agents-workflow/main/install.sh | bash -s -- --update
+   ```
+3. Windows PowerShell:
+   ```powershell
+   irm https://raw.githubusercontent.com/ahauy/universal-agents-workflow/main/install.ps1 | iex -ArgumentList "-Update"
+   ```
+
+## Cấu trúc thư mục chuẩn
+
+```text
+project-root/
+├── docs/                               # Tài liệu sản phẩm & vận hành (được bảo vệ khi update)
+│   ├── foundation/                     # Bộ 5 hồ sơ gốc Phase 0 (01..05 SIGNED-OFF)
+│   ├── backlog/                        # Hybrid 2D Sharded Backlog
+│   ├── exports/                        # BRD/PRD xuất đối ngoại (DO NOT EDIT BY HAND)
+│   ├── features/                       # Tài liệu tính năng Full lane (Gate 4)
+│   └── OPERATIONS.md & releases/       # Hồ sơ vận hành & phát hành theo release
+├── .agents/                            # Động cơ quy trình & 26 kỹ năng
+│   ├── SKILLS.md                       # Mục lục tự động 11 Hot / 15 Cold
+│   ├── skills/                         # 11 hot skills phẳng 1 cấp (agentskills.io)
+│   ├── skill-library/                  # 15 cold skills + boundary linter assets
+│   ├── agents/                         # 3 subagents phân quyền theo tool
+│   ├── hooks.json                      # Khóa bảo vệ Git/write & checkpoint 0-LLM
+│   └── scripts/                        # check, eval, verify, sync, update scripts
+├── .specify/                           # Bộ template, hồ sơ Full lane & metrics
+├── adr/                                # Nhật ký quyết định kiến trúc bất biến
+├── CONTEXT.md                          # Từ điển thuật ngữ chung
+├── DESIGN.md                           # Design tokens & 3 Dials (khi có UI)
+└── AGENTS.md                           # Single Source of Truth (+ cầu nối các AI Editor)
+```
