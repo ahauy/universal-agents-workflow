@@ -200,6 +200,23 @@ class FullSourceInstaller(unittest.TestCase):
                         self.assertTrue((target / '.specify/templates' / template).is_file())
                     self.assertFalse((target / 'docs/OPERATIONS.md').exists())
                     self.assertFalse((target / 'docs/releases').exists())
+                    for non_coding in (
+                        'website',
+                        'docs/website-design',
+                        '.github/workflows',
+                        '.agents/scripts/test',
+                        '.agents/evaluations',
+                        '.agents/scripts/check-framework.mjs',
+                        '.agents/scripts/eval-context.mjs',
+                        '.agents/scripts/measure-skill-index.mjs',
+                        '.agents/scripts/validate-agents.py',
+                        '.agents/scripts/verify-fast.mjs',
+                        'README.md',
+                        'install.sh',
+                        'install.ps1',
+                        'version.json',
+                    ):
+                        self.assertFalse((target / non_coding).exists(), non_coding)
                     if stage == 'fresh':
                         self.assertFalse((target / 'docs/foundation').exists())
                         self.assertFalse((target / 'docs/backlog').exists())
@@ -209,6 +226,111 @@ class FullSourceInstaller(unittest.TestCase):
                             (target / 'docs/foundation/01-product-foundation.md').read_text(),
                             'custom product foundation\n',
                         )
+
+    def test_git_archive_zip_excludes_non_coding_files(self):
+        if not shutil.which('git'):
+            self.skipTest('git required for archive verification')
+        attrs = ROOT / '.gitattributes'
+        self.assertTrue(attrs.is_file(), '.gitattributes must exist for Download ZIP filtering')
+        tracked = subprocess.run(
+            ['git', 'ls-files'], cwd=ROOT, capture_output=True, text=True, check=True, timeout=15
+        ).stdout.splitlines()
+        with tempfile.TemporaryDirectory(prefix='uaw-archive-check-') as tmp:
+            repo = Path(tmp)
+            shutil.copy2(attrs, repo / '.gitattributes')
+            for rel in tracked:
+                if rel == '.gitattributes':
+                    continue
+                p = repo / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text('x\n')
+            subprocess.run(['git', 'init', '-q'], cwd=repo, check=True)
+            subprocess.run(['git', 'config', 'user.email', 'test@example.com'], cwd=repo, check=True)
+            subprocess.run(['git', 'config', 'user.name', 'Test'], cwd=repo, check=True)
+            subprocess.run(['git', 'add', '-A'], cwd=repo, check=True)
+            subprocess.run(['git', 'commit', '-qm', 'init'], cwd=repo, check=True)
+            proc = subprocess.run(
+                ['git', 'archive', '--format=tar', 'HEAD'],
+                cwd=repo, capture_output=True, timeout=15,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr.decode(errors='replace'))
+            import io, tarfile
+            with tarfile.open(fileobj=io.BytesIO(proc.stdout), mode='r:') as tf:
+                names = set(tf.getnames())
+        self.assertIn('AGENTS.md', names)
+        self.assertIn('.agents/scripts/update-engine.py', names)
+        self.assertIn('.github/copilot-instructions.md', names)
+        self.assertIn('adr/adr-template.md', names)
+        self.assertIn('docs/architecture/MODEL_AND_TOOLCALL_CONTRACT.md', names)
+        forbidden_prefixes = (
+            'website/',
+            'docs/website-design/',
+            '.github/workflows/',
+            '.agents/scripts/test/',
+            '.agents/evaluations/',
+        )
+        forbidden_exact = {
+            'website',
+            'docs/website-design',
+            '.github/workflows',
+            '.agents/scripts/test',
+            '.agents/evaluations',
+            '.agents/scripts/check-framework.mjs',
+            '.agents/scripts/eval-context.mjs',
+            '.agents/scripts/measure-skill-index.mjs',
+            '.agents/scripts/validate-agents.py',
+            '.agents/scripts/verify-fast.mjs',
+            'install.sh',
+            'install.ps1',
+            'version.json',
+            'README.md',
+            '.gitattributes',
+        }
+        for name in names:
+            self.assertNotIn(name.rstrip('/'), forbidden_exact, f'ZIP should omit {name}')
+            self.assertFalse(name.startswith(forbidden_prefixes), f'ZIP should omit {name}')
+
+    def test_bash_remote_sparse_clone_install_omits_website_and_dev_files(self):
+        if not shutil.which('git'):
+            self.skipTest('git required for remote sparse clone test')
+        with tempfile.TemporaryDirectory(prefix='uaw-remote-install-') as tmp:
+            root = Path(tmp)
+            remote, target, runner = root / 'remote', root / 'target', root / 'runner'
+            for p in (remote / '.agents/scripts', remote / 'website', remote / 'docs/website-design',
+                      remote / '.agents/scripts/test', remote / '.agents/evaluations', target, runner):
+                p.mkdir(parents=True)
+            for name in ('.agents/scripts/update-engine.py', '.agents/scripts/update-state.py',
+                         'version.json', 'AGENTS.md'):
+                shutil.copy2(ROOT / name, remote / name)
+            (remote / 'website/index.html').write_text('<h1>site</h1>\n')
+            (remote / 'docs/website-design/DESIGN.md').write_text('design\n')
+            (remote / '.agents/scripts/test/test-hooks.js').write_text('// test\n')
+            (remote / '.agents/evaluations/context-eval-scenarios.json').write_text('{}\n')
+            (remote / '.agents/scripts/verify-fast.mjs').write_text('// dev\n')
+            subprocess.run(['git', 'init', '-q'], cwd=remote, check=True)
+            subprocess.run(['git', 'config', 'user.email', 'test@example.com'], cwd=remote, check=True)
+            subprocess.run(['git', 'config', 'user.name', 'Test'], cwd=remote, check=True)
+            subprocess.run(['git', 'add', '-A'], cwd=remote, check=True)
+            subprocess.run(['git', 'commit', '-qm', 'init'], cwd=remote, check=True)
+            script = runner / 'install.sh'
+            script.write_text(
+                (ROOT / 'install.sh').read_text().replace(
+                    'REPO_URL="https://github.com/ahauy/universal-agents-workflow.git"',
+                    f'REPO_URL="{remote}"',
+                )
+            )
+            res = subprocess.run(
+                ['/bin/bash', str(script), '--target', str(target), '--mode', 'local', '-y'],
+                capture_output=True, text=True, timeout=60,
+            )
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            self.assertTrue((target / 'AGENTS.md').is_file())
+            self.assertTrue((target / '.agents/scripts/update-engine.py').is_file())
+            for omitted in (
+                'website', 'docs/website-design', '.agents/scripts/test',
+                '.agents/evaluations', '.agents/scripts/verify-fast.mjs', 'version.json',
+            ):
+                self.assertFalse((target / omitted).exists(), omitted)
 
 
 if __name__ == "__main__":

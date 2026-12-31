@@ -77,12 +77,76 @@ class UpdateSafety(unittest.TestCase):
         self.assertFalse((outside / 'a.txt').exists())
 
     def test_distribution_exclusions(self):
-        excluded = ['.agents/handoffs/session.md', '.agents/.cache/a', '.specify/features/a/spec.md', '.specify/metrics/task.json', 'adr/accepted.md', '.agents/harness-manifest.json']
+        excluded = [
+            '.agents/handoffs/session.md',
+            '.agents/.cache/a',
+            '.agents/scripts/test/test-hooks.js',
+            '.agents/evaluations/context-eval-scenarios.json',
+            '.agents/scripts/check-framework.mjs',
+            '.agents/scripts/eval-context.mjs',
+            '.agents/scripts/measure-skill-index.mjs',
+            '.agents/scripts/validate-agents.py',
+            '.agents/scripts/verify-fast.mjs',
+            '.specify/features/a/spec.md',
+            '.specify/metrics/task.json',
+            'adr/accepted.md',
+            '.agents/harness-manifest.json',
+        ]
         for name in excluded: self.put(self.source, name)
         self.put(self.source, 'adr/adr-template.md')
+        self.put(self.source, '.agents/scripts/update-engine.py')
         self.sync()
         for name in excluded: self.assertFalse((self.target / name).exists(), name)
         self.assertTrue((self.target / 'adr/adr-template.md').exists())
+        self.assertTrue((self.target / '.agents/scripts/update-engine.py').exists())
+
+    def test_sparse_clone_skips_non_coding_paths(self):
+        root = Path(self.tmp.name)
+        repo = root / 'remote-repo'
+        repo.mkdir()
+        files = {
+            'AGENTS.md': 'agents\n',
+            'CLAUDE.md': 'claude\n',
+            'GEMINI.md': 'gemini\n',
+            'CONTEXT.md': 'context\n',
+            'version.json': '{"version":"1.0.0"}\n',
+            'README.md': 'readme\n',
+            'website/index.html': '<h1>site</h1>\n',
+            'docs/website-design/DESIGN.md': 'site design\n',
+            'docs/architecture/MODEL_AND_TOOLCALL_CONTRACT.md': 'contract\n',
+            '.github/copilot-instructions.md': 'copilot\n',
+            '.github/workflows/deploy-website.yml': 'name: deploy\n',
+            'adr/adr-template.md': '# ADR\n',
+            '.specify/templates/plan-template.md': '# Plan\n',
+            '.agents/scripts/update-engine.py': '# engine\n',
+            '.agents/scripts/test/test-hooks.js': '// test\n',
+            '.agents/evaluations/context-eval-scenarios.json': '{}\n',
+            '.agents/scripts/verify-fast.mjs': '// dev\n',
+        }
+        for rel, text in files.items():
+            self.put(repo, rel, text)
+        subprocess.run(['git', 'init', '-q'], cwd=repo, check=True)
+        subprocess.run(['git', 'config', 'user.email', 'test@example.com'], cwd=repo, check=True)
+        subprocess.run(['git', 'config', 'user.name', 'Test'], cwd=repo, check=True)
+        subprocess.run(['git', 'add', '-A'], cwd=repo, check=True)
+        subprocess.run(['git', 'commit', '-qm', 'init'], cwd=repo, check=True)
+        dest = root / 'cloned'
+        engine.clone_framework_repo(str(repo), dest)
+        self.assertTrue((dest / 'AGENTS.md').is_file())
+        self.assertTrue((dest / 'version.json').is_file())
+        self.assertTrue((dest / '.agents/scripts/update-engine.py').is_file())
+        self.assertTrue((dest / '.github/copilot-instructions.md').is_file())
+        self.assertTrue((dest / 'adr/adr-template.md').is_file())
+        for skipped in (
+            'website',
+            'docs/website-design',
+            '.github/workflows',
+            'README.md',
+            '.agents/scripts/test',
+            '.agents/evaluations',
+            '.agents/scripts/verify-fast.mjs',
+        ):
+            self.assertFalse((dest / skipped).exists(), skipped)
 
     def test_missing_pack_retains_registry_and_reports_partial(self):
         self.put(self.source, 'optional-stack-skills/pack/SKILL.md')
@@ -136,7 +200,8 @@ class UpdateSafety(unittest.TestCase):
         self.put(self.source, 'optional-stack-skills/pack/SKILL.md', 'new')
         def clone(args, **kwargs):
             import shutil
-            shutil.copytree(self.source, args[-1], dirs_exist_ok=True)
+            if len(args) >= 2 and args[1] == 'clone':
+                shutil.copytree(self.source, args[-1], dirs_exist_ok=True)
             return subprocess.CompletedProcess(args, 0, '', '')
         with patch.object(engine, 'fetch_json', return_value={'version':'1'}), patch.object(engine.subprocess, 'run', side_effect=clone):
             self.assertEqual(engine.cmd_apply(self.target, non_interactive=True), 0)
