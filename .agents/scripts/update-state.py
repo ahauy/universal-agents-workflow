@@ -30,9 +30,23 @@ def contained(root, rel):
 
 
 def excluded(rel):
-    prefixes = ('.agents/handoffs/', '.agents/.cache/', '.specify/features/', '.specify/metrics/')
+    prefixes = (
+        '.agents/handoffs/',
+        '.agents/.cache/',
+        '.agents/scripts/test/',
+        '.agents/evaluations/',
+        '.specify/features/',
+        '.specify/metrics/',
+    )
+    exact = {
+        '.agents/scripts/check-framework.mjs',
+        '.agents/scripts/eval-context.mjs',
+        '.agents/scripts/measure-skill-index.mjs',
+        '.agents/scripts/validate-agents.py',
+        '.agents/scripts/verify-fast.mjs',
+    }
     names = {'workflow-source.json', 'harness-manifest.json', 'derived-state-index.json', 'derived-state-hooks.json'}
-    return (rel.startswith(prefixes) or Path(rel).name in names
+    return (rel.startswith(prefixes) or rel in exact or Path(rel).name in names
             or (rel.startswith('adr/') and rel != 'adr/adr-template.md'))
 
 

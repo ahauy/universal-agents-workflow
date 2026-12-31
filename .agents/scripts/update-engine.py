@@ -89,6 +89,29 @@ INSTALL_SHIP_LIST: list[str] = [
     ".github/copilot-instructions.md",
 ]
 
+# Sparse-checkout allowlist for remote clones: avoids downloading website/ and
+# UAW-internal test/eval/dev files over the network.
+SPARSE_CHECKOUT_PATTERNS: tuple[str, ...] = (
+    "/.agents/",
+    "!/.agents/scripts/test/",
+    "!/.agents/evaluations/",
+    "!/.agents/scripts/check-framework.mjs",
+    "!/.agents/scripts/eval-context.mjs",
+    "!/.agents/scripts/measure-skill-index.mjs",
+    "!/.agents/scripts/validate-agents.py",
+    "!/.agents/scripts/verify-fast.mjs",
+    "/.specify/",
+    "/adr/adr-template.md",
+    "/docs/architecture/",
+    "/.github/copilot-instructions.md",
+    "/CONTEXT.md",
+    "/AGENTS.md",
+    "/GEMINI.md",
+    "/CLAUDE.md",
+    "/version.json",
+    "/optional-stack-skills/",
+)
+
 # Files that must never be propagated from the source tree: VCS internals,
 # editor/OS droppings, our own conflict artefacts, and per-project install
 # state (overwriting a target's workflow-source.json would destroy its
@@ -587,6 +610,22 @@ def cmd_sync(target_dir: Path, source_dir: Path, version: str,
     return int(any(p["status"] == "failed" for p in phases))
 
 
+def clone_framework_repo(repo_url: str, dest_dir: Path) -> None:
+    """Clone only framework coding paths via sparse-checkout; fall back to shallow clone."""
+    dest = str(dest_dir)
+    sparse_steps = (
+        ["git", "clone", "--depth=1", "--filter=blob:none", "--no-checkout", repo_url, dest],
+        ["git", "-C", dest, "sparse-checkout", "set", "--no-cone", *SPARSE_CHECKOUT_PATTERNS],
+        ["git", "-C", dest, "checkout"],
+    )
+    if all(subprocess.run(cmd, capture_output=True, text=True, timeout=120).returncode == 0 for cmd in sparse_steps):
+        return
+    shutil.rmtree(dest, ignore_errors=True)
+    fallback = subprocess.run(["git", "clone", "--depth=1", repo_url, dest], capture_output=True, text=True, timeout=120)
+    if fallback.returncode != 0:
+        raise OSError(f"Git clone failed:\n{fallback.stderr}")
+
+
 def cmd_apply(target_dir: Path, non_interactive: bool = False) -> int:
     """Apply update from a fresh clone of the remote repo."""
     ws_data = load_workflow_source(target_dir)
@@ -610,19 +649,13 @@ def cmd_apply(target_dir: Path, non_interactive: bool = False) -> int:
     print("\n  📥 Cloning latest framework...")
     tmp_dir = tempfile.mkdtemp(prefix="uaw-update-")
     try:
-        import subprocess
-        result = subprocess.run(
-            ["git", "clone", "--depth=1", REPO_URL, tmp_dir],
-            capture_output=True, text=True, timeout=120
-        )
-        if result.returncode != 0:
-            print(f"  ❌ Git clone failed:\n{result.stderr}")
-            return 1
-
+        clone_framework_repo(REPO_URL, Path(tmp_dir))
         source_dir = Path(tmp_dir)
         return cmd_sync(target_dir, source_dir, remote_version,
                         non_interactive=non_interactive)
-
+    except OSError as exc:
+        print(f"  ❌ {exc}")
+        return 1
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
 

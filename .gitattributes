@@ -1,0 +1,16 @@
+# Exclude non-coding / framework-internal files from GitHub Download ZIP and `git archive`
+/website export-ignore
+/docs/website-design export-ignore
+/.github/workflows export-ignore
+/.agents/scripts/test export-ignore
+/.agents/evaluations export-ignore
+/.agents/scripts/check-framework.mjs export-ignore
+/.agents/scripts/eval-context.mjs export-ignore
+/.agents/scripts/measure-skill-index.mjs export-ignore
+/.agents/scripts/validate-agents.py export-ignore
+/.agents/scripts/verify-fast.mjs export-ignore
+/install.sh export-ignore
+/install.ps1 export-ignore
+/version.json export-ignore
+/README.md export-ignore
+/.gitattributes export-ignore

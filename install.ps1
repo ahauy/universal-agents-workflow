@@ -2,44 +2,48 @@
 # Usage: .\install.ps1 [TARGET_DIR] [-Mode team|local|stealth|hybrid] [-Yes] [-Update]
 [CmdletBinding()]
 param (
-    [Parameter(Position = 0)]
-    [string]$Target = "",
-
-    [Parameter()]
-    [ValidateSet("team", "local", "stealth", "hybrid", "")]
-    [string]$Mode = "",
-
-    [Parameter()]
-    [alias("y")]
-    [switch]$Yes = $false,
-
-    [Parameter()]
-    [alias("u")]
-    [switch]$Update = $false,
-
-    [Parameter()]
-    [alias("h")]
-    [switch]$Help = $false
+    [Parameter(Position = 0)][string]$Target = "",
+    [Parameter()][ValidateSet("team", "local", "stealth", "hybrid", "")][string]$Mode = "",
+    [Parameter()][alias("y")][switch]$Yes = $false,
+    [Parameter()][alias("u")][switch]$Update = $false,
+    [Parameter()][alias("h")][switch]$Help = $false
 )
 
 $ErrorActionPreference = "Stop"
-
 if ($Help) {
-    Write-Host "Universal Agents Workflow - Installer"
-    Write-Host "Usage: .\install.ps1 [TARGET_DIR] [-Target <path>] [-Mode team|local|stealth|hybrid] [-Yes|-y] [-Update|-u]"
+    Write-Host "Universal Agents Workflow - Installer`nUsage: .\install.ps1 [TARGET_DIR] [-Target <path>] [-Mode team|local|stealth|hybrid] [-Yes|-y] [-Update|-u]"
     exit 0
 }
 
 $RepoUrl = "https://github.com/ahauy/universal-agents-workflow.git"
-$SourceDir = $PSScriptRoot
-$CleanupTmp = $false
-$TmpDir = ""
+$SourceDir = $PSScriptRoot; $CleanupTmp = $false; $TmpDir = ""
+$SparsePatterns = @(
+    "/.agents/", "!/.agents/scripts/test/", "!/.agents/evaluations/",
+    "!/.agents/scripts/check-framework.mjs", "!/.agents/scripts/eval-context.mjs",
+    "!/.agents/scripts/measure-skill-index.mjs", "!/.agents/scripts/validate-agents.py", "!/.agents/scripts/verify-fast.mjs",
+    "/.specify/", "/adr/adr-template.md", "/docs/architecture/", "/.github/copilot-instructions.md",
+    "/CONTEXT.md", "/AGENTS.md", "/GEMINI.md", "/CLAUDE.md", "/version.json", "/optional-stack-skills/"
+)
+
+function Invoke-FrameworkClone([string]$Url, [string]$Dest) {
+    $prevPref = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+    try {
+        git clone --depth=1 --filter=blob:none --no-checkout $Url $Dest 2>$null | Out-Null
+        if ($LASTEXITCODE -eq 0) { git -C $Dest sparse-checkout set --no-cone @SparsePatterns 2>$null | Out-Null }
+        if ($LASTEXITCODE -eq 0) { git -C $Dest checkout 2>$null | Out-Null }
+        if ($LASTEXITCODE -ne 0) {
+            if (Test-Path $Dest) { Remove-Item -Path $Dest -Recurse -Force -ErrorAction SilentlyContinue }
+            git clone --depth=1 $Url $Dest 2>$null | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "Git clone failed for $Url" }
+        }
+    } finally { $ErrorActionPreference = $prevPref }
+}
 
 try {
     if ([string]::IsNullOrWhiteSpace($SourceDir) -or -not (Test-Path (Join-Path $SourceDir ".agents"))) {
         $TmpDir = Join-Path $env:TEMP ("uaw-install-" + [System.Guid]::NewGuid().ToString("N"))
         New-Item -ItemType Directory -Path $TmpDir -Force | Out-Null
-        git clone --depth=1 $RepoUrl $TmpDir 2>$null
+        Invoke-FrameworkClone $RepoUrl $TmpDir
         $SourceDir = $TmpDir
         $CleanupTmp = $true
     }
